@@ -1,0 +1,19 @@
+# Options shared by all training runs. They are passed to Ultralytics.
+# imgsz, batch and epochs are provisional until notebook 00 has measured the
+# time per epoch.
+
+imgsz: 960
+batch: 16 # total over all GPUs
+epochs: 100
+patience: 100 # no early stop, so every model gets the same number of epochs
+close_mosaic: 10
+
+# Named explicitly. With "auto", short fine-tuning runs would silently use AdamW.
+# These are the values that "auto" picks for a long run.
+optimizer: MuSGD
+lr0: 0.01
+momentum: 0.9
+warmup_bias_lr: 0.0
+
+seed: 0
+plots: false

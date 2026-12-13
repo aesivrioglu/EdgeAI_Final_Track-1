@@ -21,6 +21,7 @@ Setup stage. There are no results yet. Every number in this README, in the table
 |---|---|---|
 | `00_env_check` | Tests the Ultralytics features we need and measures the training time per epoch | [Colab](https://colab.research.google.com/github/aesivrioglu/EdgeAI_Final_Track-1/blob/main/notebooks/00_env_check.ipynb), [Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/aesivrioglu/EdgeAI_Final_Track-1/blob/main/notebooks/00_env_check.ipynb) |
 | `01_dataset_build` | Builds the four-class dataset and its statistics. Needs a free Roboflow key, no GPU | [Colab](https://colab.research.google.com/github/aesivrioglu/EdgeAI_Final_Track-1/blob/main/notebooks/01_dataset_build.ipynb), [Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/aesivrioglu/EdgeAI_Final_Track-1/blob/main/notebooks/01_dataset_build.ipynb) |
+| `02_baselines` | Trains YOLO26m, YOLO26s and YOLO26n without compression | [Colab](https://colab.research.google.com/github/aesivrioglu/EdgeAI_Final_Track-1/blob/main/notebooks/02_baselines.ipynb), [Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/aesivrioglu/EdgeAI_Final_Track-1/blob/main/notebooks/02_baselines.ipynb) |
 
 Each notebook clones this repository and installs it. Choose a T4 GPU first, unless the table says that none is needed. On Kaggle, also switch Internet on.
 
