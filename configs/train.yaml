@@ -15,5 +15,6 @@ lr0: 0.01
 momentum: 0.9
 warmup_bias_lr: 0.0
 
+max_det: 500 # limit for the validation after each epoch, the same as in edgedet.bench.accuracy
 seed: 0
 plots: false

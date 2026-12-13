@@ -10,6 +10,10 @@ import yaml
 from edgedet.utils.paths import Workspace
 
 GROUPS = {"all": "", "visdrone": "visdrone_", "landing": "landing_"}
+# The most crowded validation and test images hold 317 and 461 objects. With its
+# default limit of 300 Ultralytics raises the limit to a value that depends on
+# the images, so the limit is fixed here for every run.
+MAX_DETECTIONS = 500
 
 
 def evaluate(weights: Path, data_yaml: Path, ws: Workspace, split: str = "val", **options) -> dict[str, dict]:
@@ -36,7 +40,7 @@ def evaluate(weights: Path, data_yaml: Path, ws: Workspace, split: str = "val", 
             project=str(ws.runs / "val"),
             name=f"{split}_{group}",
             exist_ok=True,
-            **options,
+            **{"max_det": MAX_DETECTIONS, **options},
         )
         results[group] = _summary(metrics)
     return results
