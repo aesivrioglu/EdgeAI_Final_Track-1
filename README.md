@@ -1,0 +1,58 @@
+# Compressing a YOLO26 aerial object detector
+
+Final project for ECE 568, Optimization for Edge AI, at Abdullah Gül University.
+
+The project takes the object detection task of the TEKNOFEST 2026 Artificial Intelligence in Aviation competition (Mission 1) and asks how much accuracy a YOLO26 detector keeps after four compression steps in a row:
+
+1. knowledge distillation,
+2. structured channel pruning,
+3. SVD low-rank factorization,
+4. LSQ quantization-aware training at 8 and 4 bits.
+
+It also asks whether the compressed larger model is better than a smaller model trained directly. The detector has four classes: vehicle, human, flying car park (UAP) and flying ambulance landing area (UAI). The rules we follow are in [docs/mission1_rules.md](docs/mission1_rules.md).
+
+## Status
+
+Setup stage. There are no results yet. Every number in this README, in the tables and in the figures will come from a file under `results/`.
+
+## Run the notebooks
+
+| Notebook | What it does | Open |
+|---|---|---|
+| `00_env_check` | Tests the Ultralytics features we need and measures the training time per epoch | [Colab](https://colab.research.google.com/github/aesivrioglu/EdgeAI_Final_Track-1/blob/main/notebooks/00_env_check.ipynb), [Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/aesivrioglu/EdgeAI_Final_Track-1/blob/main/notebooks/00_env_check.ipynb) |
+
+Each notebook clones this repository and installs it, so nothing has to be prepared. Choose a T4 GPU first. On Kaggle, also switch Internet on.
+
+Long training runs use Kaggle. All reported measurements come from Google Colab with a T4.
+
+## Layout
+
+```
+configs/        dataset and experiment files
+docs/           rules of the detection task
+notebooks/      Colab and Kaggle notebooks, they only call the package
+results/        JSON and CSV files written by the runs
+src/edgedet/    the Python package
+tests/          CPU smoke tests
+```
+
+## Local smoke tests
+
+The tests run on a CPU and train a few batches on coco8, a dataset of eight images. Python 3.11 or newer is needed.
+
+```
+python -m venv .venv
+.venv/Scripts/activate        # on Linux: source .venv/bin/activate
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
+pip install -e .[test]
+pytest
+```
+
+`pytest -m "not training"` skips the training runs and finishes in seconds.
+
+## Data and license
+
+Dataset sources, versions and licenses are listed in [DATA.md](DATA.md). Datasets and weights are not stored in this repository.
+
+The code is licensed under AGPL-3.0, the license of Ultralytics, which it builds on.

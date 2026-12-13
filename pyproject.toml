@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "edgedet"
+version = "0.1.0"
+description = "Distillation, pruning, SVD and LSQ quantization for a YOLO26 aerial object detector"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+# Exact versions are pinned in requirements.txt.
+dependencies = ["ultralytics", "psutil"]
+
+[project.optional-dependencies]
+test = ["pytest", "nbformat", "nbclient", "ipykernel"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["training: runs a few CPU training batches and downloads coco8 on first use"]

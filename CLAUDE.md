@@ -1,0 +1,187 @@
+# CLAUDE.md
+
+Project brief for Claude Code. Written on 7 Dec 2026 from the planning chat, updated on 13 Dec 2026. Update it when a decision changes.
+
+## What this repository is
+
+Final project for ECE 568, Optimization for Edge AI (Abdullah Gül University, instructor Dr. Khaled Hejja). Solo project by Ahmet Eren Sivrioğlu.
+
+The grade comes from a journal-style paper (Elsevier Neurocomputing template, at most 24 pages). This repository and its Colab notebooks are a pass/fail deliverable: the instructor must be able to open the repository and run the notebooks on Google Colab. A 5-minute video walks through them.
+
+Deadline: Friday of Week 14, 23:59 TRT. By our count that is 1 Jan 2027, not yet confirmed. Internal target for everything: 25 Dec 2026.
+
+Literature notes, paper framing and the LaTeX text live in the Claude project "Edge AI - Midterm/Final", not in this repository. The paper is written in Overleaf.
+
+## Source documents
+
+Keep these PDFs in `docs/`, which is listed in `.gitignore`. The course guideline is the instructor's material, and the competition documents are linked below.
+
+- `docs/ECE568_final_guidelines.pdf`: the course's final project instructions. Sections 1 to 3 hold the deliverables, the grading rubric and the required paper sections.
+- `docs/2026_HYZ_teknik_sartname.pdf`: TEKNOFEST 2026 technical specification, in Turkish. Source: https://cdn.teknofest.org/media/upload/userFormUpload/2026_HAVACILIKTA_YAPAY_ZEKA_TEKNIK_SARTNAME_TR_v1_2026_04_20_QotGO.pdf
+- `docs/2026_HYZ_genel_sartname.pdf`: the general rules, lower priority. Source: https://cdn.teknofest.org/media/upload/userFormUpload/2026_HAVACILIKTA_YAPAY_ZEKA_TR__1nPH7.pdf
+
+The class definitions, the motion-state and landing-suitability rules, the output format and the Mission 1 scoring come from the technical specification. Read its Mission 1 section before writing the class mapping or `post/`. Do not take these rules from memory or from other teams' reports.
+
+## Task
+
+TEKNOFEST 2026, Artificial Intelligence in Aviation, Mission 1 only.
+
+- Detect four classes in aerial frames: Vehicle (0), Human (1), UAP, the flying car park (2), UAI, the flying ambulance landing area (3).
+- Report vehicle motion state (0 stationary, 1 moving) and landing-area suitability (0 unsuitable, 1 suitable).
+- Metric: mAP at IoU >= 0.5.
+- Speed: the specification asks for hardware that can process one frame per second, names no device and does not score speed (section 7, p. 23). The laptop or Raspberry Pi 5 (8 GB) comes from the course guideline (Track 1, item 6). In the paper, cite each source only for what it says.
+
+We are not entering the competition. The mission defines the problem and the constraints for the paper.
+
+## Research question
+
+How much detection accuracy survives when a YOLO26 detector goes through four compression steps to fit a Pi-5-class CPU budget, and is the compressed larger model better than a smaller model trained directly?
+
+Reference point from the Ultralytics Raspberry Pi 5 benchmark (ONNX, FP32, 640 px, inference only): YOLO26n 128 ms, YOLO26s 353 ms, YOLO26m 994 ms per image. Aerial frames need more than 640 px for people, and compute grows with the pixel count, so the 1 FPS floor is a real limit for anything larger than the nano model.
+
+## Decisions fixed on 7 Dec 2026
+
+| Topic | Decision |
+|---|---|
+| Model family | Ultralytics YOLO26 |
+| Models | teacher YOLO26m, student YOLO26s, YOLO26n trained as the small-model reference |
+| Four techniques | knowledge distillation, structured channel pruning, SVD low-rank factorization, LSQ quantization-aware training |
+| Order | KD, pruning, SVD, LSQ QAT. The KD loss is reused as the recovery loss in every fine-tuning stage |
+| Bit widths | W8A8 measured on real runtimes. W4A8 and W4A4 reported for accuracy and model size only, first and last layers kept at 8 bits |
+| Mamba | optional side experiment, only after the four techniques and the benchmark tables are finished |
+| State outputs | light post-processing on top of the detector, outside the compression study |
+| Platforms | every number in the paper's benchmark tables comes from Google Colab with a T4. Kaggle (two T4s, about 30 GPU hours a week) is for long training runs |
+| Paper claim | a four-technique chain on one multi-class aerial detector, with the per-class cost of each step. No claim of being the first sub-8-bit aerial detector measured on a device |
+
+Still open, to be fixed in the planning chat after the first runs:
+
+- Input resolution. Default 960, or 640 if GPU time runs short. Measure the epoch time before committing.
+- Model pair. If GPU time is too short for m and s, fall back to teacher YOLO26s and student YOLO26n.
+- Class mapping from VisDrone and the Roboflow set to the four mission classes, checked against the Mission 1 section of the technical specification.
+
+## Tooling facts checked on 7 Dec 2026
+
+Confirm each of these against the installed version in the first Colab run, then pin that version in `requirements.txt` and do not upgrade mid-project.
+
+- YOLO26 is the current Ultralytics generation. Both heads are trained (one-to-many with NMS, one-to-one without NMS) and DFL is removed. Check which head validation and export use by default in the pinned version, and report both.
+- Knowledge distillation is built in: `model.train(..., distill_model="teacher.pt", dis=6.0)`. It matches the three neck feature maps that feed the detection head, through a projector of two 1x1 convolutions, with an L2 loss weighted by the teacher's class score. Teacher and student must be from the same family and share the same class list. Whether it accepts a pruned or factorized student is not documented, so test it.
+- INT8 QAT is built in from v8.4.143: `model.train(..., quantize=8)`. It runs on NVIDIA Model Optimizer and exports Q/DQ nodes to ONNX and TensorRT without calibration data. Only 8 bits is documented, and the description (calibrated ranges) does not match LSQ's learned step size. Read the source before describing it. Use it as the reference INT8 baseline and as a model for the export path.
+- There is no built-in structured pruning. Torch-Pruning ships one YOLO example, for YOLOv8, pinned to an old ultralytics commit. No working YOLO11 or YOLO26 example was found. This is the main engineering risk of the project.
+- Datasets. `VisDrone.yaml` downloads and converts VisDrone2019-DET (6,471 train, 548 val, 1,610 test-dev images). The landing-area classes come from the Roboflow Universe project `teknofest-2023/uap-uai-alanlari-veri-seti` (classes UAP, UAP-, UAİ, UAİ-, car, people; CC BY 4.0; image count not yet known). A second candidate is `deneme-pbsp1/teknofest-uyz-2021`.
+
+Confirmed on 13 Dec 2026 in the source of ultralytics 8.4.236 and with CPU runs on coco8. GPU runs are still to be done with `notebooks/00_env_check.ipynb`.
+
+- Heads: validation and export use the one-to-many head with NMS by default (`nms=None`). `nms=False` selects the one-to-one head. Report both.
+- Distillation: works. The loss is the squared feature error, weighted at each position by the teacher's highest class score and normalized by the sum of these weights and the channel count. It is summed over the three neck levels and multiplied by `dis`. The teacher scores come from the average of the logits of its two heads. The wrapper takes any student module the trainer holds, so a pruned student looks possible.
+- Built-in QAT: works and exports Q/DQ nodes. It is not LSQ. ModelOpt calibrates the ranges once on 8 batches and then keeps them fixed. The output layers of the detection head stay in floating point.
+- On a CPU, SPPF skips its max-pooling module, so a quantizer attached to that module never sees data. The LSQ code has to handle this too.
+- Multi-GPU training sends the trainer class, the callbacks and the model object to the worker processes. A modified model can therefore be trained on both Kaggle GPUs.
+- `optimizer=auto` picks MuSGD above 10,000 iterations and AdamW below. Short fine-tuning runs would silently switch, so set the optimizer explicitly.
+
+Pages to read before coding:
+
+- https://docs.ultralytics.com/models/yolo26/
+- https://docs.ultralytics.com/guides/knowledge-distillation
+- https://community.ultralytics.com/t/new-release-ultralytics-v8-4-143/2208
+- https://docs.ultralytics.com/datasets/detect/visdrone
+- https://docs.ultralytics.com/guides/raspberry-pi
+- https://github.com/VainF/Torch-Pruning/blob/master/examples/yolov8
+- https://github.com/JasonSloan/yolov11-prune (BN-scale pruning for YOLO11, lists the parts that cannot be pruned)
+
+## What has to be written
+
+1. `data`: one 4-class YOLO-format dataset built from VisDrone and the Roboflow set, with statistics (instances per class and split, box-size histogram) and sample grids. The class mapping sits in one YAML file so it can change after review.
+2. `kd`: a thin wrapper around the built-in distillation, plus the loss written out from the installed source so the paper can state it exactly.
+3. `prune`: channel pruning with a dependency graph (Torch-Pruning). Expected work: an equivalent rewrite of the C3k2 split so channels can be traced, the attention block (C2PSA) and the final prediction convolutions left unpruned, and a trainer that accepts an already modified model object in place of rebuilding it from YAML. Fallback: L1 or BN-scale pruning limited to the inner channels of the bottleneck blocks, which have no cross-layer coupling.
+4. `lowrank`: truncated SVD of 1x1 and 3x3 convolutions into two layers, rank chosen by singular-value energy, then fine-tuning.
+5. `quant`: LSQ quantizers at 8 and 4 bits with the LSQ gradient scale, symmetric ranges so TensorRT accepts the graph, per-channel steps for weights and per-tensor steps for activations, and export to ONNX Q/DQ so TensorRT and ONNX Runtime run the learned scales.
+6. `post`: vehicle motion state and landing-area suitability. Planned approach: motion from tracking with camera-motion compensation, suitability from box overlap and a frame-boundary test. The rules themselves come from the technical specification; change the approach if the specification defines them differently.
+7. `bench`: one script that produces every row of the paper's tables.
+
+## Measurement protocol
+
+All reported numbers come from Colab T4 sessions. For each model variant record:
+
+- mAP@0.5 overall and per class, and mAP@0.5:0.95, on the fixed validation split;
+- parameters, FLOPs, file size;
+- GPU: PyTorch FP32, TensorRT FP16 and TensorRT INT8 (Q/DQ), with batch-1 latency (median and p95 after warm-up), throughput, peak VRAM, average power from NVML and energy per frame;
+- CPU: ONNX Runtime FP32 and INT8 on the Colab CPU with a fixed thread count, as the edge proxy.
+
+Each run writes one JSON under `results/<experiment>/` with the config, package versions, GPU and CPU names, seed and git commit. Tables and Matplotlib Pareto figures are generated from those files only.
+
+The paper needs at least three ablations: pruning ratio (20, 40, 60 %), bit width (W8A8, W4A8, W4A4) and SVD rank (energy thresholds). A fourth candidate is the INT8 comparison of post-training quantization, the built-in QAT and LSQ.
+
+## Layout
+
+```
+CLAUDE.md
+README.md
+DATA.md             dataset sources, versions and licenses
+LICENSE
+pyproject.toml
+requirements.txt
+.gitattributes      LF line endings for .py, .ipynb, .yaml, .md
+configs/            dataset and experiment YAML files
+docs/               course and competition PDFs, git-ignored
+src/edgedet/
+  data/             VisDrone remap, Roboflow merge, statistics
+  kd/               distillation wrapper and loss notes
+  prune/            channel pruning
+  lowrank/          SVD factorization
+  quant/            LSQ quantizers and Q/DQ export
+  post/             motion-state and landing-suitability rules
+  bench/            accuracy, latency, throughput, VRAM, energy, FLOPs, size
+  utils/            paths for Colab, Kaggle and local runs, logging
+notebooks/
+  00_env_check.ipynb
+  01_dataset_build.ipynb
+  02_baselines.ipynb
+  03_distillation.ipynb
+  04_pruning.ipynb
+  05_svd.ipynb
+  06_lsq_qat.ipynb
+  07_benchmark_t4.ipynb
+  08_figures.ipynb
+  09_reproduce_tables.ipynb
+results/            JSON and CSV written by runs, figures built from them
+tests/              CPU smoke tests
+```
+
+Notebooks stay thin: clone the repository, install it, call into `src/`. The same notebook has to run on Colab and on Kaggle, so paths are resolved in one helper.
+
+`09_reproduce_tables.ipynb` matters most for grading. It downloads the released weights and rebuilds the tables and figures on a fresh Colab T4 in well under an hour.
+
+## Working rules
+
+- The development laptop runs Windows 11 (Ryzen 7 5800H, 32 GB RAM, AMD RX 6600M without CUDA). Anything run locally is a CPU smoke test on a tiny subset: one epoch, a handful of images. Training and all measurements run on Kaggle and Colab, started by the author.
+- Code runs on Windows for those smoke tests and on Linux in Colab and Kaggle. Use `pathlib`, keep shell commands out of the Python code, and do not assume a Linux path anywhere.
+- Never invent or estimate a result. A number enters the README, a table or a figure only from a file under `results/`.
+- The repository is public. No secrets, no personal data, no course PDFs. The Roboflow key is read from an environment variable or the notebook's secret store.
+- Weights and datasets are not committed. Weights go to a GitHub release, datasets are rebuilt by the data script.
+- Ultralytics is AGPL-3.0. License this repository AGPL-3.0 to stay compatible.
+- Code, comments, README and notebooks are in English. Write README, notebook text and docstrings in plain, direct sentences: no em dashes, no filler openings, no marketing words, no emoji.
+- The author presents the code in the video and writes the Methodology section from it, so he has to understand every part. Prefer readable code over clever code. When a module is done, explain in the chat in a few plain sentences what it does, why it is built that way, and which equation in the paper it corresponds to.
+- The paper needs a data availability statement and a declaration of generative AI use. Record each dataset's source URL, version and stated license in `DATA.md`. Keep the Co-Authored-By lines that Claude Code adds to commits, since the AI-use declaration will be written from the git history.
+- Keep every stage restartable. Kaggle sessions end after 9 to 12 hours and Colab sessions can end at any time, so save checkpoints to persistent storage and support resume.
+- Add a dependency only when a stage needs it, and say why in the commit message.
+
+## First tasks, in order
+
+1. Repository skeleton as in the layout: installable package, `requirements.txt`, `.gitignore` for datasets, runs, weights and `docs/`, `.gitattributes`, `LICENSE`, README and `DATA.md` stubs.
+2. `notebooks/00_env_check.ipynb`. Print the Python, torch, ultralytics, onnxruntime and TensorRT versions, the GPU and CPU names and the RAM. Confirm that `distill_model` and `quantize=8` exist in the installed ultralytics with one short run each on `coco8.yaml`. Time 100 training iterations of YOLO26s and YOLO26m on VisDrone at 640 and 960 to estimate the epoch time. Write `results/env/<platform>.json`.
+3. Read the Mission 1 section of the technical specification and write a one-page summary of the class definitions and state rules to `docs/mission1_rules.md` (this file may be committed; it is our summary, not the PDF).
+4. `notebooks/01_dataset_build.ipynb` and `edgedet.data`. VisDrone through `VisDrone.yaml`, the Roboflow download with the key from the secret store, a provisional 4-class merge following `docs/mission1_rules.md`, statistics and sample grids saved under `results/data/`.
+5. `edgedet.bench`, verified on the stock `yolo26n.pt`.
+6. Pruning feasibility on CPU. Trace YOLO26s with Torch-Pruning, remove 20 % of the channels with the attention block and the prediction layers excluded, confirm a forward pass and the new FLOPs, and write down what had to be rewritten. Stop after a day and a half and switch to the fallback if it still fails.
+
+After task 4 the author runs notebooks 00 and 01 on Colab or Kaggle and takes the environment JSON, the timing numbers, the class statistics, the sample grids and `docs/mission1_rules.md` back to the planning chat. The class mapping, the resolution and the model pair are fixed there.
+
+## Related work found during the tooling check
+
+To be cited in the paper's Related Work. The full literature notes are in the Claude project.
+
+- Structured pruning with channel-wise distillation on YOLOv8 for aerial detection: [Sabaghian 2025](https://doi.org/10.48550/arXiv.2509.12918) (not read in full).
+- Structured pruning and QAT on YOLO11n and YOLO12n for aerial weed detection, with TensorRT on a Jetson Orin Nano: [Khater 2025](https://doi.org/10.48550/arXiv.2509.18193) (not read in full).
+- YOLO26 and other lightweight detectors on an edge-AI camera for UAV-oriented monitoring: [Lee 2026](https://doi.org/10.3390/w18162029) (not read in full).
+
+None of these chains all four techniques on one detector.

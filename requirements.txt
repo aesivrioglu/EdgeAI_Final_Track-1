@@ -1,0 +1,12 @@
+# Versions checked on 13 Dec 2026. Do not upgrade them during the project.
+# torch and torchvision are left out on purpose. Colab and Kaggle ship CUDA
+# builds, and replacing them takes minutes and can break the GPU setup.
+ultralytics==8.4.236
+# Built-in INT8 QAT (quantize=8) runs on ModelOpt. ModelOpt imports huggingface_hub
+# but does not declare it. Any version works, so the preinstalled one is kept.
+nvidia-modelopt==0.49.0
+huggingface_hub
+# ONNX export and the CPU benchmark.
+onnx==1.23.2
+onnxslim==0.1.99
+onnxruntime==1.32.0

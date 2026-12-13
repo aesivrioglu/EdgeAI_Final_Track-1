@@ -1,0 +1,30 @@
+# Course and competition PDFs stay local. Our own rule summary is committed.
+docs/*
+!docs/mission1_rules.md
+
+# Datasets, training runs and weights are rebuilt or released, never committed.
+datasets/
+runs/
+*.pt
+*.onnx
+*.engine
+*.torchscript
+*.cache
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Editor
+.idea/
+.vscode/
+
+# Secrets
+.env
+kaggle.json
+*_token
