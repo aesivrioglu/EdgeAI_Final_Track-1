@@ -29,3 +29,5 @@ dist/
 .env
 kaggle.json
 *_token
+# The environment record of the Kaggle runs has the same name as the Kaggle credentials file.
+!results/env/kaggle.json

@@ -1,10 +1,11 @@
 # Options shared by all training runs. They are passed to Ultralytics.
-# imgsz, batch and epochs are provisional until notebook 00 has measured the
-# time per epoch.
+# imgsz and epochs were chosen on 13 Dec 2026 from the epoch times that
+# notebook 00 measured on Kaggle (results/env/kaggle.json). They are reviewed
+# after the first baseline runs.
 
 imgsz: 960
 batch: 16 # total over all GPUs
-epochs: 100
+epochs: 60
 patience: 100 # no early stop, so every model gets the same number of epochs
 close_mosaic: 10
 
