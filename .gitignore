@@ -5,6 +5,7 @@ docs/*
 # Datasets, training runs and weights are rebuilt or released, never committed.
 datasets/
 runs/
+*.zip
 *.pt
 *.onnx
 *.engine

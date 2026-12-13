@@ -67,7 +67,7 @@ Confirm each of these against the installed version in the first Colab run, then
 - Knowledge distillation is built in: `model.train(..., distill_model="teacher.pt", dis=6.0)`. It matches the three neck feature maps that feed the detection head, through a projector of two 1x1 convolutions, with an L2 loss weighted by the teacher's class score. Teacher and student must be from the same family and share the same class list. Whether it accepts a pruned or factorized student is not documented, so test it.
 - INT8 QAT is built in from v8.4.143: `model.train(..., quantize=8)`. It runs on NVIDIA Model Optimizer and exports Q/DQ nodes to ONNX and TensorRT without calibration data. Only 8 bits is documented, and the description (calibrated ranges) does not match LSQ's learned step size. Read the source before describing it. Use it as the reference INT8 baseline and as a model for the export path.
 - There is no built-in structured pruning. Torch-Pruning ships one YOLO example, for YOLOv8, pinned to an old ultralytics commit. No working YOLO11 or YOLO26 example was found. This is the main engineering risk of the project.
-- Datasets. `VisDrone.yaml` downloads and converts VisDrone2019-DET (6,471 train, 548 val, 1,610 test-dev images). The landing-area classes come from the Roboflow Universe project `teknofest-2023/uap-uai-alanlari-veri-seti` (classes UAP, UAP-, UAİ, UAİ-, car, people; CC BY 4.0; image count not yet known). A second candidate is `deneme-pbsp1/teknofest-uyz-2021`.
+- Datasets. `VisDrone.yaml` downloads and converts VisDrone2019-DET (6,471 train, 548 val, 1,610 test-dev images). The landing-area classes come from the Roboflow Universe project `deneme-sbiqr/uai-uap` (changed on 13 Dec 2026, see the dataset facts below).
 
 Confirmed on 13 Dec 2026 in the source of ultralytics 8.4.236 and with CPU runs on coco8. GPU runs are still to be done with `notebooks/00_env_check.ipynb`.
 
@@ -77,6 +77,12 @@ Confirmed on 13 Dec 2026 in the source of ultralytics 8.4.236 and with CPU runs 
 - On a CPU, SPPF skips its max-pooling module, so a quantizer attached to that module never sees data. The LSQ code has to handle this too.
 - Multi-GPU training sends the trainer class, the callbacks and the model object to the worker processes. A modified model can therefore be trained on both Kaggle GPUs.
 - `optimizer=auto` picks MuSGD above 10,000 iterations and AdamW below. Short fine-tuning runs would silently switch, so set the optimizer explicitly.
+
+Dataset facts, checked on 13 Dec 2026 on the downloaded files:
+
+- The first Roboflow candidate, `teknofest-2023/uap-uai-alanlari-veri-seti`, is not usable for evaluation: 487 frames of one stadium, stretched to 640 x 640, with a random split over neighbouring frames. Both landing classes would reach almost perfect scores for every model.
+- It is replaced by `deneme-sbiqr/uai-uap` version 2: about 20 videos, original resolution, vehicles and people labelled too. The split follows the place (`configs/dataset.yaml`).
+- VisDrone gives riders the class `people`. A `people` box that lies to at least 30 % on a two- or three-wheeler is joined with it. `pedestrian` boxes near a two-wheeler are people standing beside it.
 
 Pages to read before coding:
 

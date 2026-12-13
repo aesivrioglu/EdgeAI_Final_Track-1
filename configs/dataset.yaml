@@ -1,0 +1,68 @@
+# The four-class dataset: where the images come from, how their classes map to
+# the mission classes, and which images belong to which split.
+# The class rules are summarized in docs/mission1_rules.md.
+
+name: mission4
+
+names:
+  0: vehicle
+  1: human
+  2: uap
+  3: uai
+
+visdrone:
+  classes:
+    pedestrian: human
+    people: human
+    bicycle: vehicle # a bicycle and its rider are one Vehicle
+    car: vehicle
+    van: vehicle
+    truck: vehicle
+    tricycle: vehicle
+    awning-tricycle: vehicle
+    bus: vehicle
+    motor: vehicle
+  # A rider is joined with the vehicle box. VisDrone uses "pedestrian" for a
+  # standing or walking person, so only "people" boxes can be riders.
+  rider:
+    person: people
+    vehicles: [bicycle, tricycle, awning-tricycle, motor]
+    min_overlap: 0.3 # share of the person box that lies inside the vehicle box
+
+landing:
+  project: deneme-sbiqr/uai-uap
+  version: 2
+  classes:
+    bus: vehicle
+    car: vehicle
+    motorcycle: vehicle
+    truck: vehicle
+    person: human
+    uap: uap
+    uai: uai
+
+  max_side: 1920
+  max_frames_per_video: 200 # neighbouring frames are almost identical
+
+  # The split follows the place, not the frame. Every video that is not listed
+  # here goes to the training split. No place appears in two splits.
+  held_out:
+    val: # a campus in autumn: yard, roof and trees
+      - 13sbt-DJI_0122
+      - 13sbt-DJI_0123
+      - 13sbt-DJI_0124
+      - 13sbt-DJI_0125
+    test: # a paved square, a garden and a courtyard
+      - 13sbt-DJI_0126
+      - 13sbt-DJI_0127
+      - 13sbt-DJI_0128
+      - uai-uap-example
+      - 13sbt-DJI_0196
+      - 13sbt-DJI_0197
+
+  # The same video as tekno_ornek, with misplaced and swapped boxes.
+  skip_videos:
+    - 2022teknofest-2022_Teknofest_Ulasimda_Yapay_Zeka_Yarismasi_Ornek_Video
+  # Single frames with a wrong label.
+  skip_frames:
+    13sbt-DJI_0126: [5] # a UAP disc labelled as UAI
