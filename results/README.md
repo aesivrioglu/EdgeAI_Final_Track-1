@@ -2,6 +2,23 @@
 
 Each run writes JSON files into this folder. A file records the configuration, the package versions, the hardware, the seed and the git commit of the code that produced it. The tables and figures are built from these files only.
 
+## Files
+
+| File | Written by | Content |
+|---|---|---|
+| `env/kaggle.json` | notebook 00 | package versions, hardware, the checks of the Ultralytics features and the measured training time |
+| `data/dataset.json` | notebook 01 | images, boxes per class and box sizes for each split of the four-class dataset |
+| `data/class_counts.png`, `data/box_sizes.png` | notebook 01 | plots of the class counts and of the box sizes |
+| `train/<run>.json` | notebooks 02 and 03 | options, sessions, training hours and the curve of one training run |
+| `baselines/kaggle_val.json` | notebook 02 | validation accuracy of YOLO26m, YOLO26s and YOLO26n |
+| `kd/kaggle_val.json` | notebook 03 | validation accuracy of YOLO26s trained with the YOLO26m teacher |
+
+The accuracy files hold both detection heads (`with_nms` and `one_to_one`) and three image sets: all validation images, the VisDrone part and the landing-area part.
+
+The training runs were started on Kaggle as script versions of notebooks 02 and 03 with the same code cells. `baselines/kaggle_val.json` joins the files of two Kaggle sessions. One session trained YOLO26m, the other trained YOLO26s and YOLO26n. No value was changed.
+
+These are validation numbers from Kaggle with two T4 GPUs. The benchmark tables of the paper will be measured on Colab.
+
 ## Commit ids recorded before 14 Dec 2026
 
 On 14 Dec 2026 the commit messages of this repository were rewritten. No file changed, but every commit got a new id. Result files written before that date record the old id. The table gives the commit with the same content in the current history.

@@ -13,7 +13,9 @@ It also asks whether the compressed larger model is better than a smaller model 
 
 ## Status
 
-Setup stage. There are no results yet. Every number in this README, in the tables and in the figures will come from a file under `results/`.
+The dataset is built and four models are trained on Kaggle: YOLO26m, YOLO26s and YOLO26n without compression, and YOLO26s with the trained YOLO26m as its teacher. Their result files are under `results/`, and [results/README.md](results/README.md) says what each file holds. Pruning, factorization and quantization have not been run yet, and the benchmark tables on Colab have not been measured yet.
+
+Every number in this README, in the tables and in the figures will come from a file under `results/`.
 
 ## Run the notebooks
 
