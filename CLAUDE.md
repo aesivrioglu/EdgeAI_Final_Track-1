@@ -53,11 +53,11 @@ Reference point from the Ultralytics Raspberry Pi 5 benchmark (ONNX, FP32, 640 p
 | Platforms | every number in the paper's benchmark tables comes from Google Colab with a T4. Kaggle (two T4s, about 30 GPU hours a week) is for long training runs |
 | Paper claim | a four-technique chain on one multi-class aerial detector, with the per-class cost of each step. No claim of being the first sub-8-bit aerial detector measured on a device |
 
-Still open, to be fixed in the planning chat after the first runs:
+Fixed on 14 Dec 2026, after the three baselines were trained on Kaggle:
 
-- Input resolution. Default 960, or 640 if GPU time runs short. Measure the epoch time before committing.
-- Model pair. If GPU time is too short for m and s, fall back to teacher YOLO26s and student YOLO26n.
-- Class mapping from VisDrone and the Roboflow set to the four mission classes, checked against the Mission 1 section of the technical specification.
+- Input resolution 960, 60 epochs for a full training (`configs/train.yaml`). The validation curves of all three baselines are flat after epoch 30 to 40, so the fine-tuning stages can be shorter.
+- Model pair: teacher YOLO26m, student YOLO26s.
+- Class mapping (`configs/dataset.yaml`): checked against the Mission 1 section of the technical specification. One point is our reading: a bicycle without a rider is labelled Vehicle. The specification lists motor vehicles and says only that a bicycle and its rider are one Vehicle.
 
 ## Tooling facts checked on 7 Dec 2026
 
@@ -77,6 +77,11 @@ Confirmed on 13 Dec 2026 in the source of ultralytics 8.4.236 and with CPU runs 
 - On a CPU, SPPF skips its max-pooling module, so a quantizer attached to that module never sees data. The LSQ code has to handle this too.
 - Multi-GPU training sends the trainer class, the callbacks and the model object to the worker processes. A modified model can therefore be trained on both Kaggle GPUs.
 - `optimizer=auto` picks MuSGD above 10,000 iterations and AdamW below. Short fine-tuning runs would silently switch, so set the optimizer explicitly.
+
+Confirmed on 14 Dec 2026:
+
+- Distillation and resume: a training checkpoint keeps the student and the projector, not the teacher. On resume the teacher is loaded again from `distill_model`, and this argument may be given again with a new path. `best.pt` and `last.pt` hold the student alone. A CPU test stops and continues such a run (`tests/test_kd.py`).
+- Kaggle queue: a GPU session with the 3.72 GB output of notebook 01 attached stayed in the queue for hours. Sessions without attached data started within seconds. The long runs are therefore started as script versions of the notebooks that build the dataset inside the session. The code cells are unchanged.
 
 Dataset facts, checked on 13 Dec 2026 on the downloaded files:
 

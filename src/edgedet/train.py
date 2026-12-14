@@ -35,11 +35,14 @@ class Run:
     name: folder and file name of the run.
     weights: starting weights.
     options: arguments for Ultralytics that differ from configs/train.yaml.
+    teacher: name of a finished run. Its best weights guide this run through
+        knowledge distillation (see edgedet.kd). None trains without a teacher.
     """
 
     name: str
     weights: str
     options: dict = field(default_factory=dict)
+    teacher: str | None = None
 
 
 @dataclass
@@ -83,17 +86,22 @@ def train(run: Run, data_yaml: Path, ws: Workspace, deadline: float | None = Non
     if record["options"] != options:
         raise ValueError(f"{run.name} was started with other options. Use a new name or delete {folder}.")
 
+    # These arguments depend on the machine. They are given again in every
+    # session and are not part of the record.
     gpus = torch.cuda.device_count()
-    device = list(range(gpus)) if gpus > 1 else (0 if gpus else "cpu")
+    machine = {"device": list(range(gpus)) if gpus > 1 else (0 if gpus else "cpu")}
+    if run.teacher:
+        machine["distill_model"] = str(_teacher_weights(run.teacher, ws))
+
     checkpoint = folder / "weights" / "resume.pt"
     first_epoch = _epochs_done(folder) + 1
     start = time.time()
     if checkpoint.is_file():
         model = YOLO(shutil.copyfile(checkpoint, checkpoint.with_name("last.pt")))
-        arguments = {"resume": True, "device": device}
+        arguments = {"resume": True, **machine}
     else:
         model = YOLO(run.weights)
-        arguments = {**options, "device": device, "project": str(folder.parent), "name": run.name, "exist_ok": True}
+        arguments = {**options, **machine, "project": str(folder.parent), "name": run.name, "exist_ok": True}
     model.add_callback("on_model_save", keep_resume_copy)
     if deadline:
         model.add_callback("on_fit_epoch_end", SessionLimit(deadline))
@@ -120,6 +128,18 @@ def train(run: Run, data_yaml: Path, ws: Workspace, deadline: float | None = Non
 def best_weights(run_name: str, ws: Workspace) -> Path:
     """Return the weights with the best validation score of a run."""
     return ws.runs / "train" / run_name / "weights" / "best.pt"
+
+
+def _teacher_weights(name: str, ws: Workspace) -> Path:
+    """Return the best weights of the finished run `name`, the teacher of a distillation run."""
+    _restore(ws, ws.runs / "train" / name, ws.results / "train" / f"{name}.json")
+    weights = best_weights(name, ws)
+    if not weights.is_file():
+        raise FileNotFoundError(
+            f"The teacher run {name} has no weights at {weights}. "
+            "Train it with notebook 02, or attach the notebook output that holds it."
+        )
+    return weights
 
 
 def _read_curve(folder: Path) -> list[dict[str, float]]:

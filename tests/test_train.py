@@ -6,9 +6,21 @@ import time
 import pytest
 
 from edgedet import train
-from edgedet.bench.accuracy import evaluate
+from edgedet.bench.accuracy import evaluate, table
 
 OPTIONS = {"epochs": 3, "imgsz": 64, "batch": 4, "close_mosaic": 0, "patience": 100}
+
+
+def test_table_has_one_line_per_run_head_and_source():
+    result = {"map50": 0.5, "map50_95": 0.25, "classes": {"vehicle": {"ap50": 0.75, "ap50_95": 0.5}}}
+    accuracy = {"yolo26s_kd": {"with_nms": {"all": result, "visdrone": result}, "one_to_one": {"all": result}}}
+    lines = table(accuracy, ["vehicle", "uap"]).splitlines()
+    assert lines[0].split() == ["run", "head", "images", "mAP50", "mAP50-95", "vehicle", "uap"]
+    assert [line.split() for line in lines[1:]] == [
+        ["yolo26s_kd", "with_nms", "all", "0.500", "0.250", "0.750", "-"],
+        ["yolo26s_kd", "with_nms", "visdrone", "0.500", "0.250", "0.750", "-"],
+        ["yolo26s_kd", "one_to_one", "all", "0.500", "0.250", "0.750", "-"],
+    ]
 
 
 @pytest.mark.training

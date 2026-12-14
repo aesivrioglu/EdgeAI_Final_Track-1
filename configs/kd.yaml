@@ -1,0 +1,9 @@
+# Knowledge distillation (notebook 03).
+# The teacher is a finished run of notebook 02. The student starts from the
+# same COCO weights as the baseline yolo26s and uses the same options
+# (configs/train.yaml), so the two runs differ only in the distillation loss.
+
+teacher: yolo26m
+student: yolo26s_kd # name of the new run
+weights: yolo26s.pt
+dis: 6.0 # weight of the distillation loss, the Ultralytics default
