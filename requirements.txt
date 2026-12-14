@@ -6,6 +6,8 @@ ultralytics==8.4.236
 # but does not declare it. Any version works, so the preinstalled one is kept.
 nvidia-modelopt==0.49.0
 huggingface_hub
+# Channel pruning: follows which channels of which layers have to be removed together. MIT license.
+torch-pruning==1.6.1
 # ONNX export and the CPU benchmark.
 onnx==1.23.2
 onnxslim==0.1.99

@@ -83,6 +83,17 @@ Confirmed on 14 Dec 2026:
 - Distillation and resume: a training checkpoint keeps the student and the projector, not the teacher. On resume the teacher is loaded again from `distill_model`, and this argument may be given again with a new path. `best.pt` and `last.pt` hold the student alone. A CPU test stops and continues such a run (`tests/test_kd.py`).
 - Kaggle queue: a GPU session with the 3.72 GB output of notebook 01 attached stayed in the queue for hours. Sessions without attached data started within seconds. The long runs are therefore started as script versions of the notebooks that build the dataset inside the session. The code cells are unchanged.
 
+Pruning feasibility, checked on 14 Dec 2026 on a CPU with torch-pruning 1.6.1 and the COCO weights. First task 6 is done, the fallback is not needed.
+
+- Torch-Pruning traces the unchanged YOLO26s, but it follows the `chunk` in C3k2 with wrong channel positions, and pruning stops with an index error in all eight C3k2 blocks. `edgedet.prune.blocks.C3k2Split` writes the first convolution as two convolutions. The outputs agree to 1e-9 in double precision, and the mAP on coco8 is the same. Nothing else had to be rewritten.
+- Left unpruned: C2PSA (layer 10), the PSABlock inside the last C3k2 (layer 22) and the twelve final prediction convolutions. The trace runs in evaluation mode, because in training mode the head detaches the features for the one-to-one branch and the trace would miss that link.
+- 20 % of the channels of every group: 10.01 M to 7.09 M parameters and 23.1 to 15.4 GFLOPs at 640 px (Ultralytics counter, unfused model with both heads). 40 %: 4.79 M and 9.6 GFLOPs.
+- The removal is consistent: the model with the chosen channels set to zero and the model with these channels removed give the same output (`tests/test_prune.py`).
+- Training: `model.train()` builds a new model from the YAML and would drop the pruned layers. `edgedet.prune.trainer.KeepModelTrainer` overrides `get_model` and keeps the object (`Run(keep_model=True)`). On a CPU a pruned YOLO26n trains, stops, continues, takes a teacher, validates and exports to ONNX. Not tested yet: two GPUs.
+- After pruning the batch-normalization statistics are outdated. With them the mAP@0.5 on coco128 is 0.000 for every measure and schedule tried, also at 2 % (YOLO26s, 0.754 before). `edgedet.prune.batchnorm.recalibrate_batchnorm` measures them again without training.
+- With new statistics and no fine-tuning (YOLO26s, coco128, mAP@0.5): weight L2 0.304 at 10 %, 0.033 at 20 %, 0.000 at 40 %. BN scale 0.168, 0.008, 0.000. The smallest BN scale of YOLO26s is 0.059, so no channel is close to unused. One-shot pruning at 20 % or more therefore starts the fine-tuning from an almost untrained state. To be decided with GPU runs: one-shot or stepwise pruning (for example 10 % per step with a short fine-tuning in between).
+- These numbers are from scratch scripts on the COCO weights. They guide the design and do not enter the paper.
+
 Dataset facts, checked on 13 Dec 2026 on the downloaded files:
 
 - The first Roboflow candidate, `teknofest-2023/uap-uai-alanlari-veri-seti`, is not usable for evaluation: 487 frames of one stadium, stretched to 640 x 640, with a random split over neighbouring frames. Both landing classes would reach almost perfect scores for every model.
@@ -172,7 +183,7 @@ Notebooks stay thin: clone the repository, install it, call into `src/`. The sam
 - Ultralytics is AGPL-3.0. License this repository AGPL-3.0 to stay compatible.
 - Code, comments, README and notebooks are in English. Write README, notebook text and docstrings in plain, direct sentences: no em dashes, no filler openings, no marketing words, no emoji.
 - The author presents the code in the video and writes the Methodology section from it, so he has to understand every part. Prefer readable code over clever code. When a module is done, explain in the chat in a few plain sentences what it does, why it is built that way, and which equation in the paper it corresponds to.
-- The paper needs a data availability statement and a declaration of generative AI use. Record each dataset's source URL, version and stated license in `DATA.md`. Keep the Co-Authored-By lines that Claude Code adds to commits, since the AI-use declaration will be written from the git history.
+- The paper needs a data availability statement and a declaration of generative AI use. Record each dataset's source URL, version and stated license in `DATA.md`. The AI-use declaration will be written from the git history. Changed on 14 Dec 2026: GitHub shows a `Co-Authored-By` line as a second author with a picture, so new commits do not carry it. They end with the line `Assisted-by: Claude Code (<model name>)`, without an e-mail address, which GitHub shows as plain text only. The six commits up to `d9ff2a5` still carry the old line.
 - Keep every stage restartable. Kaggle sessions end after 9 to 12 hours and Colab sessions can end at any time, so save checkpoints to persistent storage and support resume.
 - Add a dependency only when a stage needs it, and say why in the commit message.
 

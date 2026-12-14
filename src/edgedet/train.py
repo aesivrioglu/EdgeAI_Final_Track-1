@@ -37,12 +37,17 @@ class Run:
     options: arguments for Ultralytics that differ from configs/train.yaml.
     teacher: name of a finished run. Its best weights guide this run through
         knowledge distillation (see edgedet.kd). None trains without a teacher.
+    keep_model: train the model object stored in `weights` as it is. Needed
+        after pruning or factorization. Ultralytics otherwise builds a new
+        model from the YAML description, which no longer fits (see
+        edgedet.prune.trainer).
     """
 
     name: str
     weights: str
     options: dict = field(default_factory=dict)
     teacher: str | None = None
+    keep_model: bool = False
 
 
 @dataclass
@@ -92,6 +97,10 @@ def train(run: Run, data_yaml: Path, ws: Workspace, deadline: float | None = Non
     machine = {"device": list(range(gpus)) if gpus > 1 else (0 if gpus else "cpu")}
     if run.teacher:
         machine["distill_model"] = str(_teacher_weights(run.teacher, ws))
+    if run.keep_model:
+        from edgedet.prune.trainer import KeepModelTrainer
+
+        machine["trainer"] = KeepModelTrainer
 
     checkpoint = folder / "weights" / "resume.pt"
     first_epoch = _epochs_done(folder) + 1
