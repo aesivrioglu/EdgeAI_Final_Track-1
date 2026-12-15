@@ -67,6 +67,16 @@ Fixed on 15 Dec 2026, for the pruning stage (`configs/prune.yaml`, `edgedet.prun
 - Fine-tuning: 6 epochs after a step between two reported levels, 20 epochs for a reported level, 78 epochs in total. Same optimizer, `lr0`, batch and image size as the baselines, 1 warm-up epoch, distillation loss with the YOLO26m teacher. On two T4s the distillation run used 6.7 GB of 15 GB per GPU at batch 16, so memory does not limit the batch. It stays at 16 to keep the runs comparable.
 - Test split: nothing is chosen from it. Epochs, step size and `best.pt` are chosen on the validation split. Notebooks 02 to 04 write test accuracy next to the validation accuracy. The paper's tables take both from notebook 07 on Colab.
 
+Written on 15 Dec 2026, for the SVD stage (`configs/svd.yaml`, `edgedet.lowrank`). The start model and the thresholds are provisional until the pruning run has finished.
+
+- A dense 1x1 or 3x3 `Conv` becomes a k x k convolution with r filters and a 1x1 convolution (`LowRankConv`). The second half is the original Ultralytics `Conv` with its convolution exchanged, so `fuse()` still merges the batch normalization. Depthwise convolutions and the twelve final prediction convolutions are not factorized.
+- The rank is the smallest r that keeps the share `energy` of the squared singular values, raised to a multiple of 8. A layer is factorized only if it loses at least `min_saving` (20 %) of its weights. The two layers are smaller only below a break-even rank: half of the channels for a 1x1 layer with equal input and output, 90 % for a 3x3 layer.
+- Design check on the COCO weights of YOLO26s (coco128, CPU, mAP@0.5 before fine-tuning and with new batch-normalization statistics, 0.754 unchanged). The weights are far from low rank. With `min_saving` 0.2: energy 0.95 factorizes no layer, 0.90 gives 15 layers, 92 % of the GFLOPs and 0.722, 0.85 gives 55 layers, 80 % and 0.397, 0.80 gives 89 layers, 69 % and 0.048. Without `min_saving`, energy 0.90 gives 75 layers, 86 % and 0.498.
+- Two weighted forms of the SVD were tried and dropped, because the plain weights were better at the same size. Weighted by the batch-normalization scale: 0.520 at 96 % of the GFLOPs, plain 0.718 at 97 %. Weighted by the root mean square of the input channels: 0.648 at 96 %.
+- On the laptop CPU the factorized models were not faster in PyTorch (131 ms unchanged, 130 to 148 ms factorized). Fewer FLOPs but more layers. The ONNX Runtime and TensorRT measurements have to show whether SVD pays in latency at all. This may be the weakest of the four steps, and the paper should say so if the measurements confirm it.
+- These numbers are from scratch scripts on the COCO weights. They guide the design and do not enter the paper.
+- `edgedet.stage` holds what pruning and factorization share after they have changed a model: new statistics, saved start weights, accuracy before training, fine-tuning with the teacher and the size check. `edgedet.prune.steps` still has its own copy of these steps. It is switched over when the pruning chain on Kaggle has finished, so that a continued session finds the code it started with.
+
 ## Tooling facts checked on 7 Dec 2026
 
 Confirm each of these against the installed version in the first Colab run, then pin that version in `requirements.txt` and do not upgrade mid-project.

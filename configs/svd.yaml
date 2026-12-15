@@ -1,0 +1,38 @@
+# Low-rank factorization with a truncated SVD (notebook 05). The method is
+# explained in src/edgedet/lowrank/factorize.py.
+
+# Finished run of notebook 04 whose best weights are factorized.
+# Provisional: the level is chosen from the validation results of notebook 04.
+start: yolo26s_p40
+teacher: yolo26m # every fine-tuning uses the distillation loss of notebook 03
+dis: 6.0 # weight of the distillation loss, as in configs/kd.yaml
+
+# Share of the squared singular values that every layer keeps. Each value is one
+# variant of the model. Together they are the SVD-rank ablation of the paper.
+#
+# The values come from a check on the COCO weights of YOLO26s (15 Dec 2026, see
+# CLAUDE.md). A trained layer is far from low rank there: at 0.95 no layer saved
+# 20 % of its weights, at 0.90 the model kept 92 % of its GFLOPs, at 0.85 80 %
+# and at 0.80 69 %. The pruned model can behave differently, so the values are
+# reviewed when the first factorization of that model has run.
+energies: [0.90, 0.85, 0.80]
+
+# The rank of a layer is raised to a multiple of 8, for the same reason as the
+# channel counts in configs/prune.yaml.
+round_to: 8
+
+# A layer is factorized only if it loses at least this share of its weights.
+# Two layers in a row cost time, and a small saving does not pay for that. In
+# the check, factorizing every layer that saved anything cost far more accuracy
+# for the same saving than factorizing only the layers that saved 20 %.
+min_saving: 0.2
+
+# Training images for the new batch-normalization statistics after the factorization.
+calibration_images: 256
+
+# Fine-tuning of each variant, on top of configs/train.yaml. The same schedule
+# as a reported pruning level in configs/prune.yaml.
+options:
+  epochs: 20
+  warmup_epochs: 1
+  close_mosaic: 3
