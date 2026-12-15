@@ -194,8 +194,10 @@ def measure(
 
     GPU runtimes add the peak of the used GPU memory, the mean power during the
     timed loop and the energy per image. The energy is the mean power times the
-    mean time of a call, divided by the batch size. The power of the idle GPU,
-    read before the model is loaded, is kept next to it.
+    mean time of a call, divided by the batch size. The power and the memory of
+    the idle GPU, read before the model is loaded, are kept next to them.
+    `gpu_memory_added_mib` is the peak minus the idle memory: what this model
+    in this runtime needs, including the CUDA context of the process.
 
     CPU runtimes add the memory of the process. The Colab and Kaggle machines
     give no power reading for the CPU.
@@ -220,6 +222,7 @@ def measure(
         watts = statistics.fmean(meter.watts[first:] or meter.watts[-1:])
         record.update(summarize(times, batch))
         record["gpu_memory_peak_mib"] = round(max(meter.megabytes), 1)
+        record["gpu_memory_added_mib"] = round(max(meter.megabytes) - record["gpu_idle"]["memory_mib"], 1)
         record["gpu_watts"] = round(watts, 2)
         record["joules_per_image"] = round(watts * statistics.fmean(times) / batch, 4)
         record["torch_memory_peak_mib"] = round(torch.cuda.max_memory_allocated() / MEBIBYTE, 1)

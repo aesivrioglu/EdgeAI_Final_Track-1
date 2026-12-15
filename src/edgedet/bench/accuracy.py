@@ -66,14 +66,15 @@ def table(accuracy: dict[str, dict], names: Iterable[str]) -> str:
     names: class names, one column of AP@0.5 each.
     """
     names = list(names)
-    lines = [f"{'run':<12}{'head':<12}{'images':<10}{'mAP50':>8}{'mAP50-95':>10}" + "".join(f"{n:>10}" for n in names)]
+    width = max(12, *(len(run) + 2 for run in accuracy)) if accuracy else 12
+    lines = [f"{'run':<{width}}{'head':<15}{'images':<10}{'mAP50':>8}{'mAP50-95':>10}" + "".join(f"{n:>10}" for n in names)]
     for run, heads in accuracy.items():
         for head, groups in heads.items():
             for group, r in groups.items():
                 classes = "".join(
                     f"{r['classes'][n]['ap50']:>10.3f}" if n in r["classes"] else f"{'-':>10}" for n in names
                 )
-                lines.append(f"{run:<12}{head:<12}{group:<10}{r['map50']:>8.3f}{r['map50_95']:>10.3f}{classes}")
+                lines.append(f"{run:<{width}}{head:<15}{group:<10}{r['map50']:>8.3f}{r['map50_95']:>10.3f}{classes}")
     return "\n".join(lines)
 
 

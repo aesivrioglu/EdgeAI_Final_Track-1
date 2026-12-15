@@ -56,6 +56,11 @@ def main() -> None:
         args.seconds,
     )
     record["file_megabytes"] = round(file.stat().st_size / 1e6, 3)
+    if args.runtime.startswith("tensorrt"):
+        import tensorrt
+
+        # TensorRT is installed by the first build, after the machine was described.
+        record["tensorrt_version"] = tensorrt.__version__
     if build_seconds is not None:
         record["engine_build_seconds"] = build_seconds
     write_json(args.output, record)

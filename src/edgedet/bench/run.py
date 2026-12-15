@@ -131,13 +131,14 @@ def load_results(ws: Workspace) -> dict:
 def table(results: dict) -> str:
     """Return the measurements as text, one line for each model and runtime."""
     header = f"{'model':<26}{'runtime':<18}{'median ms':>10}{'p95 ms':>9}{'img/s':>8}{'GPU MiB':>9}{'W':>7}{'J/img':>8}"
+    # GPU MiB is the memory that the measurement added to the idle GPU.
     lines = [header]
     for name, record in results["models"].items():
         for runtime, r in record["runtimes"].items():
             if "error" in r:
                 lines.append(f"{name:<26}{runtime:<18}  failed: {r['error'][-1] if r['error'] else 'no message'}")
                 continue
-            gpu = f"{r['gpu_memory_peak_mib']:>9.0f}{r['gpu_watts']:>7.1f}{r['joules_per_image']:>8.3f}" if "gpu_watts" in r else ""
+            gpu = f"{r['gpu_memory_added_mib']:>9.0f}{r['gpu_watts']:>7.1f}{r['joules_per_image']:>8.3f}" if "gpu_watts" in r else ""
             latency = r["latency_ms"]
             lines.append(f"{name:<26}{runtime:<18}{latency['median']:>10.2f}{latency['p95']:>9.2f}{r['images_per_second']:>8.1f}{gpu}")
     return "\n".join(lines)
