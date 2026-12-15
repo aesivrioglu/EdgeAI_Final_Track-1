@@ -174,6 +174,34 @@ def test_every_convolution_of_a_model_is_quantized():
         assert torch.equal(model(x)[0], reference)
 
 
+def test_both_halves_of_a_factorized_layer_are_quantized():
+    """The LSQ stage starts from a factorized model (configs/quant.yaml)."""
+    from edgedet.lowrank.factorize import factorize_model
+    from edgedet.lowrank.layers import LowRankConv
+    from edgedet.prune.channels import raw_predictions
+
+    model = new_model()
+    factorized = factorize_model(model, energy=0.8, round_to=8, imgsz=IMGSZ)["factorized_layers"]
+    plain = sum(type(m) is nn.Conv2d for m in model.modules())
+
+    record = quantize_model(model, weight_bits=4, activation_bits=4, batches=images())
+    pairs = [m for m in model.modules() if isinstance(m, LowRankConv)]
+    assert len(pairs) == factorized > 50
+    assert record["quantized_layers"] == plain
+    assert all(isinstance(pair.reduce, QuantConv2d) and isinstance(pair.expand.conv, QuantConv2d) for pair in pairs)
+
+    # The steps of both halves are trained.
+    model.train()
+    sum(p.mean() for p in raw_predictions(model(images(1)[0]))).backward()
+    halves = [half for pair in pairs for half in (pair.reduce, pair.expand.conv)]
+    assert all(q.step.grad is not None for half in halves for q in (half.input_quantizer, half.weight_quantizer))
+
+    fused = copy.deepcopy(model).eval().fuse(verbose=False)
+    assert not any(isinstance(m, nn.BatchNorm2d) for m in fused.modules())
+    with torch.no_grad():
+        assert torch.isfinite(fused(images(1)[0])[0]).all()
+
+
 def test_the_flop_counter_sees_quantized_convolutions():
     from ultralytics.utils.torch_utils import get_flops
 

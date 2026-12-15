@@ -4,7 +4,7 @@ configs/quant.yaml names the model that is quantized and the bit widths of the
 weights and of the activations. Each pair gives one variant and one training
 run, named after its start and its bit widths:
 
-    yolo26s_p20_svd85 -> yolo26s_p20_svd85_w8a8, ..._w4a8, ..._w4a4
+    yolo26s_p20_svd80 -> yolo26s_p20_svd80_w8a8, ..._w4a8, ..._w4a4
 
 The variants do not build on each other. All of them start from the same
 model, so they can run in any order and in separate sessions.

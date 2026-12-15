@@ -2,8 +2,14 @@
 # src/edgedet/quant/lsq.py.
 
 # Finished run of notebook 05 whose best weights are quantized.
-# Provisional: the variant is chosen from the validation results of notebook 05.
-start: yolo26s_p20_svd85
+#
+# Chosen on 16 Dec 2026: the variant with the energy threshold 0.80, the
+# smallest of the three. On the validation split it has 0.796 mAP@0.5 with the
+# NMS head, against 0.805 for the threshold 0.85, and 13 % fewer GFLOPs (10.73
+# against 12.32, results/svd/kaggle_variants.json and kaggle_val.json). In a
+# check on a laptop CPU with ONNX Runtime it was also the fastest of the three.
+# The latencies of the paper come from notebook 07.
+start: yolo26s_p20_svd80
 teacher: yolo26m # every fine-tuning uses the distillation loss of notebook 03
 dis: 6.0 # weight of the distillation loss, as in configs/kd.yaml
 
