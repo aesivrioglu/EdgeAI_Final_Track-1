@@ -47,6 +47,18 @@ def evaluate(weights: Path, data_yaml: Path, ws: Workspace, split: str = "val", 
     return results
 
 
+def both_heads(weights: Path, data_yaml: Path, ws: Workspace, split: str = "val", **options) -> dict[str, dict]:
+    """Validate `weights` through both detection heads of YOLO26.
+
+    with_nms: the one-to-many head, followed by non-maximum suppression.
+    one_to_one: the head that gives one box per object and needs no suppression.
+    """
+    return {
+        "with_nms": evaluate(weights, data_yaml, ws, split, **options),
+        "one_to_one": evaluate(weights, data_yaml, ws, split, nms=False, **options),
+    }
+
+
 def table(accuracy: dict[str, dict], names: Iterable[str]) -> str:
     """Return the results of several runs as text, one line per run, head and image source.
 

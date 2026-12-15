@@ -114,5 +114,5 @@ def test_a_run_with_a_teacher_stops_and_continues(ws):
     assert sum(p.numel() for p in saved.parameters()) == sum(p.numel() for p in plain.parameters())
 
     orphan = train.Run("test_kd_orphan", "yolo26n.pt", options, teacher="no_such_run")
-    with pytest.raises(FileNotFoundError, match="teacher run no_such_run"):
+    with pytest.raises(FileNotFoundError, match="run no_such_run has no weights"):
         train.train(orphan, data, ws)

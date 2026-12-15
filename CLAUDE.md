@@ -59,6 +59,13 @@ Fixed on 14 Dec 2026, after the three baselines were trained on Kaggle:
 - Model pair: teacher YOLO26m, student YOLO26s.
 - Class mapping (`configs/dataset.yaml`): checked against the Mission 1 section of the technical specification. One point is our reading: a bicycle without a rider is labelled Vehicle. The specification lists motor vehicles and says only that a bicycle and its rider are one Vehicle.
 
+Fixed on 15 Dec 2026, for the pruning stage (`configs/prune.yaml`, `edgedet.prune.steps`):
+
+- Pruning in steps of 10 % of the original channels, from `yolo26s_kd` to 60 %. The levels 20, 40 and 60 % are the ablation. A level counts from the original model, so its layer sizes equal those of one-shot pruning at that ratio.
+- Importance: weight L2. No rounding of channel counts: Torch-Pruning rounds the remaining channels down to the multiple, so with `round_to=8` a layer of 16 channels would drop to 8 at the 10 % level.
+- Fine-tuning: 6 epochs after a step between two reported levels, 20 epochs for a reported level, 78 epochs in total. Same optimizer, `lr0`, batch and image size as the baselines, 1 warm-up epoch, distillation loss with the YOLO26m teacher. On two T4s the distillation run used 6.7 GB of 15 GB per GPU at batch 16, so memory does not limit the batch. It stays at 16 to keep the runs comparable.
+- Test split: nothing is chosen from it. Epochs, step size and `best.pt` are chosen on the validation split. Notebooks 02 to 04 write test accuracy next to the validation accuracy. The paper's tables take both from notebook 07 on Colab.
+
 ## Tooling facts checked on 7 Dec 2026
 
 Confirm each of these against the installed version in the first Colab run, then pin that version in `requirements.txt` and do not upgrade mid-project.

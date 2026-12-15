@@ -1,0 +1,42 @@
+# Channel pruning in steps (notebook 04). The chain is explained in
+# src/edgedet/prune/steps.py.
+
+name: yolo26s # the runs are called yolo26s_p10, yolo26s_p20, ...
+start: yolo26s_kd # finished run of notebook 03, its best weights are pruned
+teacher: yolo26m # every fine-tuning uses the distillation loss of notebook 03
+dis: 6.0 # weight of the distillation loss, as in configs/kd.yaml
+measure: weight_l2 # importance of a channel, see edgedet.prune.channels.MEASURES
+
+# Percent of the original channels of every group that are removed. One step
+# removes 10 %. The reported levels are the pruning-ratio ablation of the paper.
+levels: [10, 20, 30, 40, 50, 60]
+reported: [20, 40, 60]
+
+# Training images for the new batch-normalization statistics after a step.
+calibration_images: 256
+
+# Fine-tuning after a step. Everything that is not named here comes from
+# configs/train.yaml: the same optimizer, learning rate, batch size and image
+# size as the baselines, so the models differ only in the pruning.
+#
+# The learning rate starts at the value of the full training (lr0 0.01) and
+# falls in a straight line to 1 % of it at the end of the stage. Starting high
+# lets the remaining channels take over the work of the removed ones (the idea
+# of learning rate rewinding, Renda et al., ICLR 2020), and every stage ends
+# with small steps. The full training warms up for 3 epochs because its
+# prediction layers are new. Here all layers are trained, so 1 epoch is enough.
+options:
+  warmup_epochs: 1
+
+# One epoch is 476 iterations (7,610 images, batch 16) and takes about 5 minutes
+# on two T4 GPUs with the teacher (results/train/yolo26s_kd.json). The baseline
+# YOLO26s, which started from COCO weights, was within 0.03 mAP@0.5 of its best
+# value after 8 epochs and flat after 30 to 40 (results/train/yolo26s.json). A
+# pruned model starts closer to its goal than COCO weights do.
+#   between:  a step that only leads to the next one. It has to recover enough
+#             for the next choice of channels, not to converge.
+#   reported: a model of the tables. It gets the longer schedule and, like the
+#             baselines, plain images without mosaic in its last sixth.
+finetune:
+  between: { epochs: 6, close_mosaic: 0 }
+  reported: { epochs: 20, close_mosaic: 3 }

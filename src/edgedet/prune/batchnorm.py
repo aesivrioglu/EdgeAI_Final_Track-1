@@ -14,7 +14,9 @@ is the "adaptive batch normalization" of Li et al., EagleEye, ECCV 2020.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+import random
+from collections.abc import Iterable, Iterator
+from pathlib import Path
 
 import torch
 from torch import nn
@@ -47,3 +49,28 @@ def recalibrate_batchnorm(model: nn.Module, batches: Iterable[torch.Tensor]) -> 
     if images == 0:
         raise ValueError("No images were given, so the statistics are empty.")
     return images
+
+
+def calibration_batches(
+    data_yaml: Path | str, imgsz: int, images: int = 256, batch: int = 16, seed: int = 0
+) -> Iterator[torch.Tensor]:
+    """Yield `images` training images in batches, as `recalibrate_batchnorm` expects them.
+
+    The images are drawn at random, so that both sources of the dataset are
+    seen. Each image is scaled to fit into imgsz x imgsz and padded with grey,
+    like in validation. No augmentation is applied: the statistics are for the
+    evaluation mode, which sees plain images.
+    """
+    import cv2
+    import numpy as np
+    from ultralytics.data.augment import LetterBox
+    from ultralytics.data.utils import check_det_dataset
+
+    folder = Path(check_det_dataset(str(data_yaml))["train"])
+    files = sorted(folder.rglob("*.jpg"))
+    files = random.Random(seed).sample(files, min(images, len(files)))
+    resize = LetterBox(new_shape=(imgsz, imgsz))
+    for first in range(0, len(files), batch):
+        pictures = [resize(image=cv2.imread(str(file))) for file in files[first : first + batch]]
+        pictures = [picture[:, :, ::-1] for picture in pictures]  # OpenCV reads BGR, the model expects RGB
+        yield torch.from_numpy(np.stack(pictures)).permute(0, 3, 1, 2).float() / 255

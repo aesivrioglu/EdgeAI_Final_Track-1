@@ -82,7 +82,7 @@ def train(run: Run, data_yaml: Path, ws: Workspace, deadline: float | None = Non
 
     folder = ws.runs / "train" / run.name
     record_path = ws.results / "train" / f"{run.name}.json"
-    _restore(ws, folder, record_path)
+    restore(run.name, ws)
 
     options = {**load_settings(ws), **run.options}
     record = read_json(record_path) or {"run": asdict(run), "options": options, "sessions": []}
@@ -96,7 +96,7 @@ def train(run: Run, data_yaml: Path, ws: Workspace, deadline: float | None = Non
     gpus = torch.cuda.device_count()
     machine = {"device": list(range(gpus)) if gpus > 1 else (0 if gpus else "cpu")}
     if run.teacher:
-        machine["distill_model"] = str(_teacher_weights(run.teacher, ws))
+        machine["distill_model"] = str(finished_weights(run.teacher, ws))
     if run.keep_model:
         from edgedet.prune.trainer import KeepModelTrainer
 
@@ -139,16 +139,35 @@ def best_weights(run_name: str, ws: Workspace) -> Path:
     return ws.runs / "train" / run_name / "weights" / "best.pt"
 
 
-def _teacher_weights(name: str, ws: Workspace) -> Path:
-    """Return the best weights of the finished run `name`, the teacher of a distillation run."""
-    _restore(ws, ws.runs / "train" / name, ws.results / "train" / f"{name}.json")
+def finished_weights(name: str, ws: Workspace) -> Path:
+    """Return the best weights of the finished run `name`, which another run builds on.
+
+    A distillation run needs the weights of its teacher, and a pruning stage
+    needs the weights of the stage before it.
+    """
+    restore(name, ws)
     weights = best_weights(name, ws)
     if not weights.is_file():
         raise FileNotFoundError(
-            f"The teacher run {name} has no weights at {weights}. "
-            "Train it with notebook 02, or attach the notebook output that holds it."
+            f"The run {name} has no weights at {weights}. "
+            "Train it with its notebook, or attach the notebook output that holds it."
         )
     return weights
+
+
+def restore(name: str, ws: Workspace) -> None:
+    """Copy the run `name` from an attached Kaggle notebook output if this session does not hold it yet."""
+    folder = ws.runs / "train" / name
+    record_path = ws.results / "train" / f"{name}.json"
+    if folder.is_dir() or not KAGGLE_INPUT.is_dir():
+        return
+    for old in KAGGLE_INPUT.rglob(f"runs/train/{name}"):
+        shutil.copytree(old, folder)
+        old_record = old.parents[2] / "results" / "train" / record_path.name
+        if old_record.is_file():
+            record_path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(old_record, record_path)
+        return
 
 
 def _read_curve(folder: Path) -> list[dict[str, float]]:
@@ -163,16 +182,3 @@ def _read_curve(folder: Path) -> list[dict[str, float]]:
 def _epochs_done(folder: Path) -> int:
     curve = _read_curve(folder)
     return int(curve[-1]["epoch"]) if curve else 0
-
-
-def _restore(ws: Workspace, folder: Path, record_path: Path) -> None:
-    """Copy the run from an attached Kaggle notebook output if this session does not hold it yet."""
-    if folder.is_dir() or not KAGGLE_INPUT.is_dir():
-        return
-    for old in KAGGLE_INPUT.rglob(f"runs/train/{folder.name}"):
-        shutil.copytree(old, folder)
-        old_record = old.parents[2] / "results" / "train" / record_path.name
-        if old_record.is_file():
-            record_path.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(old_record, record_path)
-        return

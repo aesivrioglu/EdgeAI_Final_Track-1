@@ -9,9 +9,10 @@ import torch
 from torch import nn
 
 from edgedet import train
-from edgedet.prune.batchnorm import recalibrate_batchnorm
+from edgedet.prune import steps
+from edgedet.prune.batchnorm import calibration_batches, recalibrate_batchnorm
 from edgedet.prune.blocks import C3k2Split, split_c3k2
-from edgedet.prune.channels import build_pruner, protected_layers, prune_channels, raw_predictions
+from edgedet.prune.channels import build_pruner, protected_layers, prune_channels, prune_step, raw_predictions
 
 IMGSZ = 64
 
@@ -51,15 +52,19 @@ def test_split_blocks_give_the_same_output(model):
     assert split_c3k2(model) == 0  # a second call finds nothing to replace
 
 
-def test_removed_channels_are_the_ones_that_would_be_zeroed(model):
+@pytest.mark.parametrize("levels", [[0.3], [0.15, 0.3]])
+def test_removed_channels_are_the_ones_that_would_be_zeroed(model, levels):
     """A channel that gives zero adds nothing to the layers after it.
 
     The model with the chosen channels set to zero and the model with these
     channels removed must give the same output. A wrong position anywhere in a
-    group of linked channels would show here.
+    group of linked channels would show here. The second case tests a step
+    that follows an earlier one.
     """
     images = torch.rand(2, 3, IMGSZ, IMGSZ, dtype=torch.double)
-    pruner = build_pruner(model, ratio=0.3, imgsz=IMGSZ)
+    pruner = build_pruner(model, levels, imgsz=IMGSZ)
+    for _ in levels[:-1]:  # the earlier steps of a pruning in steps
+        pruner.step()
     original = outputs(model, images)
     names = {module: name for name, module in model.named_modules()}
     groups = list(pruner.step(interactive=True))
@@ -114,6 +119,35 @@ def test_rounding_keeps_multiples_of_eight(model):
     protected = {m for layer in protected_layers(model) for m in layer.modules()}
     counts = [m.out_channels for m in model.modules() if isinstance(m, nn.Conv2d) and m not in protected]
     assert all(count % 8 == 0 for count in counts)
+
+
+def test_steps_give_the_layer_sizes_of_one_shot_pruning(model):
+    """Two steps to 40 % and one step to 40 % differ in the channels they keep, not in the layer sizes."""
+    shapes = lambda net: {name: tuple(p.shape) for name, p in net.named_parameters()}
+    levels = [0.2, 0.4]
+    one_shot = copy.deepcopy(model)
+    prune_channels(one_shot, 0.4, imgsz=IMGSZ)
+
+    first = copy.deepcopy(model)
+    report = prune_step(first, None, levels, 0, imgsz=IMGSZ)
+    assert report["before"] == report["original"]
+    trained = copy.deepcopy(first)
+    with torch.no_grad():
+        for parameter in trained.parameters():  # stands for a fine-tuning: every weight has changed
+            parameter.mul_(1.5)
+
+    second = copy.deepcopy(model)
+    report = prune_step(second, trained, levels, 1, imgsz=IMGSZ)
+    assert shapes(second) == shapes(one_shot)
+    assert report["original"]["parameters"] > report["before"]["parameters"] > report["after"]["parameters"]
+    assert report["before"]["parameters"] == sum(p.numel() for p in trained.parameters())
+
+    # The kept filters of the first convolution are filters of the trained model, not of the original one.
+    kept = second.model[0].conv.weight
+    assert all(any(torch.equal(row, other) for other in trained.model[0].conv.weight) for row in kept)
+
+    with pytest.raises(ValueError, match="first step"):
+        prune_step(copy.deepcopy(model), None, levels, 1, imgsz=IMGSZ)
 
 
 def test_statistics_are_measured_again_without_changing_a_weight(model):
@@ -173,3 +207,86 @@ def test_a_pruned_model_keeps_its_layers_through_training(ws):
     trained = YOLO(train.best_weights(run.name, ws)).model
     assert {name: tuple(p.shape) for name, p in trained.named_parameters()} == shapes
     assert sum(p.numel() for p in trained.parameters()) == report["after"]["parameters"]
+
+
+@pytest.mark.training
+def test_calibration_images_are_plain_training_images(ws):
+    from ultralytics.utils.checks import check_yaml
+
+    batches = list(calibration_batches(check_yaml("coco8.yaml"), imgsz=IMGSZ, images=3, batch=2))
+    assert [tuple(batch.shape) for batch in batches] == [(2, 3, IMGSZ, IMGSZ), (1, 3, IMGSZ, IMGSZ)]
+    assert all(0 <= float(batch.min()) and float(batch.max()) <= 1 for batch in batches)
+    again = list(calibration_batches(check_yaml("coco8.yaml"), imgsz=IMGSZ, images=3, batch=2))
+    assert all(torch.equal(a, b) for a, b in zip(batches, again))  # the same images in every session
+
+
+@pytest.mark.training
+def test_the_chain_prunes_and_trains_stage_after_stage(ws, tmp_path):
+    """Two stages on coco8: YOLO26n pruned to 10 % and then to 20 %, with YOLO26s as the teacher."""
+    import dataclasses
+
+    import yaml
+    from ultralytics import YOLO
+    from ultralytics.data.utils import check_det_dataset
+
+    names = check_det_dataset("coco8.yaml")["names"]
+    data = tmp_path / "data.yaml"
+    folders = {"path": str(ws.data / "coco8"), "train": "images/train", "val": "images/val"}
+    data.write_text(yaml.safe_dump({**folders, "names": names}))
+    configs = tmp_path / "configs"
+    configs.mkdir()
+    settings = {"imgsz": IMGSZ, "batch": 4, "epochs": 9, "patience": 100, "optimizer": "MuSGD", "lr0": 0.01}
+    (configs / "train.yaml").write_text(yaml.safe_dump(settings))
+    config = {
+        "name": "test_chain",
+        "start": "test_chain_start",
+        "teacher": "test_teacher",
+        "dis": 6.0,
+        "measure": "weight_l2",
+        "levels": [10, 20],
+        "reported": [20],
+        "calibration_images": 4,
+        "options": {"warmup_epochs": 0},
+        "finetune": {"between": {"epochs": 1, "close_mosaic": 0}, "reported": {"epochs": 2, "close_mosaic": 1}},
+    }
+    (configs / "prune.yaml").write_text(yaml.safe_dump(config))
+    ws = dataclasses.replace(ws, repo=tmp_path)
+
+    for run, weights in (("test_chain_start", "yolo26n.pt"), ("test_teacher", "yolo26s.pt")):
+        target = train.best_weights(run, ws)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(YOLO(weights).ckpt_path, target)
+    stages = steps.load_stages(ws)
+    assert [(s.name, s.before, s.reported, s.options["epochs"]) for s in stages] == [
+        ("test_chain_p10", "test_chain_start", False, 1),
+        ("test_chain_p20", "test_chain_p10", True, 2),
+    ]
+    for stage in stages:
+        shutil.rmtree(ws.runs / "train" / stage.name, ignore_errors=True)
+        (ws.results / "train" / f"{stage.name}.json").unlink(missing_ok=True)
+
+    sizes = []
+    for stage in stages:
+        pruning = steps.prune(stage, data, ws)
+        assert steps.prune(stage, data, ws) == pruning  # a second call reads the files of the first
+        assert pruning["calibration_images"] == 4
+        assert 0 <= pruning["accuracy_before_training"]["all"]["map50"] <= 1
+        record = steps.fine_tune(stage, data, ws)
+        assert (record["epochs_done"], record["finished"]) == (stage.options["epochs"], True)
+        assert record["run"]["keep_model"] and record["run"]["teacher"] == "test_teacher"
+        sizes.append(pruning)
+
+    assert sizes[0]["original"] == sizes[0]["before"] == sizes[1]["original"]
+    assert sizes[0]["after"] == sizes[1]["before"]  # the second stage starts from the trained model of the first
+    assert sizes[1]["after"]["parameters"] < sizes[1]["before"]["parameters"]
+
+    one_shot = YOLO("yolo26n.pt").model
+    prune_channels(one_shot, 0.2)
+    final = YOLO(train.best_weights("test_chain_p20", ws)).model
+    shapes = lambda net: {name: tuple(p.shape) for name, p in net.named_parameters()}
+    assert shapes(final) == shapes(one_shot)
+
+    assert list(steps.summary(stages, ws)) == ["test_chain_p10", "test_chain_p20"]
+    with pytest.raises(RuntimeError, match="parameters after training"):
+        shutil.copyfile(YOLO("yolo26n.pt").ckpt_path, train.best_weights("test_chain_p20", ws))
+        steps.check_size(stages[1], ws)
