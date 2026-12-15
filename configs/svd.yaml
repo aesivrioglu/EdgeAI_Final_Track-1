@@ -2,8 +2,13 @@
 # explained in src/edgedet/lowrank/factorize.py.
 
 # Finished run of notebook 04 whose best weights are factorized.
-# Provisional: the level is chosen from the validation results of notebook 04.
-start: yolo26s_p40
+#
+# Chosen on 15 Dec 2026 from the validation results of notebook 04
+# (results/prune/kaggle_val.json). 20 % is the largest reported level that
+# stays within 0.03 mAP50 of the unpruned student (0.824 against 0.847). At
+# 40 % the model is at the accuracy of the directly trained YOLO26n (0.785 and
+# 0.781), so the two later steps would start below that reference.
+start: yolo26s_p20
 teacher: yolo26m # every fine-tuning uses the distillation loss of notebook 03
 dis: 6.0 # weight of the distillation loss, as in configs/kd.yaml
 
@@ -13,8 +18,13 @@ dis: 6.0 # weight of the distillation loss, as in configs/kd.yaml
 # The values come from a check on the COCO weights of YOLO26s (15 Dec 2026, see
 # CLAUDE.md). A trained layer is far from low rank there: at 0.95 no layer saved
 # 20 % of its weights, at 0.90 the model kept 92 % of its GFLOPs, at 0.85 80 %
-# and at 0.80 69 %. The pruned model can behave differently, so the values are
-# reviewed when the first factorization of that model has run.
+# and at 0.80 69 %.
+#
+# The pruned model behaves in the same way (yolo26s_p20, 15 Dec 2026, sizes
+# only): at 0.95 three of 108 layers are factorized and the GFLOPs stay the
+# same, at 0.90 eleven layers and 96 % of the GFLOPs, at 0.85 59 layers and
+# 81 %, at 0.80 93 layers and 71 %. The first value changes the model very
+# little. It shows what the extra epochs alone do.
 energies: [0.90, 0.85, 0.80]
 
 # The rank of a layer is raised to a multiple of 8, for the same reason as the
@@ -30,9 +40,12 @@ min_saving: 0.2
 # Training images for the new batch-normalization statistics after the factorization.
 calibration_images: 256
 
-# Fine-tuning of each variant, on top of configs/train.yaml. The same schedule
-# as a reported pruning level in configs/prune.yaml.
+# Fine-tuning of each variant, on top of configs/train.yaml. Twelve epochs. In
+# the 20-epoch stages of notebook 04 the validation mAP50 after epoch 12 was
+# 0.000, 0.007 and 0.014 below the value after epoch 20, at 20, 40 and 60 %
+# (results/train/yolo26s_p20.json, _p40 and _p60). The variant with the lowest
+# threshold changes the most layers and may need more. Its curve shows that.
 options:
-  epochs: 20
+  epochs: 12
   warmup_epochs: 1
   close_mosaic: 3

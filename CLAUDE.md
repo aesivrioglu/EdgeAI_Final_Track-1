@@ -67,7 +67,17 @@ Fixed on 15 Dec 2026, for the pruning stage (`configs/prune.yaml`, `edgedet.prun
 - Fine-tuning: 6 epochs after a step between two reported levels, 20 epochs for a reported level, 78 epochs in total. Same optimizer, `lr0`, batch and image size as the baselines, 1 warm-up epoch, distillation loss with the YOLO26m teacher. On two T4s the distillation run used 6.7 GB of 15 GB per GPU at batch 16, so memory does not limit the batch. It stays at 16 to keep the runs comparable.
 - Test split: nothing is chosen from it. Epochs, step size and `best.pt` are chosen on the validation split. Notebooks 02 to 04 write test accuracy next to the validation accuracy. The paper's tables take both from notebook 07 on Colab.
 
-Written on 15 Dec 2026, for the SVD stage (`configs/svd.yaml`, `edgedet.lowrank`). The start model and the thresholds are provisional until the pruning run has finished.
+Fixed on 15 Dec 2026, after the pruning chain had finished (`results/prune/`, `results/train/yolo26s_p*.json`):
+
+- The chain ran in one Kaggle session at commit `0b273b2`: six steps, 78 epochs, 6.0 training hours.
+- Validation mAP@0.5 with the NMS head: 0.847 before pruning, 0.824 at 20 %, 0.785 at 40 %, 0.763 at 60 %. The directly trained YOLO26n has 0.781. YOLO26n with four classes has 2.51 M parameters and 5.90 GFLOPs at 640 px (same counter, counted on the laptop). At 40 % the pruned YOLO26s has the accuracy of YOLO26n with 1.6 times its GFLOPs (9.38), and at 60 % it has fewer GFLOPs (5.35) and 0.018 less mAP@0.5. By FLOPs the small model trained directly is ahead. The latency measurements decide what the paper says about the second half of the research question.
+- The SVD stage starts from `yolo26s_p20`: the largest reported level within 0.03 mAP@0.5 of the unpruned student. From 40 % the later steps would start at the accuracy of YOLO26n.
+- The SVD thresholds stay 0.90, 0.85 and 0.80. On `yolo26s_p20` they factorize 11, 59 and 93 of 108 layers and keep 96, 81 and 71 % of the GFLOPs (CPU check of the sizes, 640 px).
+- Fine-tuning of an SVD variant: 12 epochs. In the 20-epoch pruning stages the validation mAP@0.5 after epoch 12 was 0.000 to 0.014 below the value after epoch 20. The LSQ stage is planned with the same length.
+- Epoch times on two T4s at 960 px: YOLO26s 3.0 minutes without a teacher and 4.9 with the teacher, the pruned models 4.1 to 5.0 minutes with the teacher. The teacher costs about 40 % of an epoch. It stays, because every stage uses the same recovery loss.
+- The resolution stays 960 px for every stage. A lower resolution in the later stages would mix its effect with the effect of the technique.
+
+Written on 15 Dec 2026, for the SVD stage (`configs/svd.yaml`, `edgedet.lowrank`).
 
 - A dense 1x1 or 3x3 `Conv` becomes a k x k convolution with r filters and a 1x1 convolution (`LowRankConv`). The second half is the original Ultralytics `Conv` with its convolution exchanged, so `fuse()` still merges the batch normalization. Depthwise convolutions and the twelve final prediction convolutions are not factorized.
 - The rank is the smallest r that keeps the share `energy` of the squared singular values, raised to a multiple of 8. A layer is factorized only if it loses at least `min_saving` (20 %) of its weights. The two layers are smaller only below a break-even rank: half of the channels for a 1x1 layer with equal input and output, 90 % for a 3x3 layer.
