@@ -14,6 +14,7 @@ images are needed.
 
 from __future__ import annotations
 
+import ast
 import shutil
 from pathlib import Path
 
@@ -54,6 +55,23 @@ def count_qdq(onnx_file: Path) -> int:
     return sum(node.op_type == "QuantizeLinear" for node in graph.node)
 
 
+def read_metadata(onnx_file: Path) -> dict:
+    """Return the description that the Ultralytics export stored in an ONNX file: class names, image size, head.
+
+    The file holds every value as text. The values that are lists or dicts are
+    turned back into Python objects, as Ultralytics does when it loads a model.
+    """
+    from ultralytics.nn.backends.base import BaseBackend
+
+    metadata = BaseBackend.read_metadata(onnx_file)
+    for key, value in metadata.items():
+        if key in {"stride", "batch", "channels"}:
+            metadata[key] = int(value)
+        elif key in {"imgsz", "names", "args", "end2end"}:
+            metadata[key] = ast.literal_eval(value)
+    return metadata
+
+
 def build_engine(onnx_file: Path, target: Path, imgsz: int, batch: int) -> Path:
     """Build a TensorRT engine from `onnx_file`, write it to `target` and return `target`.
 
@@ -62,7 +80,6 @@ def build_engine(onnx_file: Path, target: Path, imgsz: int, batch: int) -> Path:
     it like any other exported model. Needs a GPU. Nothing is done if `target`
     exists.
     """
-    from ultralytics.nn.backends.base import BaseBackend
     from ultralytics.utils.export.engine import onnx2engine
 
     if target.is_file():
@@ -74,7 +91,7 @@ def build_engine(onnx_file: Path, target: Path, imgsz: int, batch: int) -> Path:
         unfinished,
         quantize=8 if count_qdq(onnx_file) else 16,
         shape=(batch, 3, imgsz, imgsz),
-        metadata=BaseBackend.read_metadata(onnx_file),
+        metadata=read_metadata(onnx_file),
     )
     unfinished.replace(target)
     return target

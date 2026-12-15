@@ -1,6 +1,7 @@
 """LSQ quantization: the quantizer, one layer, a whole model and the training of a quantized model."""
 
 import copy
+import json
 import math
 import shutil
 
@@ -210,6 +211,12 @@ def test_an_8_bit_model_exports_with_qdq_nodes_and_a_4_bit_model_is_refused(tmp_
     assert len(convolutions) > 50
     assert all(made_by.get(name) == "DequantizeLinear" for node in convolutions for name in node.input[:2])
     assert len(convolutions) < export.count_qdq(file) <= 2 * len(convolutions)
+
+    # The description of the model travels with the file. A TensorRT engine gets it from here.
+    metadata = export.read_metadata(file)
+    assert metadata["imgsz"] == [IMGSZ, IMGSZ] and metadata["batch"] == 1 and metadata["end2end"] is True
+    assert metadata["args"]["nms"] is False and len(metadata["names"]) == 80 and metadata["task"] == "detect"
+    json.dumps(metadata)  # the engine file stores it as JSON
 
     session = onnxruntime.InferenceSession(str(file), providers=["CPUExecutionProvider"])
     (output,) = session.run(None, {"images": np.zeros((1, 3, IMGSZ, IMGSZ), dtype=np.float32)})
