@@ -38,6 +38,37 @@ from torch import nn
 SMALLEST_STEP = 1e-8
 
 
+class RoundWithStep(torch.autograd.Function):
+    """v_hat = round(clip(v / s, low, high)) * s, with the gradients of the paper.
+
+    The same result can be written with ordinary tensor operations, and
+    PyTorch then derives the gradients by itself. It keeps the result of every
+    operation for that, which is five tensors of the size of the input for
+    each quantizer. At 960 px the training did not fit into the 15 GB of a T4
+    that way (15 Dec 2026). Here only the input and the step are kept, and the
+    two gradients are written out:
+
+        d v_hat / d v = 1                      inside the range, else 0
+        d v_hat / d s = round(v / s) - v / s   inside the range, else low or high
+    """
+
+    @staticmethod
+    def forward(ctx, values, step, low, high, scale):
+        ctx.save_for_backward(values, step)
+        ctx.low, ctx.high, ctx.scale = low, high, scale
+        return (values / step).clamp_(low, high).round_().mul_(step)
+
+    @staticmethod
+    def backward(ctx, gradient):
+        values, step = ctx.saved_tensors
+        ratio = values / step
+        inside = (ratio > ctx.low) & (ratio < ctx.high)
+        for_step = torch.where(inside, ratio.round() - ratio, ratio.clamp(ctx.low, ctx.high))
+        # Summed in single precision over all values that share a step, then scaled by g.
+        for_step = (gradient * for_step).float().sum_to_size(step.shape) * ctx.scale
+        return gradient * inside, for_step.to(step.dtype), None, None, None
+
+
 class Quantizer(nn.Module):
     """Quantize a tensor with a learned step.
 
@@ -110,29 +141,24 @@ class Quantizer(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         if not self.enabled:
             return x
-        # Half-precision values are quantized in single precision. The division
-        # by a small step would otherwise lose the last digits of the code.
-        dtype = x.dtype
-        x = x.float()
-        step = self.step.float().clamp(min=SMALLEST_STEP)
+        step = self.step.clamp(min=SMALLEST_STEP)
         if self.per_channel:
             step = step.view(-1, *[1] * (x.dim() - 1))
 
         if self.training:
             # N is the number of values that share one step: the weights of one
-            # output channel, or the activations of one image.
+            # output channel, or the activations of one image. With mixed
+            # precision the activations arrive in half precision and stay so.
             scale = 1 / math.sqrt(x[0].numel() * self.high)
-            step = step * scale + (step - step * scale).detach()  # same value, gradient times `scale`
-            code = (x / step).clamp(self.low, self.high)
-            code = code + (code.round() - code).detach()  # round, with the gradient of the identity
-            return (code * step).to(dtype)
+            return RoundWithStep.apply(x, step.to(x.dtype), self.low, self.high, scale)
 
         # Outside training the same values come from the PyTorch function that
         # the ONNX export writes as a QuantizeLinear and a DequantizeLinear
-        # node. Their codes always start at -high - 1. A symmetric quantizer
-        # therefore clips to its own range first. The function has no gradient
-        # for the step, and none is needed outside training.
-        step = step.detach()
+        # node. It works in single precision and has no gradient for the step.
+        # Its codes always start at -high - 1. A symmetric quantizer therefore
+        # clips to its own range first.
+        dtype = x.dtype
+        x, step = x.float(), step.detach().float()
         if self.low == -self.high:
             x = torch.minimum(torch.maximum(x, -self.high * step), self.high * step)
         zero = torch.zeros_like(self.step, dtype=torch.int32)

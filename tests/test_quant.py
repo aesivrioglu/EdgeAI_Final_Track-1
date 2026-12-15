@@ -77,6 +77,21 @@ def test_the_step_gets_the_gradient_of_the_paper():
     assert values.grad.tolist() == [[0.0, 1.0, 1.0, 1.0, 1.0, 0.0]]
 
 
+def test_half_precision_activations_stay_in_half_precision():
+    """With mixed precision the activations arrive as 16-bit floats. The quantizer must not turn them into 32-bit ones."""
+    torch.manual_seed(0)
+    quantizer = Quantizer(8).train()
+    quantizer.step.data.fill_(0.05)
+    values = torch.randn(2, 4, 6, 6)
+    half = values.half().requires_grad_()
+    out = quantizer(half)
+    assert out.dtype == torch.float16
+    assert (out.float() - quantizer(values)).abs().max() <= 0.05 + 1e-3  # at most one step apart
+    out.float().sum().backward()
+    assert half.grad.dtype == torch.float16 and quantizer.step.grad.dtype == torch.float32
+    assert torch.isfinite(quantizer.step.grad).all()
+
+
 def test_the_first_step_covers_the_values():
     weights = Quantizer(8, channels=2, symmetric=True)
     weights.initialize(torch.tensor([1.27, 0.254]))
