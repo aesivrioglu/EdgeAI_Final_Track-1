@@ -9,11 +9,13 @@ Each run writes JSON files into this folder. A file records the configuration, t
 | `env/kaggle.json` | notebook 00 | package versions, hardware, the checks of the Ultralytics features and the measured training time |
 | `data/dataset.json` | notebook 01 | images, boxes per class and box sizes for each split of the four-class dataset |
 | `data/class_counts.png`, `data/box_sizes.png` | notebook 01 | plots of the class counts and of the box sizes |
-| `train/<run>.json` | notebooks 02 to 04 | options, sessions, training hours and the curve of one training run |
+| `train/<run>.json` | notebooks 02 to 05 | options, sessions, training hours and the curve of one training run |
 | `baselines/kaggle_val.json`, `baselines/kaggle_test.json` | notebook 02 | accuracy of YOLO26m, YOLO26s and YOLO26n on the validation and on the test split |
 | `kd/kaggle_val.json`, `kd/kaggle_test.json` | notebook 03 | accuracy of YOLO26s trained with the YOLO26m teacher, on both splits |
 | `prune/kaggle_steps.json` | notebook 04 | for each pruning step: parameters and GFLOPs before and after the step, and the accuracy right after the removal, with new batch-normalization statistics and before any training |
 | `prune/kaggle_val.json`, `prune/kaggle_test.json` | notebook 04 | accuracy after the fine-tuning: all six steps (10 to 60 %) on the validation split, the three reported levels (20, 40 and 60 %) on the test split |
+| `svd/kaggle_variants.json` | notebook 05 | for each energy threshold: parameters and GFLOPs before and after the factorization, the rank of every layer, and the accuracy right after the factorization, with new batch-normalization statistics and before any training |
+| `svd/kaggle_val.json`, `svd/kaggle_test.json` | notebook 05 | accuracy of the three factorized variants after the fine-tuning, on both splits |
 
 The accuracy files hold both detection heads (`with_nms` and `one_to_one`) and three image sets: all images of the split, the VisDrone part and the landing-area part.
 
@@ -23,7 +25,9 @@ The test files were written on 15 Dec 2026 by the script versions of notebooks 0
 
 The pruning chain ran on 15 Dec 2026 in one Kaggle session at commit `0b273b2`: six steps and 78 epochs in 6.0 training hours. The runs `yolo26s_p10` to `yolo26s_p60` each start from the pruned weights of the step before. The parameters and GFLOPs in `prune/kaggle_steps.json` are counted at 640 px on the unfused model with both detection heads.
 
-The training runs were started on Kaggle as script versions of notebooks 02 to 04 with the same code cells. `baselines/kaggle_val.json` joins the files of two Kaggle sessions. One session trained YOLO26m, the other trained YOLO26s and YOLO26n. No value was changed.
+The three factorized variants ran on 15 Dec 2026 in one Kaggle session at commit `825000a`. Each starts from `yolo26s_p20` and was fine-tuned for 12 epochs, about one hour each. The variant with the threshold 0.90 changes 11 of 108 layers and 4 % of the GFLOPs, so it mostly shows what 12 more epochs do to the pruned model.
+
+The training runs were started on Kaggle as script versions of notebooks 02 to 05 with the same code cells. `baselines/kaggle_val.json` joins the files of two Kaggle sessions. One session trained YOLO26m, the other trained YOLO26s and YOLO26n. No value was changed.
 
 These are validation numbers from Kaggle with two T4 GPUs. The benchmark tables of the paper will be measured on Colab.
 

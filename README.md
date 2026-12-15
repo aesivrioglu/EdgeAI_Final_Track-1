@@ -13,7 +13,7 @@ It also asks whether the compressed larger model is better than a smaller model 
 
 ## Status
 
-The dataset is built and four models are trained on Kaggle: YOLO26m, YOLO26s and YOLO26n without compression, and YOLO26s with the trained YOLO26m as its teacher. The distilled YOLO26s is pruned in six steps to 60 % of its channels, with a fine-tuning after every step. The result files are under `results/`, and [results/README.md](results/README.md) says what each file holds. Factorization and quantization have not been run yet, and the benchmark tables on Colab have not been measured yet.
+The dataset is built and four models are trained on Kaggle: YOLO26m, YOLO26s and YOLO26n without compression, and YOLO26s with the trained YOLO26m as its teacher. The distilled YOLO26s is pruned in six steps to 60 % of its channels, with a fine-tuning after every step. The model with 20 % of its channels removed is factorized at three energy thresholds and fine-tuned. The result files are under `results/`, and [results/README.md](results/README.md) says what each file holds. Quantization has not been run yet, and the benchmark tables on Colab have not been measured yet.
 
 Every number in this README, in the tables and in the figures will come from a file under `results/`.
 

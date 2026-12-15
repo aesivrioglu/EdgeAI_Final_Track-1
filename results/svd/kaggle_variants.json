@@ -1,0 +1,3821 @@
+{
+  "yolo26s_p20_svd90": {
+    "start": "yolo26s_p20",
+    "energy": 0.9,
+    "round_to": 8,
+    "min_saving": 0.2,
+    "gflops_imgsz": 640,
+    "before": {
+      "parameters": 7102872,
+      "gflops": 15.15
+    },
+    "after": {
+      "parameters": 6694680,
+      "gflops": 14.57
+    },
+    "factorized_layers": 11,
+    "layers": {
+      "model.0": {
+        "kernel": 3,
+        "in": 3,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.99486,
+        "weights_before": 648,
+        "weights_after": 816,
+        "factorized": false
+      },
+      "model.1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.94729,
+        "weights_before": 10368,
+        "weights_after": 8448,
+        "factorized": false
+      },
+      "model.3": {
+        "kernel": 3,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 80,
+        "energy_kept": 0.93045,
+        "weights_before": 97344,
+        "weights_after": 83200,
+        "factorized": false
+      },
+      "model.5": {
+        "kernel": 3,
+        "in": 208,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 144,
+        "energy_kept": 0.90198,
+        "weights_before": 389376,
+        "weights_after": 299520,
+        "factorized": true
+      },
+      "model.7": {
+        "kernel": 3,
+        "in": 208,
+        "out": 408,
+        "full_rank": 408,
+        "rank": 264,
+        "energy_kept": 0.90209,
+        "weights_before": 763776,
+        "weights_after": 601920,
+        "factorized": true
+      },
+      "model.17": {
+        "kernel": 3,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 80,
+        "energy_kept": 0.92149,
+        "weights_before": 97344,
+        "weights_after": 83200,
+        "factorized": false
+      },
+      "model.20": {
+        "kernel": 3,
+        "in": 208,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 144,
+        "energy_kept": 0.9068,
+        "weights_before": 389376,
+        "weights_after": 299520,
+        "factorized": true
+      },
+      "model.2.cv0": {
+        "kernel": 1,
+        "in": 48,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.94942,
+        "weights_before": 1152,
+        "weights_after": 1152,
+        "factorized": false
+      },
+      "model.2.cv1": {
+        "kernel": 1,
+        "in": 48,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.94937,
+        "weights_before": 1152,
+        "weights_after": 1152,
+        "factorized": false
+      },
+      "model.2.cv2": {
+        "kernel": 1,
+        "in": 72,
+        "out": 104,
+        "full_rank": 72,
+        "rank": 40,
+        "energy_kept": 0.94347,
+        "weights_before": 7488,
+        "weights_after": 7040,
+        "factorized": false
+      },
+      "model.2.m.0.cv1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 16,
+        "full_rank": 16,
+        "rank": 16,
+        "energy_kept": 1.0,
+        "weights_before": 3456,
+        "weights_after": 3712,
+        "factorized": false
+      },
+      "model.2.m.0.cv2": {
+        "kernel": 3,
+        "in": 16,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 24,
+        "energy_kept": 1.0,
+        "weights_before": 3456,
+        "weights_after": 4032,
+        "factorized": false
+      },
+      "model.4.cv0": {
+        "kernel": 1,
+        "in": 104,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 40,
+        "energy_kept": 0.97022,
+        "weights_before": 4992,
+        "weights_after": 6080,
+        "factorized": false
+      },
+      "model.4.cv1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.91965,
+        "weights_before": 4992,
+        "weights_after": 4864,
+        "factorized": false
+      },
+      "model.4.cv2": {
+        "kernel": 1,
+        "in": 144,
+        "out": 208,
+        "full_rank": 144,
+        "rank": 80,
+        "energy_kept": 0.91219,
+        "weights_before": 29952,
+        "weights_after": 28160,
+        "factorized": false
+      },
+      "model.4.m.0.cv1": {
+        "kernel": 3,
+        "in": 48,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 24,
+        "energy_kept": 1.0,
+        "weights_before": 10368,
+        "weights_after": 10944,
+        "factorized": false
+      },
+      "model.4.m.0.cv2": {
+        "kernel": 3,
+        "in": 24,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 40,
+        "energy_kept": 0.96103,
+        "weights_before": 10368,
+        "weights_after": 10560,
+        "factorized": false
+      },
+      "model.6.cv0": {
+        "kernel": 1,
+        "in": 208,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 64,
+        "energy_kept": 0.92008,
+        "weights_before": 21632,
+        "weights_after": 19968,
+        "factorized": false
+      },
+      "model.6.cv1": {
+        "kernel": 1,
+        "in": 208,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 64,
+        "energy_kept": 0.9154,
+        "weights_before": 21632,
+        "weights_after": 19968,
+        "factorized": false
+      },
+      "model.6.cv2": {
+        "kernel": 1,
+        "in": 312,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 112,
+        "energy_kept": 0.9041,
+        "weights_before": 64896,
+        "weights_after": 58240,
+        "factorized": false
+      },
+      "model.6.m.0.cv1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.90646,
+        "weights_before": 4992,
+        "weights_after": 4864,
+        "factorized": false
+      },
+      "model.6.m.0.cv2": {
+        "kernel": 1,
+        "in": 104,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.91304,
+        "weights_before": 4992,
+        "weights_after": 4864,
+        "factorized": false
+      },
+      "model.6.m.0.cv3": {
+        "kernel": 1,
+        "in": 96,
+        "out": 104,
+        "full_rank": 96,
+        "rank": 48,
+        "energy_kept": 0.9065,
+        "weights_before": 9984,
+        "weights_after": 9600,
+        "factorized": false
+      },
+      "model.6.m.0.m.0.cv1": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 40,
+        "energy_kept": 0.93464,
+        "weights_before": 20736,
+        "weights_after": 19200,
+        "factorized": false
+      },
+      "model.6.m.0.m.0.cv2": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 40,
+        "energy_kept": 0.93871,
+        "weights_before": 20736,
+        "weights_after": 19200,
+        "factorized": false
+      },
+      "model.6.m.0.m.1.cv1": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 40,
+        "energy_kept": 0.93797,
+        "weights_before": 20736,
+        "weights_after": 19200,
+        "factorized": false
+      },
+      "model.6.m.0.m.1.cv2": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 40,
+        "energy_kept": 0.94564,
+        "weights_before": 20736,
+        "weights_after": 19200,
+        "factorized": false
+      },
+      "model.8.cv0": {
+        "kernel": 1,
+        "in": 408,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 128,
+        "energy_kept": 0.91495,
+        "weights_before": 84864,
+        "weights_after": 78848,
+        "factorized": false
+      },
+      "model.8.cv1": {
+        "kernel": 1,
+        "in": 408,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 128,
+        "energy_kept": 0.90999,
+        "weights_before": 84864,
+        "weights_after": 78848,
+        "factorized": false
+      },
+      "model.8.cv2": {
+        "kernel": 1,
+        "in": 624,
+        "out": 408,
+        "full_rank": 408,
+        "rank": 232,
+        "energy_kept": 0.9057,
+        "weights_before": 254592,
+        "weights_after": 239424,
+        "factorized": false
+      },
+      "model.8.m.0.cv1": {
+        "kernel": 1,
+        "in": 208,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 72,
+        "energy_kept": 0.93223,
+        "weights_before": 21632,
+        "weights_after": 22464,
+        "factorized": false
+      },
+      "model.8.m.0.cv2": {
+        "kernel": 1,
+        "in": 208,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 72,
+        "energy_kept": 0.92609,
+        "weights_before": 21632,
+        "weights_after": 22464,
+        "factorized": false
+      },
+      "model.8.m.0.cv3": {
+        "kernel": 1,
+        "in": 208,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 104,
+        "energy_kept": 0.91378,
+        "weights_before": 43264,
+        "weights_after": 43264,
+        "factorized": false
+      },
+      "model.8.m.0.m.0.cv1": {
+        "kernel": 3,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 80,
+        "energy_kept": 0.907,
+        "weights_before": 97344,
+        "weights_after": 83200,
+        "factorized": false
+      },
+      "model.8.m.0.m.0.cv2": {
+        "kernel": 3,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 80,
+        "energy_kept": 0.9082,
+        "weights_before": 97344,
+        "weights_after": 83200,
+        "factorized": false
+      },
+      "model.8.m.0.m.1.cv1": {
+        "kernel": 3,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 80,
+        "energy_kept": 0.91196,
+        "weights_before": 97344,
+        "weights_after": 83200,
+        "factorized": false
+      },
+      "model.8.m.0.m.1.cv2": {
+        "kernel": 3,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 80,
+        "energy_kept": 0.91827,
+        "weights_before": 97344,
+        "weights_after": 83200,
+        "factorized": false
+      },
+      "model.9.cv1": {
+        "kernel": 1,
+        "in": 408,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 136,
+        "energy_kept": 0.91275,
+        "weights_before": 84864,
+        "weights_after": 83776,
+        "factorized": false
+      },
+      "model.9.cv2": {
+        "kernel": 1,
+        "in": 832,
+        "out": 408,
+        "full_rank": 408,
+        "rank": 240,
+        "energy_kept": 0.90718,
+        "weights_before": 339456,
+        "weights_after": 297600,
+        "factorized": false
+      },
+      "model.10.cv1": {
+        "kernel": 1,
+        "in": 408,
+        "out": 512,
+        "full_rank": 408,
+        "rank": 216,
+        "energy_kept": 0.90775,
+        "weights_before": 208896,
+        "weights_after": 198720,
+        "factorized": false
+      },
+      "model.10.cv2": {
+        "kernel": 1,
+        "in": 512,
+        "out": 512,
+        "full_rank": 512,
+        "rank": 248,
+        "energy_kept": 0.90615,
+        "weights_before": 262144,
+        "weights_after": 253952,
+        "factorized": false
+      },
+      "model.10.m.0.attn.qkv": {
+        "kernel": 1,
+        "in": 256,
+        "out": 512,
+        "full_rank": 256,
+        "rank": 160,
+        "energy_kept": 0.91426,
+        "weights_before": 131072,
+        "weights_after": 122880,
+        "factorized": false
+      },
+      "model.10.m.0.attn.proj": {
+        "kernel": 1,
+        "in": 256,
+        "out": 256,
+        "full_rank": 256,
+        "rank": 136,
+        "energy_kept": 0.90335,
+        "weights_before": 65536,
+        "weights_after": 69632,
+        "factorized": false
+      },
+      "model.10.m.0.ffn.0": {
+        "kernel": 1,
+        "in": 256,
+        "out": 512,
+        "full_rank": 256,
+        "rank": 160,
+        "energy_kept": 0.90434,
+        "weights_before": 131072,
+        "weights_after": 122880,
+        "factorized": false
+      },
+      "model.10.m.0.ffn.1": {
+        "kernel": 1,
+        "in": 512,
+        "out": 256,
+        "full_rank": 256,
+        "rank": 168,
+        "energy_kept": 0.90694,
+        "weights_before": 131072,
+        "weights_after": 129024,
+        "factorized": false
+      },
+      "model.13.cv0": {
+        "kernel": 1,
+        "in": 720,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 80,
+        "energy_kept": 0.9083,
+        "weights_before": 74880,
+        "weights_after": 65920,
+        "factorized": false
+      },
+      "model.13.cv1": {
+        "kernel": 1,
+        "in": 720,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 80,
+        "energy_kept": 0.91366,
+        "weights_before": 74880,
+        "weights_after": 65920,
+        "factorized": false
+      },
+      "model.13.cv2": {
+        "kernel": 1,
+        "in": 312,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 120,
+        "energy_kept": 0.91367,
+        "weights_before": 64896,
+        "weights_after": 62400,
+        "factorized": false
+      },
+      "model.13.m.0.cv1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.91265,
+        "weights_before": 4992,
+        "weights_after": 4864,
+        "factorized": false
+      },
+      "model.13.m.0.cv2": {
+        "kernel": 1,
+        "in": 104,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.91755,
+        "weights_before": 4992,
+        "weights_after": 4864,
+        "factorized": false
+      },
+      "model.13.m.0.cv3": {
+        "kernel": 1,
+        "in": 96,
+        "out": 104,
+        "full_rank": 96,
+        "rank": 48,
+        "energy_kept": 0.90671,
+        "weights_before": 9984,
+        "weights_after": 9600,
+        "factorized": false
+      },
+      "model.13.m.0.m.0.cv1": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 40,
+        "energy_kept": 0.94142,
+        "weights_before": 20736,
+        "weights_after": 19200,
+        "factorized": false
+      },
+      "model.13.m.0.m.0.cv2": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 40,
+        "energy_kept": 0.94098,
+        "weights_before": 20736,
+        "weights_after": 19200,
+        "factorized": false
+      },
+      "model.13.m.0.m.1.cv1": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 40,
+        "energy_kept": 0.93806,
+        "weights_before": 20736,
+        "weights_after": 19200,
+        "factorized": false
+      },
+      "model.13.m.0.m.1.cv2": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 40,
+        "energy_kept": 0.94118,
+        "weights_before": 20736,
+        "weights_after": 19200,
+        "factorized": false
+      },
+      "model.16.cv0": {
+        "kernel": 1,
+        "in": 416,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 40,
+        "energy_kept": 0.92911,
+        "weights_before": 19968,
+        "weights_after": 18560,
+        "factorized": false
+      },
+      "model.16.cv1": {
+        "kernel": 1,
+        "in": 416,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 40,
+        "energy_kept": 0.93931,
+        "weights_before": 19968,
+        "weights_after": 18560,
+        "factorized": false
+      },
+      "model.16.cv2": {
+        "kernel": 1,
+        "in": 144,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 56,
+        "energy_kept": 0.90079,
+        "weights_before": 14976,
+        "weights_after": 13888,
+        "factorized": false
+      },
+      "model.16.m.0.cv1": {
+        "kernel": 1,
+        "in": 48,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.92091,
+        "weights_before": 1152,
+        "weights_after": 1152,
+        "factorized": false
+      },
+      "model.16.m.0.cv2": {
+        "kernel": 1,
+        "in": 48,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.94306,
+        "weights_before": 1152,
+        "weights_after": 1152,
+        "factorized": false
+      },
+      "model.16.m.0.cv3": {
+        "kernel": 1,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 24,
+        "energy_kept": 0.91441,
+        "weights_before": 2304,
+        "weights_after": 2304,
+        "factorized": false
+      },
+      "model.16.m.0.m.0.cv1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 24,
+        "energy_kept": 1.0,
+        "weights_before": 5184,
+        "weights_after": 5760,
+        "factorized": false
+      },
+      "model.16.m.0.m.0.cv2": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 24,
+        "energy_kept": 1.0,
+        "weights_before": 5184,
+        "weights_after": 5760,
+        "factorized": false
+      },
+      "model.16.m.0.m.1.cv1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 24,
+        "energy_kept": 1.0,
+        "weights_before": 5184,
+        "weights_after": 5760,
+        "factorized": false
+      },
+      "model.16.m.0.m.1.cv2": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 24,
+        "energy_kept": 1.0,
+        "weights_before": 5184,
+        "weights_after": 5760,
+        "factorized": false
+      },
+      "model.19.cv0": {
+        "kernel": 1,
+        "in": 312,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 72,
+        "energy_kept": 0.907,
+        "weights_before": 32448,
+        "weights_after": 29952,
+        "factorized": false
+      },
+      "model.19.cv1": {
+        "kernel": 1,
+        "in": 312,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 72,
+        "energy_kept": 0.92775,
+        "weights_before": 32448,
+        "weights_after": 29952,
+        "factorized": false
+      },
+      "model.19.cv2": {
+        "kernel": 1,
+        "in": 312,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 120,
+        "energy_kept": 0.90564,
+        "weights_before": 64896,
+        "weights_after": 62400,
+        "factorized": false
+      },
+      "model.19.m.0.cv1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.92775,
+        "weights_before": 4992,
+        "weights_after": 4864,
+        "factorized": false
+      },
+      "model.19.m.0.cv2": {
+        "kernel": 1,
+        "in": 104,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.9219,
+        "weights_before": 4992,
+        "weights_after": 4864,
+        "factorized": false
+      },
+      "model.19.m.0.cv3": {
+        "kernel": 1,
+        "in": 96,
+        "out": 104,
+        "full_rank": 96,
+        "rank": 48,
+        "energy_kept": 0.90303,
+        "weights_before": 9984,
+        "weights_after": 9600,
+        "factorized": false
+      },
+      "model.19.m.0.m.0.cv1": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 40,
+        "energy_kept": 0.94278,
+        "weights_before": 20736,
+        "weights_after": 19200,
+        "factorized": false
+      },
+      "model.19.m.0.m.0.cv2": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 40,
+        "energy_kept": 0.94472,
+        "weights_before": 20736,
+        "weights_after": 19200,
+        "factorized": false
+      },
+      "model.19.m.0.m.1.cv1": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 40,
+        "energy_kept": 0.93964,
+        "weights_before": 20736,
+        "weights_after": 19200,
+        "factorized": false
+      },
+      "model.19.m.0.m.1.cv2": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 40,
+        "energy_kept": 0.93994,
+        "weights_before": 20736,
+        "weights_after": 19200,
+        "factorized": false
+      },
+      "model.22.cv0": {
+        "kernel": 1,
+        "in": 720,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 144,
+        "energy_kept": 0.9104,
+        "weights_before": 149760,
+        "weights_after": 133632,
+        "factorized": false
+      },
+      "model.22.cv1": {
+        "kernel": 1,
+        "in": 720,
+        "out": 256,
+        "full_rank": 256,
+        "rank": 168,
+        "energy_kept": 0.91154,
+        "weights_before": 184320,
+        "weights_after": 163968,
+        "factorized": false
+      },
+      "model.22.cv2": {
+        "kernel": 1,
+        "in": 720,
+        "out": 408,
+        "full_rank": 408,
+        "rank": 224,
+        "energy_kept": 0.90507,
+        "weights_before": 293760,
+        "weights_after": 252672,
+        "factorized": false
+      },
+      "model.22.m.0.0.cv1": {
+        "kernel": 3,
+        "in": 256,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 80,
+        "energy_kept": 0.90448,
+        "weights_before": 239616,
+        "weights_after": 192640,
+        "factorized": false
+      },
+      "model.22.m.0.0.cv2": {
+        "kernel": 3,
+        "in": 104,
+        "out": 256,
+        "full_rank": 256,
+        "rank": 160,
+        "energy_kept": 0.90342,
+        "weights_before": 239616,
+        "weights_after": 190720,
+        "factorized": true
+      },
+      "model.22.m.0.1.attn.qkv": {
+        "kernel": 1,
+        "in": 256,
+        "out": 512,
+        "full_rank": 256,
+        "rank": 152,
+        "energy_kept": 0.90605,
+        "weights_before": 131072,
+        "weights_after": 116736,
+        "factorized": false
+      },
+      "model.22.m.0.1.attn.proj": {
+        "kernel": 1,
+        "in": 256,
+        "out": 256,
+        "full_rank": 256,
+        "rank": 128,
+        "energy_kept": 0.90274,
+        "weights_before": 65536,
+        "weights_after": 65536,
+        "factorized": false
+      },
+      "model.22.m.0.1.ffn.0": {
+        "kernel": 1,
+        "in": 256,
+        "out": 512,
+        "full_rank": 256,
+        "rank": 160,
+        "energy_kept": 0.9065,
+        "weights_before": 131072,
+        "weights_after": 122880,
+        "factorized": false
+      },
+      "model.22.m.0.1.ffn.1": {
+        "kernel": 1,
+        "in": 512,
+        "out": 256,
+        "full_rank": 256,
+        "rank": 160,
+        "energy_kept": 0.90176,
+        "weights_before": 131072,
+        "weights_after": 122880,
+        "factorized": false
+      },
+      "model.23.cv2.0.0": {
+        "kernel": 3,
+        "in": 104,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 24,
+        "energy_kept": 1.0,
+        "weights_before": 22464,
+        "weights_after": 23040,
+        "factorized": false
+      },
+      "model.23.cv2.0.1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.90644,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.23.cv2.1.0": {
+        "kernel": 3,
+        "in": 208,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 24,
+        "energy_kept": 1.0,
+        "weights_before": 44928,
+        "weights_after": 45504,
+        "factorized": false
+      },
+      "model.23.cv2.1.1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.93503,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.23.cv2.2.0": {
+        "kernel": 3,
+        "in": 408,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 24,
+        "energy_kept": 1.0,
+        "weights_before": 88128,
+        "weights_after": 88704,
+        "factorized": false
+      },
+      "model.23.cv2.2.1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.95743,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.23.cv3.0.0.1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 48,
+        "energy_kept": 0.91268,
+        "weights_before": 10816,
+        "weights_after": 9984,
+        "factorized": false
+      },
+      "model.23.cv3.0.1.1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 48,
+        "energy_kept": 0.90689,
+        "weights_before": 10816,
+        "weights_after": 9984,
+        "factorized": false
+      },
+      "model.23.cv3.1.0.1": {
+        "kernel": 1,
+        "in": 208,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 64,
+        "energy_kept": 0.91666,
+        "weights_before": 21632,
+        "weights_after": 19968,
+        "factorized": false
+      },
+      "model.23.cv3.1.1.1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 48,
+        "energy_kept": 0.90863,
+        "weights_before": 10816,
+        "weights_after": 9984,
+        "factorized": false
+      },
+      "model.23.cv3.2.0.1": {
+        "kernel": 1,
+        "in": 408,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 72,
+        "energy_kept": 0.91611,
+        "weights_before": 42432,
+        "weights_after": 36864,
+        "factorized": false
+      },
+      "model.23.cv3.2.1.1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 48,
+        "energy_kept": 0.91267,
+        "weights_before": 10816,
+        "weights_after": 9984,
+        "factorized": false
+      },
+      "model.23.one2one_cv2.0.0": {
+        "kernel": 3,
+        "in": 104,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 24,
+        "energy_kept": 1.0,
+        "weights_before": 22464,
+        "weights_after": 23040,
+        "factorized": false
+      },
+      "model.23.one2one_cv2.0.1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.96746,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.23.one2one_cv2.1.0": {
+        "kernel": 3,
+        "in": 208,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 24,
+        "energy_kept": 1.0,
+        "weights_before": 44928,
+        "weights_after": 45504,
+        "factorized": false
+      },
+      "model.23.one2one_cv2.1.1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.95495,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.23.one2one_cv2.2.0": {
+        "kernel": 3,
+        "in": 408,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 24,
+        "energy_kept": 1.0,
+        "weights_before": 88128,
+        "weights_after": 88704,
+        "factorized": false
+      },
+      "model.23.one2one_cv2.2.1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.94624,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.23.one2one_cv3.0.0.1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 48,
+        "energy_kept": 0.92689,
+        "weights_before": 10816,
+        "weights_after": 9984,
+        "factorized": false
+      },
+      "model.23.one2one_cv3.0.1.1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 48,
+        "energy_kept": 0.91136,
+        "weights_before": 10816,
+        "weights_after": 9984,
+        "factorized": false
+      },
+      "model.23.one2one_cv3.1.0.1": {
+        "kernel": 1,
+        "in": 208,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 64,
+        "energy_kept": 0.92911,
+        "weights_before": 21632,
+        "weights_after": 19968,
+        "factorized": false
+      },
+      "model.23.one2one_cv3.1.1.1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 48,
+        "energy_kept": 0.92949,
+        "weights_before": 10816,
+        "weights_after": 9984,
+        "factorized": false
+      },
+      "model.23.one2one_cv3.2.0.1": {
+        "kernel": 1,
+        "in": 408,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 64,
+        "energy_kept": 0.90456,
+        "weights_before": 42432,
+        "weights_after": 32768,
+        "factorized": true
+      },
+      "model.23.one2one_cv3.2.1.1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 48,
+        "energy_kept": 0.9392,
+        "weights_before": 10816,
+        "weights_after": 9984,
+        "factorized": false
+      }
+    },
+    "calibration_images": 256,
+    "accuracy_before_training": {
+      "all": {
+        "map50": 0.81193,
+        "map50_95": 0.60649,
+        "precision": 0.83075,
+        "recall": 0.75433,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.80291,
+            "ap50_95": 0.5091
+          },
+          "human": {
+            "ap50": 0.51545,
+            "ap50_95": 0.23199
+          },
+          "uap": {
+            "ap50": 0.97218,
+            "ap50_95": 0.8393
+          },
+          "uai": {
+            "ap50": 0.95717,
+            "ap50_95": 0.84559
+          }
+        }
+      },
+      "visdrone": {
+        "map50": 0.66133,
+        "map50_95": 0.37019,
+        "precision": 0.7334,
+        "recall": 0.5917,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.79784,
+            "ap50_95": 0.50414
+          },
+          "human": {
+            "ap50": 0.52481,
+            "ap50_95": 0.23624
+          }
+        }
+      },
+      "landing": {
+        "map50": 0.81054,
+        "map50_95": 0.63834,
+        "precision": 0.89081,
+        "recall": 0.75307,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.95748,
+            "ap50_95": 0.70745
+          },
+          "human": {
+            "ap50": 0.35483,
+            "ap50_95": 0.16067
+          },
+          "uap": {
+            "ap50": 0.97221,
+            "ap50_95": 0.83931
+          },
+          "uai": {
+            "ap50": 0.95763,
+            "ap50_95": 0.84594
+          }
+        }
+      }
+    }
+  },
+  "yolo26s_p20_svd85": {
+    "start": "yolo26s_p20",
+    "energy": 0.85,
+    "round_to": 8,
+    "min_saving": 0.2,
+    "gflops_imgsz": 640,
+    "before": {
+      "parameters": 7102872,
+      "gflops": 15.15
+    },
+    "after": {
+      "parameters": 5716824,
+      "gflops": 12.32
+    },
+    "factorized_layers": 59,
+    "layers": {
+      "model.0": {
+        "kernel": 3,
+        "in": 3,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.99486,
+        "weights_before": 648,
+        "weights_after": 816,
+        "factorized": false
+      },
+      "model.1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 24,
+        "energy_kept": 0.86651,
+        "weights_before": 10368,
+        "weights_after": 6336,
+        "factorized": true
+      },
+      "model.3": {
+        "kernel": 3,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 64,
+        "energy_kept": 0.85089,
+        "weights_before": 97344,
+        "weights_after": 66560,
+        "factorized": true
+      },
+      "model.5": {
+        "kernel": 3,
+        "in": 208,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 128,
+        "energy_kept": 0.86288,
+        "weights_before": 389376,
+        "weights_after": 266240,
+        "factorized": true
+      },
+      "model.7": {
+        "kernel": 3,
+        "in": 208,
+        "out": 408,
+        "full_rank": 408,
+        "rank": 224,
+        "energy_kept": 0.85357,
+        "weights_before": 763776,
+        "weights_after": 510720,
+        "factorized": true
+      },
+      "model.17": {
+        "kernel": 3,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 72,
+        "energy_kept": 0.88359,
+        "weights_before": 97344,
+        "weights_after": 74880,
+        "factorized": true
+      },
+      "model.20": {
+        "kernel": 3,
+        "in": 208,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 120,
+        "energy_kept": 0.85004,
+        "weights_before": 389376,
+        "weights_after": 249600,
+        "factorized": true
+      },
+      "model.2.cv0": {
+        "kernel": 1,
+        "in": 48,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.94942,
+        "weights_before": 1152,
+        "weights_after": 1152,
+        "factorized": false
+      },
+      "model.2.cv1": {
+        "kernel": 1,
+        "in": 48,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.94937,
+        "weights_before": 1152,
+        "weights_after": 1152,
+        "factorized": false
+      },
+      "model.2.cv2": {
+        "kernel": 1,
+        "in": 72,
+        "out": 104,
+        "full_rank": 72,
+        "rank": 32,
+        "energy_kept": 0.88866,
+        "weights_before": 7488,
+        "weights_after": 5632,
+        "factorized": true
+      },
+      "model.2.m.0.cv1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 16,
+        "full_rank": 16,
+        "rank": 16,
+        "energy_kept": 1.0,
+        "weights_before": 3456,
+        "weights_after": 3712,
+        "factorized": false
+      },
+      "model.2.m.0.cv2": {
+        "kernel": 3,
+        "in": 16,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.89249,
+        "weights_before": 3456,
+        "weights_after": 2688,
+        "factorized": true
+      },
+      "model.4.cv0": {
+        "kernel": 1,
+        "in": 104,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.89522,
+        "weights_before": 4992,
+        "weights_after": 4864,
+        "factorized": false
+      },
+      "model.4.cv1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.91965,
+        "weights_before": 4992,
+        "weights_after": 4864,
+        "factorized": false
+      },
+      "model.4.cv2": {
+        "kernel": 1,
+        "in": 144,
+        "out": 208,
+        "full_rank": 144,
+        "rank": 72,
+        "energy_kept": 0.88065,
+        "weights_before": 29952,
+        "weights_after": 25344,
+        "factorized": false
+      },
+      "model.4.m.0.cv1": {
+        "kernel": 3,
+        "in": 48,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 24,
+        "energy_kept": 1.0,
+        "weights_before": 10368,
+        "weights_after": 10944,
+        "factorized": false
+      },
+      "model.4.m.0.cv2": {
+        "kernel": 3,
+        "in": 24,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.88432,
+        "weights_before": 10368,
+        "weights_after": 8448,
+        "factorized": false
+      },
+      "model.6.cv0": {
+        "kernel": 1,
+        "in": 208,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 56,
+        "energy_kept": 0.88117,
+        "weights_before": 21632,
+        "weights_after": 17472,
+        "factorized": false
+      },
+      "model.6.cv1": {
+        "kernel": 1,
+        "in": 208,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 56,
+        "energy_kept": 0.87393,
+        "weights_before": 21632,
+        "weights_after": 17472,
+        "factorized": false
+      },
+      "model.6.cv2": {
+        "kernel": 1,
+        "in": 312,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 96,
+        "energy_kept": 0.85783,
+        "weights_before": 64896,
+        "weights_after": 49920,
+        "factorized": true
+      },
+      "model.6.m.0.cv1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.90646,
+        "weights_before": 4992,
+        "weights_after": 4864,
+        "factorized": false
+      },
+      "model.6.m.0.cv2": {
+        "kernel": 1,
+        "in": 104,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.91304,
+        "weights_before": 4992,
+        "weights_after": 4864,
+        "factorized": false
+      },
+      "model.6.m.0.cv3": {
+        "kernel": 1,
+        "in": 96,
+        "out": 104,
+        "full_rank": 96,
+        "rank": 48,
+        "energy_kept": 0.9065,
+        "weights_before": 9984,
+        "weights_after": 9600,
+        "factorized": false
+      },
+      "model.6.m.0.m.0.cv1": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 40,
+        "energy_kept": 0.93464,
+        "weights_before": 20736,
+        "weights_after": 19200,
+        "factorized": false
+      },
+      "model.6.m.0.m.0.cv2": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.85024,
+        "weights_before": 20736,
+        "weights_after": 15360,
+        "factorized": true
+      },
+      "model.6.m.0.m.1.cv1": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 40,
+        "energy_kept": 0.93797,
+        "weights_before": 20736,
+        "weights_after": 19200,
+        "factorized": false
+      },
+      "model.6.m.0.m.1.cv2": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.86103,
+        "weights_before": 20736,
+        "weights_after": 15360,
+        "factorized": true
+      },
+      "model.8.cv0": {
+        "kernel": 1,
+        "in": 408,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 104,
+        "energy_kept": 0.85509,
+        "weights_before": 84864,
+        "weights_after": 64064,
+        "factorized": true
+      },
+      "model.8.cv1": {
+        "kernel": 1,
+        "in": 408,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 112,
+        "energy_kept": 0.87005,
+        "weights_before": 84864,
+        "weights_after": 68992,
+        "factorized": false
+      },
+      "model.8.cv2": {
+        "kernel": 1,
+        "in": 624,
+        "out": 408,
+        "full_rank": 408,
+        "rank": 200,
+        "energy_kept": 0.86112,
+        "weights_before": 254592,
+        "weights_after": 206400,
+        "factorized": false
+      },
+      "model.8.m.0.cv1": {
+        "kernel": 1,
+        "in": 208,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 56,
+        "energy_kept": 0.85235,
+        "weights_before": 21632,
+        "weights_after": 17472,
+        "factorized": false
+      },
+      "model.8.m.0.cv2": {
+        "kernel": 1,
+        "in": 208,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 64,
+        "energy_kept": 0.88919,
+        "weights_before": 21632,
+        "weights_after": 19968,
+        "factorized": false
+      },
+      "model.8.m.0.cv3": {
+        "kernel": 1,
+        "in": 208,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 88,
+        "energy_kept": 0.86379,
+        "weights_before": 43264,
+        "weights_after": 36608,
+        "factorized": false
+      },
+      "model.8.m.0.m.0.cv1": {
+        "kernel": 3,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 72,
+        "energy_kept": 0.86451,
+        "weights_before": 97344,
+        "weights_after": 74880,
+        "factorized": true
+      },
+      "model.8.m.0.m.0.cv2": {
+        "kernel": 3,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 72,
+        "energy_kept": 0.86623,
+        "weights_before": 97344,
+        "weights_after": 74880,
+        "factorized": true
+      },
+      "model.8.m.0.m.1.cv1": {
+        "kernel": 3,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 72,
+        "energy_kept": 0.87135,
+        "weights_before": 97344,
+        "weights_after": 74880,
+        "factorized": true
+      },
+      "model.8.m.0.m.1.cv2": {
+        "kernel": 3,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 72,
+        "energy_kept": 0.8805,
+        "weights_before": 97344,
+        "weights_after": 74880,
+        "factorized": true
+      },
+      "model.9.cv1": {
+        "kernel": 1,
+        "in": 408,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 120,
+        "energy_kept": 0.87222,
+        "weights_before": 84864,
+        "weights_after": 73920,
+        "factorized": false
+      },
+      "model.9.cv2": {
+        "kernel": 1,
+        "in": 832,
+        "out": 408,
+        "full_rank": 408,
+        "rank": 200,
+        "energy_kept": 0.85506,
+        "weights_before": 339456,
+        "weights_after": 248000,
+        "factorized": true
+      },
+      "model.10.cv1": {
+        "kernel": 1,
+        "in": 408,
+        "out": 512,
+        "full_rank": 408,
+        "rank": 184,
+        "energy_kept": 0.86091,
+        "weights_before": 208896,
+        "weights_after": 169280,
+        "factorized": false
+      },
+      "model.10.cv2": {
+        "kernel": 1,
+        "in": 512,
+        "out": 512,
+        "full_rank": 512,
+        "rank": 208,
+        "energy_kept": 0.85301,
+        "weights_before": 262144,
+        "weights_after": 212992,
+        "factorized": false
+      },
+      "model.10.m.0.attn.qkv": {
+        "kernel": 1,
+        "in": 256,
+        "out": 512,
+        "full_rank": 256,
+        "rank": 136,
+        "energy_kept": 0.86589,
+        "weights_before": 131072,
+        "weights_after": 104448,
+        "factorized": true
+      },
+      "model.10.m.0.attn.proj": {
+        "kernel": 1,
+        "in": 256,
+        "out": 256,
+        "full_rank": 256,
+        "rank": 120,
+        "energy_kept": 0.85896,
+        "weights_before": 65536,
+        "weights_after": 61440,
+        "factorized": false
+      },
+      "model.10.m.0.ffn.0": {
+        "kernel": 1,
+        "in": 256,
+        "out": 512,
+        "full_rank": 256,
+        "rank": 136,
+        "energy_kept": 0.85126,
+        "weights_before": 131072,
+        "weights_after": 104448,
+        "factorized": true
+      },
+      "model.10.m.0.ffn.1": {
+        "kernel": 1,
+        "in": 512,
+        "out": 256,
+        "full_rank": 256,
+        "rank": 144,
+        "energy_kept": 0.85337,
+        "weights_before": 131072,
+        "weights_after": 110592,
+        "factorized": false
+      },
+      "model.13.cv0": {
+        "kernel": 1,
+        "in": 720,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 72,
+        "energy_kept": 0.86595,
+        "weights_before": 74880,
+        "weights_after": 59328,
+        "factorized": true
+      },
+      "model.13.cv1": {
+        "kernel": 1,
+        "in": 720,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 72,
+        "energy_kept": 0.87288,
+        "weights_before": 74880,
+        "weights_after": 59328,
+        "factorized": true
+      },
+      "model.13.cv2": {
+        "kernel": 1,
+        "in": 312,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 104,
+        "energy_kept": 0.87172,
+        "weights_before": 64896,
+        "weights_after": 54080,
+        "factorized": false
+      },
+      "model.13.m.0.cv1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.91265,
+        "weights_before": 4992,
+        "weights_after": 4864,
+        "factorized": false
+      },
+      "model.13.m.0.cv2": {
+        "kernel": 1,
+        "in": 104,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.91755,
+        "weights_before": 4992,
+        "weights_after": 4864,
+        "factorized": false
+      },
+      "model.13.m.0.cv3": {
+        "kernel": 1,
+        "in": 96,
+        "out": 104,
+        "full_rank": 96,
+        "rank": 48,
+        "energy_kept": 0.90671,
+        "weights_before": 9984,
+        "weights_after": 9600,
+        "factorized": false
+      },
+      "model.13.m.0.m.0.cv1": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.85987,
+        "weights_before": 20736,
+        "weights_after": 15360,
+        "factorized": true
+      },
+      "model.13.m.0.m.0.cv2": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.85403,
+        "weights_before": 20736,
+        "weights_after": 15360,
+        "factorized": true
+      },
+      "model.13.m.0.m.1.cv1": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.85196,
+        "weights_before": 20736,
+        "weights_after": 15360,
+        "factorized": true
+      },
+      "model.13.m.0.m.1.cv2": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.85434,
+        "weights_before": 20736,
+        "weights_after": 15360,
+        "factorized": true
+      },
+      "model.16.cv0": {
+        "kernel": 1,
+        "in": 416,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 40,
+        "energy_kept": 0.92911,
+        "weights_before": 19968,
+        "weights_after": 18560,
+        "factorized": false
+      },
+      "model.16.cv1": {
+        "kernel": 1,
+        "in": 416,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 40,
+        "energy_kept": 0.93931,
+        "weights_before": 19968,
+        "weights_after": 18560,
+        "factorized": false
+      },
+      "model.16.cv2": {
+        "kernel": 1,
+        "in": 144,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 48,
+        "energy_kept": 0.8518,
+        "weights_before": 14976,
+        "weights_after": 11904,
+        "factorized": true
+      },
+      "model.16.m.0.cv1": {
+        "kernel": 1,
+        "in": 48,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.92091,
+        "weights_before": 1152,
+        "weights_after": 1152,
+        "factorized": false
+      },
+      "model.16.m.0.cv2": {
+        "kernel": 1,
+        "in": 48,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.94306,
+        "weights_before": 1152,
+        "weights_after": 1152,
+        "factorized": false
+      },
+      "model.16.m.0.cv3": {
+        "kernel": 1,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 24,
+        "energy_kept": 0.91441,
+        "weights_before": 2304,
+        "weights_after": 2304,
+        "factorized": false
+      },
+      "model.16.m.0.m.0.cv1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.86209,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.16.m.0.m.0.cv2": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.87202,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.16.m.0.m.1.cv1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.8616,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.16.m.0.m.1.cv2": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 24,
+        "energy_kept": 1.0,
+        "weights_before": 5184,
+        "weights_after": 5760,
+        "factorized": false
+      },
+      "model.19.cv0": {
+        "kernel": 1,
+        "in": 312,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 64,
+        "energy_kept": 0.86723,
+        "weights_before": 32448,
+        "weights_after": 26624,
+        "factorized": false
+      },
+      "model.19.cv1": {
+        "kernel": 1,
+        "in": 312,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 56,
+        "energy_kept": 0.8519,
+        "weights_before": 32448,
+        "weights_after": 23296,
+        "factorized": true
+      },
+      "model.19.cv2": {
+        "kernel": 1,
+        "in": 312,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 104,
+        "energy_kept": 0.86002,
+        "weights_before": 64896,
+        "weights_after": 54080,
+        "factorized": false
+      },
+      "model.19.m.0.cv1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.92775,
+        "weights_before": 4992,
+        "weights_after": 4864,
+        "factorized": false
+      },
+      "model.19.m.0.cv2": {
+        "kernel": 1,
+        "in": 104,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.9219,
+        "weights_before": 4992,
+        "weights_after": 4864,
+        "factorized": false
+      },
+      "model.19.m.0.cv3": {
+        "kernel": 1,
+        "in": 96,
+        "out": 104,
+        "full_rank": 96,
+        "rank": 48,
+        "energy_kept": 0.90303,
+        "weights_before": 9984,
+        "weights_after": 9600,
+        "factorized": false
+      },
+      "model.19.m.0.m.0.cv1": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.8589,
+        "weights_before": 20736,
+        "weights_after": 15360,
+        "factorized": true
+      },
+      "model.19.m.0.m.0.cv2": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.86268,
+        "weights_before": 20736,
+        "weights_after": 15360,
+        "factorized": true
+      },
+      "model.19.m.0.m.1.cv1": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 40,
+        "energy_kept": 0.93964,
+        "weights_before": 20736,
+        "weights_after": 19200,
+        "factorized": false
+      },
+      "model.19.m.0.m.1.cv2": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 40,
+        "energy_kept": 0.93994,
+        "weights_before": 20736,
+        "weights_after": 19200,
+        "factorized": false
+      },
+      "model.22.cv0": {
+        "kernel": 1,
+        "in": 720,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 128,
+        "energy_kept": 0.87123,
+        "weights_before": 149760,
+        "weights_after": 118784,
+        "factorized": true
+      },
+      "model.22.cv1": {
+        "kernel": 1,
+        "in": 720,
+        "out": 256,
+        "full_rank": 256,
+        "rank": 144,
+        "energy_kept": 0.86542,
+        "weights_before": 184320,
+        "weights_after": 140544,
+        "factorized": true
+      },
+      "model.22.cv2": {
+        "kernel": 1,
+        "in": 720,
+        "out": 408,
+        "full_rank": 408,
+        "rank": 192,
+        "energy_kept": 0.86153,
+        "weights_before": 293760,
+        "weights_after": 216576,
+        "factorized": true
+      },
+      "model.22.m.0.0.cv1": {
+        "kernel": 3,
+        "in": 256,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 72,
+        "energy_kept": 0.86247,
+        "weights_before": 239616,
+        "weights_after": 173376,
+        "factorized": true
+      },
+      "model.22.m.0.0.cv2": {
+        "kernel": 3,
+        "in": 104,
+        "out": 256,
+        "full_rank": 256,
+        "rank": 136,
+        "energy_kept": 0.85866,
+        "weights_before": 239616,
+        "weights_after": 162112,
+        "factorized": true
+      },
+      "model.22.m.0.1.attn.qkv": {
+        "kernel": 1,
+        "in": 256,
+        "out": 512,
+        "full_rank": 256,
+        "rank": 128,
+        "energy_kept": 0.85638,
+        "weights_before": 131072,
+        "weights_after": 98304,
+        "factorized": true
+      },
+      "model.22.m.0.1.attn.proj": {
+        "kernel": 1,
+        "in": 256,
+        "out": 256,
+        "full_rank": 256,
+        "rank": 112,
+        "energy_kept": 0.85825,
+        "weights_before": 65536,
+        "weights_after": 57344,
+        "factorized": false
+      },
+      "model.22.m.0.1.ffn.0": {
+        "kernel": 1,
+        "in": 256,
+        "out": 512,
+        "full_rank": 256,
+        "rank": 136,
+        "energy_kept": 0.85468,
+        "weights_before": 131072,
+        "weights_after": 104448,
+        "factorized": true
+      },
+      "model.22.m.0.1.ffn.1": {
+        "kernel": 1,
+        "in": 512,
+        "out": 256,
+        "full_rank": 256,
+        "rank": 144,
+        "energy_kept": 0.8673,
+        "weights_before": 131072,
+        "weights_after": 110592,
+        "factorized": false
+      },
+      "model.23.cv2.0.0": {
+        "kernel": 3,
+        "in": 104,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 24,
+        "energy_kept": 1.0,
+        "weights_before": 22464,
+        "weights_after": 23040,
+        "factorized": false
+      },
+      "model.23.cv2.0.1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.90644,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.23.cv2.1.0": {
+        "kernel": 3,
+        "in": 208,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.85111,
+        "weights_before": 44928,
+        "weights_after": 30336,
+        "factorized": true
+      },
+      "model.23.cv2.1.1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.93503,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.23.cv2.2.0": {
+        "kernel": 3,
+        "in": 408,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 24,
+        "energy_kept": 1.0,
+        "weights_before": 88128,
+        "weights_after": 88704,
+        "factorized": false
+      },
+      "model.23.cv2.2.1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.95743,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.23.cv3.0.0.1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 40,
+        "energy_kept": 0.86327,
+        "weights_before": 10816,
+        "weights_after": 8320,
+        "factorized": true
+      },
+      "model.23.cv3.0.1.1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 40,
+        "energy_kept": 0.85371,
+        "weights_before": 10816,
+        "weights_after": 8320,
+        "factorized": true
+      },
+      "model.23.cv3.1.0.1": {
+        "kernel": 1,
+        "in": 208,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 56,
+        "energy_kept": 0.87854,
+        "weights_before": 21632,
+        "weights_after": 17472,
+        "factorized": false
+      },
+      "model.23.cv3.1.1.1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 40,
+        "energy_kept": 0.85584,
+        "weights_before": 10816,
+        "weights_after": 8320,
+        "factorized": true
+      },
+      "model.23.cv3.2.0.1": {
+        "kernel": 1,
+        "in": 408,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 64,
+        "energy_kept": 0.88015,
+        "weights_before": 42432,
+        "weights_after": 32768,
+        "factorized": true
+      },
+      "model.23.cv3.2.1.1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 40,
+        "energy_kept": 0.86095,
+        "weights_before": 10816,
+        "weights_after": 8320,
+        "factorized": true
+      },
+      "model.23.one2one_cv2.0.0": {
+        "kernel": 3,
+        "in": 104,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.85154,
+        "weights_before": 22464,
+        "weights_after": 15360,
+        "factorized": true
+      },
+      "model.23.one2one_cv2.0.1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.96746,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.23.one2one_cv2.1.0": {
+        "kernel": 3,
+        "in": 208,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.85868,
+        "weights_before": 44928,
+        "weights_after": 30336,
+        "factorized": true
+      },
+      "model.23.one2one_cv2.1.1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.95495,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.23.one2one_cv2.2.0": {
+        "kernel": 3,
+        "in": 408,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 24,
+        "energy_kept": 1.0,
+        "weights_before": 88128,
+        "weights_after": 88704,
+        "factorized": false
+      },
+      "model.23.one2one_cv2.2.1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.94624,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.23.one2one_cv3.0.0.1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 40,
+        "energy_kept": 0.88148,
+        "weights_before": 10816,
+        "weights_after": 8320,
+        "factorized": true
+      },
+      "model.23.one2one_cv3.0.1.1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 40,
+        "energy_kept": 0.85962,
+        "weights_before": 10816,
+        "weights_after": 8320,
+        "factorized": true
+      },
+      "model.23.one2one_cv3.1.0.1": {
+        "kernel": 1,
+        "in": 208,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 48,
+        "energy_kept": 0.85332,
+        "weights_before": 21632,
+        "weights_after": 14976,
+        "factorized": true
+      },
+      "model.23.one2one_cv3.1.1.1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 40,
+        "energy_kept": 0.88523,
+        "weights_before": 10816,
+        "weights_after": 8320,
+        "factorized": true
+      },
+      "model.23.one2one_cv3.2.0.1": {
+        "kernel": 1,
+        "in": 408,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 56,
+        "energy_kept": 0.86628,
+        "weights_before": 42432,
+        "weights_after": 28672,
+        "factorized": true
+      },
+      "model.23.one2one_cv3.2.1.1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 40,
+        "energy_kept": 0.89264,
+        "weights_before": 10816,
+        "weights_after": 8320,
+        "factorized": true
+      }
+    },
+    "calibration_images": 256,
+    "accuracy_before_training": {
+      "all": {
+        "map50": 0.58315,
+        "map50_95": 0.38133,
+        "precision": 0.59412,
+        "recall": 0.58493,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.72919,
+            "ap50_95": 0.41941
+          },
+          "human": {
+            "ap50": 0.3816,
+            "ap50_95": 0.1513
+          },
+          "uap": {
+            "ap50": 0.70927,
+            "ap50_95": 0.54493
+          },
+          "uai": {
+            "ap50": 0.51252,
+            "ap50_95": 0.40968
+          }
+        }
+      },
+      "visdrone": {
+        "map50": 0.561,
+        "map50_95": 0.28762,
+        "precision": 0.64119,
+        "recall": 0.51544,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.72779,
+            "ap50_95": 0.41695
+          },
+          "human": {
+            "ap50": 0.39421,
+            "ap50_95": 0.15829
+          }
+        }
+      },
+      "landing": {
+        "map50": 0.55795,
+        "map50_95": 0.39235,
+        "precision": 0.64644,
+        "recall": 0.55063,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.83064,
+            "ap50_95": 0.54651
+          },
+          "human": {
+            "ap50": 0.17887,
+            "ap50_95": 0.06792
+          },
+          "uap": {
+            "ap50": 0.70957,
+            "ap50_95": 0.54516
+          },
+          "uai": {
+            "ap50": 0.51271,
+            "ap50_95": 0.4098
+          }
+        }
+      }
+    }
+  },
+  "yolo26s_p20_svd80": {
+    "start": "yolo26s_p20",
+    "energy": 0.8,
+    "round_to": 8,
+    "min_saving": 0.2,
+    "gflops_imgsz": 640,
+    "before": {
+      "parameters": 7102872,
+      "gflops": 15.15
+    },
+    "after": {
+      "parameters": 4732520,
+      "gflops": 10.73
+    },
+    "factorized_layers": 93,
+    "layers": {
+      "model.0": {
+        "kernel": 3,
+        "in": 3,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 8,
+        "energy_kept": 0.81829,
+        "weights_before": 648,
+        "weights_after": 408,
+        "factorized": true
+      },
+      "model.1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 24,
+        "energy_kept": 0.86651,
+        "weights_before": 10368,
+        "weights_after": 6336,
+        "factorized": true
+      },
+      "model.3": {
+        "kernel": 3,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 64,
+        "energy_kept": 0.85089,
+        "weights_before": 97344,
+        "weights_after": 66560,
+        "factorized": true
+      },
+      "model.5": {
+        "kernel": 3,
+        "in": 208,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 112,
+        "energy_kept": 0.81564,
+        "weights_before": 389376,
+        "weights_after": 232960,
+        "factorized": true
+      },
+      "model.7": {
+        "kernel": 3,
+        "in": 208,
+        "out": 408,
+        "full_rank": 408,
+        "rank": 192,
+        "energy_kept": 0.80492,
+        "weights_before": 763776,
+        "weights_after": 437760,
+        "factorized": true
+      },
+      "model.17": {
+        "kernel": 3,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 64,
+        "energy_kept": 0.83966,
+        "weights_before": 97344,
+        "weights_after": 66560,
+        "factorized": true
+      },
+      "model.20": {
+        "kernel": 3,
+        "in": 208,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 104,
+        "energy_kept": 0.80225,
+        "weights_before": 389376,
+        "weights_after": 216320,
+        "factorized": true
+      },
+      "model.2.cv0": {
+        "kernel": 1,
+        "in": 48,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.94942,
+        "weights_before": 1152,
+        "weights_after": 1152,
+        "factorized": false
+      },
+      "model.2.cv1": {
+        "kernel": 1,
+        "in": 48,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.94937,
+        "weights_before": 1152,
+        "weights_after": 1152,
+        "factorized": false
+      },
+      "model.2.cv2": {
+        "kernel": 1,
+        "in": 72,
+        "out": 104,
+        "full_rank": 72,
+        "rank": 32,
+        "energy_kept": 0.88866,
+        "weights_before": 7488,
+        "weights_after": 5632,
+        "factorized": true
+      },
+      "model.2.m.0.cv1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 16,
+        "full_rank": 16,
+        "rank": 16,
+        "energy_kept": 1.0,
+        "weights_before": 3456,
+        "weights_after": 3712,
+        "factorized": false
+      },
+      "model.2.m.0.cv2": {
+        "kernel": 3,
+        "in": 16,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.89249,
+        "weights_before": 3456,
+        "weights_after": 2688,
+        "factorized": true
+      },
+      "model.4.cv0": {
+        "kernel": 1,
+        "in": 104,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.89522,
+        "weights_before": 4992,
+        "weights_after": 4864,
+        "factorized": false
+      },
+      "model.4.cv1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 24,
+        "energy_kept": 0.81586,
+        "weights_before": 4992,
+        "weights_after": 3648,
+        "factorized": true
+      },
+      "model.4.cv2": {
+        "kernel": 1,
+        "in": 144,
+        "out": 208,
+        "full_rank": 144,
+        "rank": 64,
+        "energy_kept": 0.84149,
+        "weights_before": 29952,
+        "weights_after": 22528,
+        "factorized": true
+      },
+      "model.4.m.0.cv1": {
+        "kernel": 3,
+        "in": 48,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.81223,
+        "weights_before": 10368,
+        "weights_after": 7296,
+        "factorized": true
+      },
+      "model.4.m.0.cv2": {
+        "kernel": 3,
+        "in": 24,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.88432,
+        "weights_before": 10368,
+        "weights_after": 8448,
+        "factorized": false
+      },
+      "model.6.cv0": {
+        "kernel": 1,
+        "in": 208,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 48,
+        "energy_kept": 0.82785,
+        "weights_before": 21632,
+        "weights_after": 14976,
+        "factorized": true
+      },
+      "model.6.cv1": {
+        "kernel": 1,
+        "in": 208,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 48,
+        "energy_kept": 0.82048,
+        "weights_before": 21632,
+        "weights_after": 14976,
+        "factorized": true
+      },
+      "model.6.cv2": {
+        "kernel": 1,
+        "in": 312,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 88,
+        "energy_kept": 0.82889,
+        "weights_before": 64896,
+        "weights_after": 45760,
+        "factorized": true
+      },
+      "model.6.m.0.cv1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.90646,
+        "weights_before": 4992,
+        "weights_after": 4864,
+        "factorized": false
+      },
+      "model.6.m.0.cv2": {
+        "kernel": 1,
+        "in": 104,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 24,
+        "energy_kept": 0.80879,
+        "weights_before": 4992,
+        "weights_after": 3648,
+        "factorized": true
+      },
+      "model.6.m.0.cv3": {
+        "kernel": 1,
+        "in": 96,
+        "out": 104,
+        "full_rank": 96,
+        "rank": 40,
+        "energy_kept": 0.84875,
+        "weights_before": 9984,
+        "weights_after": 8000,
+        "factorized": false
+      },
+      "model.6.m.0.m.0.cv1": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.84353,
+        "weights_before": 20736,
+        "weights_after": 15360,
+        "factorized": true
+      },
+      "model.6.m.0.m.0.cv2": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.85024,
+        "weights_before": 20736,
+        "weights_after": 15360,
+        "factorized": true
+      },
+      "model.6.m.0.m.1.cv1": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.84671,
+        "weights_before": 20736,
+        "weights_after": 15360,
+        "factorized": true
+      },
+      "model.6.m.0.m.1.cv2": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.86103,
+        "weights_before": 20736,
+        "weights_after": 15360,
+        "factorized": true
+      },
+      "model.8.cv0": {
+        "kernel": 1,
+        "in": 408,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 88,
+        "energy_kept": 0.80089,
+        "weights_before": 84864,
+        "weights_after": 54208,
+        "factorized": true
+      },
+      "model.8.cv1": {
+        "kernel": 1,
+        "in": 408,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 96,
+        "energy_kept": 0.81941,
+        "weights_before": 84864,
+        "weights_after": 59136,
+        "factorized": true
+      },
+      "model.8.cv2": {
+        "kernel": 1,
+        "in": 624,
+        "out": 408,
+        "full_rank": 408,
+        "rank": 168,
+        "energy_kept": 0.80328,
+        "weights_before": 254592,
+        "weights_after": 173376,
+        "factorized": true
+      },
+      "model.8.m.0.cv1": {
+        "kernel": 1,
+        "in": 208,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 56,
+        "energy_kept": 0.85235,
+        "weights_before": 21632,
+        "weights_after": 17472,
+        "factorized": false
+      },
+      "model.8.m.0.cv2": {
+        "kernel": 1,
+        "in": 208,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 56,
+        "energy_kept": 0.8418,
+        "weights_before": 21632,
+        "weights_after": 17472,
+        "factorized": false
+      },
+      "model.8.m.0.cv3": {
+        "kernel": 1,
+        "in": 208,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 80,
+        "energy_kept": 0.83233,
+        "weights_before": 43264,
+        "weights_after": 33280,
+        "factorized": true
+      },
+      "model.8.m.0.m.0.cv1": {
+        "kernel": 3,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 64,
+        "energy_kept": 0.81513,
+        "weights_before": 97344,
+        "weights_after": 66560,
+        "factorized": true
+      },
+      "model.8.m.0.m.0.cv2": {
+        "kernel": 3,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 64,
+        "energy_kept": 0.81751,
+        "weights_before": 97344,
+        "weights_after": 66560,
+        "factorized": true
+      },
+      "model.8.m.0.m.1.cv1": {
+        "kernel": 3,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 64,
+        "energy_kept": 0.82486,
+        "weights_before": 97344,
+        "weights_after": 66560,
+        "factorized": true
+      },
+      "model.8.m.0.m.1.cv2": {
+        "kernel": 3,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 64,
+        "energy_kept": 0.83693,
+        "weights_before": 97344,
+        "weights_after": 66560,
+        "factorized": true
+      },
+      "model.9.cv1": {
+        "kernel": 1,
+        "in": 408,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 104,
+        "energy_kept": 0.82123,
+        "weights_before": 84864,
+        "weights_after": 64064,
+        "factorized": true
+      },
+      "model.9.cv2": {
+        "kernel": 1,
+        "in": 832,
+        "out": 408,
+        "full_rank": 408,
+        "rank": 168,
+        "energy_kept": 0.8001,
+        "weights_before": 339456,
+        "weights_after": 208320,
+        "factorized": true
+      },
+      "model.10.cv1": {
+        "kernel": 1,
+        "in": 408,
+        "out": 512,
+        "full_rank": 408,
+        "rank": 160,
+        "energy_kept": 0.81554,
+        "weights_before": 208896,
+        "weights_after": 147200,
+        "factorized": true
+      },
+      "model.10.cv2": {
+        "kernel": 1,
+        "in": 512,
+        "out": 512,
+        "full_rank": 512,
+        "rank": 184,
+        "energy_kept": 0.81181,
+        "weights_before": 262144,
+        "weights_after": 188416,
+        "factorized": true
+      },
+      "model.10.m.0.attn.qkv": {
+        "kernel": 1,
+        "in": 256,
+        "out": 512,
+        "full_rank": 256,
+        "rank": 112,
+        "energy_kept": 0.80175,
+        "weights_before": 131072,
+        "weights_after": 86016,
+        "factorized": true
+      },
+      "model.10.m.0.attn.proj": {
+        "kernel": 1,
+        "in": 256,
+        "out": 256,
+        "full_rank": 256,
+        "rank": 104,
+        "energy_kept": 0.80321,
+        "weights_before": 65536,
+        "weights_after": 53248,
+        "factorized": false
+      },
+      "model.10.m.0.ffn.0": {
+        "kernel": 1,
+        "in": 256,
+        "out": 512,
+        "full_rank": 256,
+        "rank": 120,
+        "energy_kept": 0.80703,
+        "weights_before": 131072,
+        "weights_after": 92160,
+        "factorized": true
+      },
+      "model.10.m.0.ffn.1": {
+        "kernel": 1,
+        "in": 512,
+        "out": 256,
+        "full_rank": 256,
+        "rank": 128,
+        "energy_kept": 0.80948,
+        "weights_before": 131072,
+        "weights_after": 98304,
+        "factorized": true
+      },
+      "model.13.cv0": {
+        "kernel": 1,
+        "in": 720,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 64,
+        "energy_kept": 0.81669,
+        "weights_before": 74880,
+        "weights_after": 52736,
+        "factorized": true
+      },
+      "model.13.cv1": {
+        "kernel": 1,
+        "in": 720,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 64,
+        "energy_kept": 0.82548,
+        "weights_before": 74880,
+        "weights_after": 52736,
+        "factorized": true
+      },
+      "model.13.cv2": {
+        "kernel": 1,
+        "in": 312,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 88,
+        "energy_kept": 0.81634,
+        "weights_before": 64896,
+        "weights_after": 45760,
+        "factorized": true
+      },
+      "model.13.m.0.cv1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 24,
+        "energy_kept": 0.80931,
+        "weights_before": 4992,
+        "weights_after": 3648,
+        "factorized": true
+      },
+      "model.13.m.0.cv2": {
+        "kernel": 1,
+        "in": 104,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 24,
+        "energy_kept": 0.81779,
+        "weights_before": 4992,
+        "weights_after": 3648,
+        "factorized": true
+      },
+      "model.13.m.0.cv3": {
+        "kernel": 1,
+        "in": 96,
+        "out": 104,
+        "full_rank": 96,
+        "rank": 40,
+        "energy_kept": 0.84676,
+        "weights_before": 9984,
+        "weights_after": 8000,
+        "factorized": false
+      },
+      "model.13.m.0.m.0.cv1": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.85987,
+        "weights_before": 20736,
+        "weights_after": 15360,
+        "factorized": true
+      },
+      "model.13.m.0.m.0.cv2": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.85403,
+        "weights_before": 20736,
+        "weights_after": 15360,
+        "factorized": true
+      },
+      "model.13.m.0.m.1.cv1": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.85196,
+        "weights_before": 20736,
+        "weights_after": 15360,
+        "factorized": true
+      },
+      "model.13.m.0.m.1.cv2": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.85434,
+        "weights_before": 20736,
+        "weights_after": 15360,
+        "factorized": true
+      },
+      "model.16.cv0": {
+        "kernel": 1,
+        "in": 416,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.82618,
+        "weights_before": 19968,
+        "weights_after": 14848,
+        "factorized": true
+      },
+      "model.16.cv1": {
+        "kernel": 1,
+        "in": 416,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.8473,
+        "weights_before": 19968,
+        "weights_after": 14848,
+        "factorized": true
+      },
+      "model.16.cv2": {
+        "kernel": 1,
+        "in": 144,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 48,
+        "energy_kept": 0.8518,
+        "weights_before": 14976,
+        "weights_after": 11904,
+        "factorized": true
+      },
+      "model.16.m.0.cv1": {
+        "kernel": 1,
+        "in": 48,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.92091,
+        "weights_before": 1152,
+        "weights_after": 1152,
+        "factorized": false
+      },
+      "model.16.m.0.cv2": {
+        "kernel": 1,
+        "in": 48,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.94306,
+        "weights_before": 1152,
+        "weights_after": 1152,
+        "factorized": false
+      },
+      "model.16.m.0.cv3": {
+        "kernel": 1,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 24,
+        "energy_kept": 0.91441,
+        "weights_before": 2304,
+        "weights_after": 2304,
+        "factorized": false
+      },
+      "model.16.m.0.m.0.cv1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.86209,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.16.m.0.m.0.cv2": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.87202,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.16.m.0.m.1.cv1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.8616,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.16.m.0.m.1.cv2": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.84597,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.19.cv0": {
+        "kernel": 1,
+        "in": 312,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 56,
+        "energy_kept": 0.81908,
+        "weights_before": 32448,
+        "weights_after": 23296,
+        "factorized": true
+      },
+      "model.19.cv1": {
+        "kernel": 1,
+        "in": 312,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 56,
+        "energy_kept": 0.8519,
+        "weights_before": 32448,
+        "weights_after": 23296,
+        "factorized": true
+      },
+      "model.19.cv2": {
+        "kernel": 1,
+        "in": 312,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 88,
+        "energy_kept": 0.80093,
+        "weights_before": 64896,
+        "weights_after": 45760,
+        "factorized": true
+      },
+      "model.19.m.0.cv1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 24,
+        "energy_kept": 0.83705,
+        "weights_before": 4992,
+        "weights_after": 3648,
+        "factorized": true
+      },
+      "model.19.m.0.cv2": {
+        "kernel": 1,
+        "in": 104,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 24,
+        "energy_kept": 0.82783,
+        "weights_before": 4992,
+        "weights_after": 3648,
+        "factorized": true
+      },
+      "model.19.m.0.cv3": {
+        "kernel": 1,
+        "in": 96,
+        "out": 104,
+        "full_rank": 96,
+        "rank": 40,
+        "energy_kept": 0.84521,
+        "weights_before": 9984,
+        "weights_after": 8000,
+        "factorized": false
+      },
+      "model.19.m.0.m.0.cv1": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.8589,
+        "weights_before": 20736,
+        "weights_after": 15360,
+        "factorized": true
+      },
+      "model.19.m.0.m.0.cv2": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.86268,
+        "weights_before": 20736,
+        "weights_after": 15360,
+        "factorized": true
+      },
+      "model.19.m.0.m.1.cv1": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.84847,
+        "weights_before": 20736,
+        "weights_after": 15360,
+        "factorized": true
+      },
+      "model.19.m.0.m.1.cv2": {
+        "kernel": 3,
+        "in": 48,
+        "out": 48,
+        "full_rank": 48,
+        "rank": 32,
+        "energy_kept": 0.84724,
+        "weights_before": 20736,
+        "weights_after": 15360,
+        "factorized": true
+      },
+      "model.22.cv0": {
+        "kernel": 1,
+        "in": 720,
+        "out": 208,
+        "full_rank": 208,
+        "rank": 112,
+        "energy_kept": 0.82403,
+        "weights_before": 149760,
+        "weights_after": 103936,
+        "factorized": true
+      },
+      "model.22.cv1": {
+        "kernel": 1,
+        "in": 720,
+        "out": 256,
+        "full_rank": 256,
+        "rank": 120,
+        "energy_kept": 0.80557,
+        "weights_before": 184320,
+        "weights_after": 117120,
+        "factorized": true
+      },
+      "model.22.cv2": {
+        "kernel": 1,
+        "in": 720,
+        "out": 408,
+        "full_rank": 408,
+        "rank": 160,
+        "energy_kept": 0.80384,
+        "weights_before": 293760,
+        "weights_after": 180480,
+        "factorized": true
+      },
+      "model.22.m.0.0.cv1": {
+        "kernel": 3,
+        "in": 256,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 64,
+        "energy_kept": 0.81522,
+        "weights_before": 239616,
+        "weights_after": 154112,
+        "factorized": true
+      },
+      "model.22.m.0.0.cv2": {
+        "kernel": 3,
+        "in": 104,
+        "out": 256,
+        "full_rank": 256,
+        "rank": 112,
+        "energy_kept": 0.80143,
+        "weights_before": 239616,
+        "weights_after": 133504,
+        "factorized": true
+      },
+      "model.22.m.0.1.attn.qkv": {
+        "kernel": 1,
+        "in": 256,
+        "out": 512,
+        "full_rank": 256,
+        "rank": 112,
+        "energy_kept": 0.81458,
+        "weights_before": 131072,
+        "weights_after": 86016,
+        "factorized": true
+      },
+      "model.22.m.0.1.attn.proj": {
+        "kernel": 1,
+        "in": 256,
+        "out": 256,
+        "full_rank": 256,
+        "rank": 96,
+        "energy_kept": 0.80069,
+        "weights_before": 65536,
+        "weights_after": 49152,
+        "factorized": true
+      },
+      "model.22.m.0.1.ffn.0": {
+        "kernel": 1,
+        "in": 256,
+        "out": 512,
+        "full_rank": 256,
+        "rank": 120,
+        "energy_kept": 0.81124,
+        "weights_before": 131072,
+        "weights_after": 92160,
+        "factorized": true
+      },
+      "model.22.m.0.1.ffn.1": {
+        "kernel": 1,
+        "in": 512,
+        "out": 256,
+        "full_rank": 256,
+        "rank": 120,
+        "energy_kept": 0.80135,
+        "weights_before": 131072,
+        "weights_after": 92160,
+        "factorized": true
+      },
+      "model.23.cv2.0.0": {
+        "kernel": 3,
+        "in": 104,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.83017,
+        "weights_before": 22464,
+        "weights_after": 15360,
+        "factorized": true
+      },
+      "model.23.cv2.0.1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.90644,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.23.cv2.1.0": {
+        "kernel": 3,
+        "in": 208,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.85111,
+        "weights_before": 44928,
+        "weights_after": 30336,
+        "factorized": true
+      },
+      "model.23.cv2.1.1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.93503,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.23.cv2.2.0": {
+        "kernel": 3,
+        "in": 408,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.83544,
+        "weights_before": 88128,
+        "weights_after": 59136,
+        "factorized": true
+      },
+      "model.23.cv2.2.1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.95743,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.23.cv3.0.0.1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 40,
+        "energy_kept": 0.86327,
+        "weights_before": 10816,
+        "weights_after": 8320,
+        "factorized": true
+      },
+      "model.23.cv3.0.1.1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 40,
+        "energy_kept": 0.85371,
+        "weights_before": 10816,
+        "weights_after": 8320,
+        "factorized": true
+      },
+      "model.23.cv3.1.0.1": {
+        "kernel": 1,
+        "in": 208,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 48,
+        "energy_kept": 0.83002,
+        "weights_before": 21632,
+        "weights_after": 14976,
+        "factorized": true
+      },
+      "model.23.cv3.1.1.1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 40,
+        "energy_kept": 0.85584,
+        "weights_before": 10816,
+        "weights_after": 8320,
+        "factorized": true
+      },
+      "model.23.cv3.2.0.1": {
+        "kernel": 1,
+        "in": 408,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 56,
+        "energy_kept": 0.83707,
+        "weights_before": 42432,
+        "weights_after": 28672,
+        "factorized": true
+      },
+      "model.23.cv3.2.1.1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 40,
+        "energy_kept": 0.86095,
+        "weights_before": 10816,
+        "weights_after": 8320,
+        "factorized": true
+      },
+      "model.23.one2one_cv2.0.0": {
+        "kernel": 3,
+        "in": 104,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.85154,
+        "weights_before": 22464,
+        "weights_after": 15360,
+        "factorized": true
+      },
+      "model.23.one2one_cv2.0.1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.96746,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.23.one2one_cv2.1.0": {
+        "kernel": 3,
+        "in": 208,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.85868,
+        "weights_before": 44928,
+        "weights_after": 30336,
+        "factorized": true
+      },
+      "model.23.one2one_cv2.1.1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.95495,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.23.one2one_cv2.2.0": {
+        "kernel": 3,
+        "in": 408,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.83974,
+        "weights_before": 88128,
+        "weights_after": 59136,
+        "factorized": true
+      },
+      "model.23.one2one_cv2.2.1": {
+        "kernel": 3,
+        "in": 24,
+        "out": 24,
+        "full_rank": 24,
+        "rank": 16,
+        "energy_kept": 0.94624,
+        "weights_before": 5184,
+        "weights_after": 3840,
+        "factorized": true
+      },
+      "model.23.one2one_cv3.0.0.1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 32,
+        "energy_kept": 0.81569,
+        "weights_before": 10816,
+        "weights_after": 6656,
+        "factorized": true
+      },
+      "model.23.one2one_cv3.0.1.1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 40,
+        "energy_kept": 0.85962,
+        "weights_before": 10816,
+        "weights_after": 8320,
+        "factorized": true
+      },
+      "model.23.one2one_cv3.1.0.1": {
+        "kernel": 1,
+        "in": 208,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 48,
+        "energy_kept": 0.85332,
+        "weights_before": 21632,
+        "weights_after": 14976,
+        "factorized": true
+      },
+      "model.23.one2one_cv3.1.1.1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 32,
+        "energy_kept": 0.819,
+        "weights_before": 10816,
+        "weights_after": 6656,
+        "factorized": true
+      },
+      "model.23.one2one_cv3.2.0.1": {
+        "kernel": 1,
+        "in": 408,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 48,
+        "energy_kept": 0.82001,
+        "weights_before": 42432,
+        "weights_after": 24576,
+        "factorized": true
+      },
+      "model.23.one2one_cv3.2.1.1": {
+        "kernel": 1,
+        "in": 104,
+        "out": 104,
+        "full_rank": 104,
+        "rank": 32,
+        "energy_kept": 0.82011,
+        "weights_before": 10816,
+        "weights_after": 6656,
+        "factorized": true
+      }
+    },
+    "calibration_images": 256,
+    "accuracy_before_training": {
+      "all": {
+        "map50": 0.23925,
+        "map50_95": 0.13207,
+        "precision": 0.27591,
+        "recall": 0.18828,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.53204,
+            "ap50_95": 0.27465
+          },
+          "human": {
+            "ap50": 0.15944,
+            "ap50_95": 0.05389
+          },
+          "uap": {
+            "ap50": 0.03858,
+            "ap50_95": 0.02732
+          },
+          "uai": {
+            "ap50": 0.22697,
+            "ap50_95": 0.17242
+          }
+        }
+      },
+      "visdrone": {
+        "map50": 0.36791,
+        "map50_95": 0.1715,
+        "precision": 0.46255,
+        "recall": 0.37521,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.54572,
+            "ap50_95": 0.2796
+          },
+          "human": {
+            "ap50": 0.1901,
+            "ap50_95": 0.0634
+          }
+        }
+      },
+      "landing": {
+        "map50": 0.15739,
+        "map50_95": 0.10655,
+        "precision": 0.20811,
+        "recall": 0.38458,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.34838,
+            "ap50_95": 0.2176
+          },
+          "human": {
+            "ap50": 0.01268,
+            "ap50_95": 0.00666
+          },
+          "uap": {
+            "ap50": 0.03978,
+            "ap50_95": 0.02819
+          },
+          "uai": {
+            "ap50": 0.22871,
+            "ap50_95": 0.17373
+          }
+        }
+      }
+    }
+  }
+}

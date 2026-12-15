@@ -77,6 +77,14 @@ Fixed on 15 Dec 2026, after the pruning chain had finished (`results/prune/`, `r
 - Epoch times on two T4s at 960 px: YOLO26s 3.0 minutes without a teacher and 4.9 with the teacher, the pruned models 4.1 to 5.0 minutes with the teacher. The teacher costs about 40 % of an epoch. It stays, because every stage uses the same recovery loss.
 - The resolution stays 960 px for every stage. A lower resolution in the later stages would mix its effect with the effect of the technique.
 
+Results of the SVD run, read on 16 Dec 2026 (`results/svd/`, `results/train/yolo26s_p20_svd*.json`, Kaggle session at commit `825000a`):
+
+- Validation mAP@0.5 and mAP@0.5:0.95 with the NMS head, GFLOPs at 640 px: start `yolo26s_p20` 0.824, 0.650 and 15.15. Threshold 0.90: 0.806, 0.636 and 14.57. Threshold 0.85: 0.805, 0.635 and 12.32. Threshold 0.80: 0.796, 0.621 and 10.73.
+- The 0.90 variant changes almost nothing and still ends 0.018 below its start on the validation split. On the test split it is 0.004 above. The start weights were the best of 20 epochs, picked at a peak of a curve that moves by about 0.01 from epoch to epoch. Differences of this size between runs are noise of that choice, and the paper should compare the variants with each other and not only with the start.
+- Against the 0.90 variant the 0.85 variant costs 0.001 mAP@0.5 on the validation split for 15 % fewer GFLOPs, and the 0.80 variant costs 0.010 for 26 % fewer.
+- At equal GFLOPs the factorized models are level with or ahead of further pruning: 0.85 has 0.805 at 12.32 GFLOPs against 0.797 for 30 % pruning at 12.44 (which had only 6 epochs), and 0.80 has 0.796 at 10.73 against 0.785 for 40 % pruning at 9.38. Whether this holds for latency has to come from notebook 07, because a factorized model has more layers.
+- Not decided yet: which variant the LSQ stage starts from. `configs/quant.yaml` and `configs/bench.yaml` name `yolo26s_p20_svd85`, provisionally.
+
 Written on 15 Dec 2026, for the SVD stage (`configs/svd.yaml`, `edgedet.lowrank`).
 
 - A dense 1x1 or 3x3 `Conv` becomes a k x k convolution with r filters and a 1x1 convolution (`LowRankConv`). The second half is the original Ultralytics `Conv` with its convolution exchanged, so `fuse()` still merges the batch normalization. Depthwise convolutions and the twelve final prediction convolutions are not factorized.
