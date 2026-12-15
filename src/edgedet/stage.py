@@ -9,7 +9,7 @@ longer fits. From there the steps are the same:
 4. fine-tune with the distillation loss,
 5. check that the trained model still has the changed layers.
 
-`save_start` does 1 to 3 and `fine_tune` does 4 and 5. The start weights are
+`save_start` does 1 to 3, `fine_tune` does 4 and `check_size` does 5. The start weights are
 kept in the run folder, runs/train/<name>/start.pt, next to the record that the
 stage writes. A later session finds both there and does not repeat the stage.
 """
@@ -63,23 +63,30 @@ def fine_tune(
 ) -> dict:
     """Train the changed model of the run `name` with `teacher` and return the record of the run.
 
-    parameters: the parameter count of the changed model. A training that
-        builds a new model from the YAML description returns a model of the
-        original size without an error (see edgedet.prune.trainer). After the
-        last epoch the count of the saved model is compared with this number.
+    parameters: the parameter count of the changed model, for `check_size` after the last epoch.
 
     The run can stop before `deadline` and continue in the next session, like every other run.
     """
-    from ultralytics import YOLO
-
     run = train.Run(name, str(start_weights(name, ws)), options, teacher=teacher, keep_model=True)
     release_gpu_memory()
     record = train.train(run, data_yaml, ws, deadline)
     if record["finished"]:
-        found = sum(p.numel() for p in YOLO(train.best_weights(name, ws)).model.parameters())
-        if found != parameters:
-            raise RuntimeError(f"{name} has {found} parameters after training, but its start model had {parameters}.")
+        check_size(name, parameters, ws)
     return record
+
+
+def check_size(name: str, parameters: int, ws: Workspace) -> None:
+    """Stop if the trained model of the run `name` does not have `parameters` parameters.
+
+    A training that builds a new model from the YAML description returns a
+    model of the original size without an error (see edgedet.prune.trainer).
+    The parameter count would show it.
+    """
+    from ultralytics import YOLO
+
+    found = sum(p.numel() for p in YOLO(train.best_weights(name, ws)).model.parameters())
+    if found != parameters:
+        raise RuntimeError(f"{name} has {found} parameters after training, but its start model had {parameters}.")
 
 
 def release_gpu_memory() -> None:

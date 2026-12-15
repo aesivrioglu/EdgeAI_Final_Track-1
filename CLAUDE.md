@@ -85,7 +85,7 @@ Written on 15 Dec 2026, for the SVD stage (`configs/svd.yaml`, `edgedet.lowrank`
 - Two weighted forms of the SVD were tried and dropped, because the plain weights were better at the same size. Weighted by the batch-normalization scale: 0.520 at 96 % of the GFLOPs, plain 0.718 at 97 %. Weighted by the root mean square of the input channels: 0.648 at 96 %.
 - On the laptop CPU the factorized models were not faster in PyTorch (131 ms unchanged, 130 to 148 ms factorized). Fewer FLOPs but more layers. The ONNX Runtime and TensorRT measurements have to show whether SVD pays in latency at all. This may be the weakest of the four steps, and the paper should say so if the measurements confirm it.
 - These numbers are from scratch scripts on the COCO weights. They guide the design and do not enter the paper.
-- `edgedet.stage` holds what pruning and factorization share after they have changed a model: new statistics, saved start weights, accuracy before training, fine-tuning with the teacher and the size check. `edgedet.prune.steps` still has its own copy of these steps. It is switched over when the pruning chain on Kaggle has finished, so that a continued session finds the code it started with.
+- `edgedet.stage` holds what pruning and factorization share after they have changed a model: new statistics, saved start weights, accuracy before training, fine-tuning with the teacher and the size check. `edgedet.prune.steps` and `edgedet.lowrank.variants` both call it (the pruning steps since 15 Dec 2026, after their Kaggle chain had finished).
 
 ## Tooling facts checked on 7 Dec 2026
 

@@ -13,6 +13,7 @@ from edgedet.prune import steps
 from edgedet.prune.batchnorm import calibration_batches, recalibrate_batchnorm
 from edgedet.prune.blocks import C3k2Split, split_c3k2
 from edgedet.prune.channels import build_pruner, protected_layers, prune_channels, prune_step, raw_predictions
+from edgedet.stage import check_size
 
 IMGSZ = 64
 
@@ -298,4 +299,4 @@ def test_the_chain_prunes_and_trains_stage_after_stage(ws, tmp_path):
     assert list(steps.summary(stages, ws)) == ["test_chain_p10", "test_chain_p20"]
     with pytest.raises(RuntimeError, match="parameters after training"):
         shutil.copyfile(YOLO("yolo26n.pt").ckpt_path, train.best_weights("test_chain_p20", ws))
-        steps.check_size(stages[1], ws)
+        check_size("test_chain_p20", sizes[1]["after"]["parameters"], ws)

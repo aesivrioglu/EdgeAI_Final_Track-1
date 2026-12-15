@@ -27,16 +27,13 @@ a new session.
 
 from __future__ import annotations
 
-import gc
 from dataclasses import dataclass
 from pathlib import Path
 
-import torch
 import yaml
 
+from edgedet import stage as shared
 from edgedet import train
-from edgedet.bench.accuracy import evaluate
-from edgedet.prune.batchnorm import calibration_batches, recalibrate_batchnorm
 from edgedet.prune.channels import prune_step
 from edgedet.utils.paths import Workspace
 from edgedet.utils.records import read_json, write_json
@@ -88,30 +85,23 @@ def prune(stage: Stage, data_yaml: Path, ws: Workspace) -> dict:
     1. remove the channels (edgedet.prune.channels.prune_step),
     2. measure the batch-normalization statistics again on training images,
     3. measure the accuracy on the validation split, to see what the step cost before any training.
+
+    Steps 2 and 3 are the same after a factorization (edgedet.stage.save_start).
     """
     from ultralytics import YOLO
 
     train.restore(stage.name, ws)
-    folder = ws.runs / "train" / stage.name
-    if (folder / "start.pt").is_file() and (folder / "pruning.json").is_file():
-        return read_json(folder / "pruning.json")
+    record_path = ws.runs / "train" / stage.name / "pruning.json"
+    if shared.start_weights(stage.name, ws).is_file() and record_path.is_file():
+        return read_json(record_path)
 
     config = load_config(ws)
-    imgsz = train.load_settings(ws)["imgsz"]
     levels = [level / 100 for level in config["levels"]]
     model = YOLO(train.finished_weights(config["start"], ws))
     trained = YOLO(train.finished_weights(stage.before, ws)).model if stage.index else None
     record = prune_step(model.model, trained, levels, stage.index, config["measure"], round_to=config["round_to"])
-
-    device = "cuda:0" if torch.cuda.is_available() else "cpu"
-    batches = calibration_batches(data_yaml, imgsz, config["calibration_images"])
-    record["calibration_images"] = recalibrate_batchnorm(model.model.to(device), batches)
-    model.model.cpu()
-
-    folder.mkdir(parents=True, exist_ok=True)
-    model.save(folder / "start.pt")
-    record["accuracy_before_training"] = evaluate(folder / "start.pt", data_yaml, ws, imgsz=imgsz)
-    write_json(folder / "pruning.json", record)
+    record.update(shared.save_start(model, stage.name, data_yaml, ws, config["calibration_images"]))
+    write_json(record_path, record)
     return record
 
 
@@ -120,28 +110,9 @@ def fine_tune(stage: Stage, data_yaml: Path, ws: Workspace, deadline: float | No
 
     The run can stop before `deadline` and continue in the next session, like every other run.
     """
-    start = ws.runs / "train" / stage.name / "start.pt"
-    run = train.Run(stage.name, str(start), stage.options, teacher=load_config(ws)["teacher"], keep_model=True)
-    release_gpu_memory()
-    record = train.train(run, data_yaml, ws, deadline)
-    if record["finished"]:
-        check_size(stage, ws)
-    return record
-
-
-def check_size(stage: Stage, ws: Workspace) -> None:
-    """Stop if the trained model does not have the size of the pruned model.
-
-    A training that builds a new model from the YAML description returns a
-    model of the original size without an error (see edgedet.prune.trainer).
-    The parameter count would show it.
-    """
-    from ultralytics import YOLO
-
-    expected = read_json(ws.runs / "train" / stage.name / "pruning.json")["after"]["parameters"]
-    found = sum(p.numel() for p in YOLO(train.best_weights(stage.name, ws)).model.parameters())
-    if found != expected:
-        raise RuntimeError(f"{stage.name} has {found} parameters after training, but the pruned model had {expected}.")
+    parameters = read_json(ws.runs / "train" / stage.name / "pruning.json")["after"]["parameters"]
+    teacher = load_config(ws)["teacher"]
+    return shared.fine_tune(stage.name, stage.options, teacher, parameters, data_yaml, ws, deadline)
 
 
 def summary(stages: list[Stage], ws: Workspace) -> dict:
@@ -150,17 +121,6 @@ def summary(stages: list[Stage], ws: Workspace) -> dict:
     for stage in stages:
         record = read_json(ws.runs / "train" / stage.name / "pruning.json")
         if record:
-            records[stage.name] = {"before": stage.before, "reported": stage.reported, **record}
+            records[stage.name] = {"reported": stage.reported, **record}
     write_json(ws.results / "prune" / f"{ws.platform}_steps.json", records)
     return records
-
-
-def release_gpu_memory() -> None:
-    """Give back the GPU memory that this process holds.
-
-    The statistics and the accuracy are measured in this process. A training
-    on two GPUs runs in two other processes, and they need the memory.
-    """
-    gc.collect()
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
