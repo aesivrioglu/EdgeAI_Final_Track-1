@@ -1,0 +1,36 @@
+# LSQ quantization-aware training (notebook 06). The method is explained in
+# src/edgedet/quant/lsq.py.
+
+# Finished run of notebook 05 whose best weights are quantized.
+# Provisional: the variant is chosen from the validation results of notebook 05.
+start: yolo26s_p20_svd85
+teacher: yolo26m # every fine-tuning uses the distillation loss of notebook 03
+dis: 6.0 # weight of the distillation loss, as in configs/kd.yaml
+
+# Bit widths of the weights and of the activations. Each pair is one variant.
+# Together they are the bit-width ablation of the paper.
+#
+# W8A8 is the variant that runs on a device: it is exported with Q/DQ nodes
+# and measured in TensorRT and ONNX Runtime (notebook 07). The two 4-bit
+# variants are reported for accuracy and size only. No runtime that we measure
+# executes 4-bit codes, and the ONNX export of PyTorch writes 8-bit ranges only.
+#
+# The first convolution and the twelve final prediction convolutions keep 8
+# bits in every variant (edgedet.quant.model).
+schemes:
+  - {weights: 8, activations: 8}
+  - {weights: 4, activations: 8}
+  - {weights: 4, activations: 4}
+
+# Training images for the first activation steps and for the new
+# batch-normalization statistics.
+calibration_images: 256
+
+# Fine-tuning of each variant, on top of configs/train.yaml. The same schedule
+# as an SVD variant in configs/svd.yaml. Optimizer and learning rate are those
+# of every other stage, so the steps of the quantizers are trained by the same
+# MuSGD run as the weights.
+options:
+  epochs: 12
+  warmup_epochs: 1
+  close_mosaic: 3

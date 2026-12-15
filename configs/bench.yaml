@@ -1,0 +1,47 @@
+# The benchmark of notebook 07 (edgedet.bench.run). Every latency, memory and
+# energy value of the paper comes from one run of it on a Colab T4.
+
+imgsz: 960 # image size of every training run (configs/train.yaml)
+
+# One image at a time, as a device on an aircraft would see them. The
+# throughput in images per second is therefore 1 / latency. Set this to a
+# larger value and run notebook 07 again to measure batched throughput. The
+# files are exported with this batch size.
+batch: 1
+
+# The detection head that is exported and timed. one_to_one needs no
+# non-maximum suppression, so the timed file gives the final boxes and its time
+# does not depend on the number of objects. with_nms times the other head
+# without its suppression. The accuracy tables give both heads.
+head: one_to_one
+
+# CPU threads of ONNX Runtime. A Colab machine without a paid plan has two.
+threads: 2
+
+# Calls before the timed loop, and the length of the timed loop: at least
+# `iterations` calls and at least `seconds` seconds. On the CPU one call of a
+# large model takes seconds, so fewer calls are asked for.
+gpu: {warmup: 50, iterations: 200, seconds: 10}
+cpu: {warmup: 3, iterations: 30, seconds: 20}
+
+# Address of the release that holds the trained weights, as <name>.pt. Used
+# when the weights are not in this session. Empty until the weights are
+# published.
+release:
+
+# Training runs to measure, in the order of the tables. A run without weights
+# is left out and named in the output of the notebook.
+models:
+  - yolo26m
+  - yolo26s
+  - yolo26n
+  - yolo26s_kd
+  - yolo26s_p20
+  - yolo26s_p40
+  - yolo26s_p60
+  - yolo26s_p20_svd90
+  - yolo26s_p20_svd85
+  - yolo26s_p20_svd80
+  - yolo26s_p20_svd85_w8a8
+  - yolo26s_p20_svd85_w4a8
+  - yolo26s_p20_svd85_w4a4
