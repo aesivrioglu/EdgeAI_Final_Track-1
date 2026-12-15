@@ -1,0 +1,518 @@
+{
+  "yolo26s_p10": {
+    "before": {
+      "parameters": 9950960,
+      "gflops": 22.75
+    },
+    "reported": false,
+    "level": 0.1,
+    "measure": "weight_l2",
+    "round_to": 8,
+    "gflops_imgsz": 640,
+    "original": {
+      "parameters": 9950960,
+      "gflops": 22.75
+    },
+    "after": {
+      "parameters": 8460448,
+      "gflops": 19.1
+    },
+    "calibration_images": 256,
+    "accuracy_before_training": {
+      "all": {
+        "map50": 0.59754,
+        "map50_95": 0.42718,
+        "precision": 0.73831,
+        "recall": 0.51122,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.76819,
+            "ap50_95": 0.47355
+          },
+          "human": {
+            "ap50": 0.42104,
+            "ap50_95": 0.17822
+          },
+          "uap": {
+            "ap50": 0.84409,
+            "ap50_95": 0.76148
+          },
+          "uai": {
+            "ap50": 0.35682,
+            "ap50_95": 0.29548
+          }
+        }
+      },
+      "visdrone": {
+        "map50": 0.59821,
+        "map50_95": 0.32635,
+        "precision": 0.72486,
+        "recall": 0.52202,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.76403,
+            "ap50_95": 0.46978
+          },
+          "human": {
+            "ap50": 0.43239,
+            "ap50_95": 0.18292
+          }
+        }
+      },
+      "landing": {
+        "map50": 0.58398,
+        "map50_95": 0.45087,
+        "precision": 0.724,
+        "recall": 0.51056,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.90857,
+            "ap50_95": 0.64624
+          },
+          "human": {
+            "ap50": 0.2193,
+            "ap50_95": 0.09432
+          },
+          "uap": {
+            "ap50": 0.84409,
+            "ap50_95": 0.76148
+          },
+          "uai": {
+            "ap50": 0.36395,
+            "ap50_95": 0.30143
+          }
+        }
+      }
+    }
+  },
+  "yolo26s_p20": {
+    "before": {
+      "parameters": 8460448,
+      "gflops": 19.1
+    },
+    "reported": true,
+    "level": 0.2,
+    "measure": "weight_l2",
+    "round_to": 8,
+    "gflops_imgsz": 640,
+    "original": {
+      "parameters": 9950960,
+      "gflops": 22.75
+    },
+    "after": {
+      "parameters": 7102872,
+      "gflops": 15.15
+    },
+    "calibration_images": 256,
+    "accuracy_before_training": {
+      "all": {
+        "map50": 0.34605,
+        "map50_95": 0.17136,
+        "precision": 0.44322,
+        "recall": 0.39037,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.40407,
+            "ap50_95": 0.18576
+          },
+          "human": {
+            "ap50": 0.08288,
+            "ap50_95": 0.02074
+          },
+          "uap": {
+            "ap50": 0.67963,
+            "ap50_95": 0.38584
+          },
+          "uai": {
+            "ap50": 0.21761,
+            "ap50_95": 0.0931
+          }
+        }
+      },
+      "visdrone": {
+        "map50": 0.24615,
+        "map50_95": 0.10361,
+        "precision": 0.30103,
+        "recall": 0.33686,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.40421,
+            "ap50_95": 0.18533
+          },
+          "human": {
+            "ap50": 0.08808,
+            "ap50_95": 0.02188
+          }
+        }
+      },
+      "landing": {
+        "map50": 0.3378,
+        "map50_95": 0.17666,
+        "precision": 0.43901,
+        "recall": 0.34058,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.42402,
+            "ap50_95": 0.21525
+          },
+          "human": {
+            "ap50": 0.02624,
+            "ap50_95": 0.01039
+          },
+          "uap": {
+            "ap50": 0.68331,
+            "ap50_95": 0.38788
+          },
+          "uai": {
+            "ap50": 0.21761,
+            "ap50_95": 0.09311
+          }
+        }
+      }
+    }
+  },
+  "yolo26s_p30": {
+    "before": {
+      "parameters": 7102872,
+      "gflops": 15.15
+    },
+    "reported": false,
+    "level": 0.3,
+    "measure": "weight_l2",
+    "round_to": 8,
+    "gflops_imgsz": 640,
+    "original": {
+      "parameters": 9950960,
+      "gflops": 22.75
+    },
+    "after": {
+      "parameters": 5852776,
+      "gflops": 12.44
+    },
+    "calibration_images": 256,
+    "accuracy_before_training": {
+      "all": {
+        "map50": 0.46361,
+        "map50_95": 0.32708,
+        "precision": 0.67902,
+        "recall": 0.4291,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.69837,
+            "ap50_95": 0.42071
+          },
+          "human": {
+            "ap50": 0.29724,
+            "ap50_95": 0.11626
+          },
+          "uap": {
+            "ap50": 0.18623,
+            "ap50_95": 0.16597
+          },
+          "uai": {
+            "ap50": 0.67259,
+            "ap50_95": 0.60539
+          }
+        }
+      },
+      "visdrone": {
+        "map50": 0.50721,
+        "map50_95": 0.27102,
+        "precision": 0.66089,
+        "recall": 0.43444,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.70132,
+            "ap50_95": 0.4203
+          },
+          "human": {
+            "ap50": 0.31309,
+            "ap50_95": 0.12174
+          }
+        }
+      },
+      "landing": {
+        "map50": 0.44738,
+        "map50_95": 0.34031,
+        "precision": 0.5641,
+        "recall": 0.42626,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.80795,
+            "ap50_95": 0.53687
+          },
+          "human": {
+            "ap50": 0.11851,
+            "ap50_95": 0.04946
+          },
+          "uap": {
+            "ap50": 0.18889,
+            "ap50_95": 0.16821
+          },
+          "uai": {
+            "ap50": 0.67418,
+            "ap50_95": 0.60671
+          }
+        }
+      }
+    }
+  },
+  "yolo26s_p40": {
+    "before": {
+      "parameters": 5852776,
+      "gflops": 12.44
+    },
+    "reported": true,
+    "level": 0.4,
+    "measure": "weight_l2",
+    "round_to": 8,
+    "gflops_imgsz": 640,
+    "original": {
+      "parameters": 9950960,
+      "gflops": 22.75
+    },
+    "after": {
+      "parameters": 4788832,
+      "gflops": 9.38
+    },
+    "calibration_images": 256,
+    "accuracy_before_training": {
+      "all": {
+        "map50": 0.05044,
+        "map50_95": 0.01449,
+        "precision": 0.08468,
+        "recall": 0.21897,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.12213,
+            "ap50_95": 0.0369
+          },
+          "human": {
+            "ap50": 0.02358,
+            "ap50_95": 0.00583
+          },
+          "uap": {
+            "ap50": 0.05605,
+            "ap50_95": 0.01523
+          },
+          "uai": {
+            "ap50": 0.0,
+            "ap50_95": 0.0
+          }
+        }
+      },
+      "visdrone": {
+        "map50": 0.07615,
+        "map50_95": 0.0222,
+        "precision": 0.14457,
+        "recall": 0.1605,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.12482,
+            "ap50_95": 0.03779
+          },
+          "human": {
+            "ap50": 0.02748,
+            "ap50_95": 0.0066
+          }
+        }
+      },
+      "landing": {
+        "map50": 0.02884,
+        "map50_95": 0.00802,
+        "precision": 0.07569,
+        "recall": 0.20823,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.05747,
+            "ap50_95": 0.01648
+          },
+          "human": {
+            "ap50": 0.0014,
+            "ap50_95": 0.00026
+          },
+          "uap": {
+            "ap50": 0.0565,
+            "ap50_95": 0.01534
+          },
+          "uai": {
+            "ap50": 0.0,
+            "ap50_95": 0.0
+          }
+        }
+      }
+    }
+  },
+  "yolo26s_p50": {
+    "before": {
+      "parameters": 4788832,
+      "gflops": 9.38
+    },
+    "reported": false,
+    "level": 0.5,
+    "measure": "weight_l2",
+    "round_to": 8,
+    "gflops_imgsz": 640,
+    "original": {
+      "parameters": 9950960,
+      "gflops": 22.75
+    },
+    "after": {
+      "parameters": 3856272,
+      "gflops": 7.18
+    },
+    "calibration_images": 256,
+    "accuracy_before_training": {
+      "all": {
+        "map50": 0.1749,
+        "map50_95": 0.08333,
+        "precision": 0.64675,
+        "recall": 0.14123,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.47079,
+            "ap50_95": 0.22608
+          },
+          "human": {
+            "ap50": 0.11119,
+            "ap50_95": 0.0341
+          },
+          "uap": {
+            "ap50": 0.08862,
+            "ap50_95": 0.05773
+          },
+          "uai": {
+            "ap50": 0.02897,
+            "ap50_95": 0.0154
+          }
+        }
+      },
+      "visdrone": {
+        "map50": 0.29463,
+        "map50_95": 0.13125,
+        "precision": 0.52272,
+        "recall": 0.25331,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.47362,
+            "ap50_95": 0.22718
+          },
+          "human": {
+            "ap50": 0.11564,
+            "ap50_95": 0.03533
+          }
+        }
+      },
+      "landing": {
+        "map50": 0.13628,
+        "map50_95": 0.07262,
+        "precision": 0.62038,
+        "recall": 0.08998,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.35333,
+            "ap50_95": 0.18413
+          },
+          "human": {
+            "ap50": 0.04147,
+            "ap50_95": 0.01388
+          },
+          "uap": {
+            "ap50": 0.11314,
+            "ap50_95": 0.07279
+          },
+          "uai": {
+            "ap50": 0.03717,
+            "ap50_95": 0.01968
+          }
+        }
+      }
+    }
+  },
+  "yolo26s_p60": {
+    "before": {
+      "parameters": 3856272,
+      "gflops": 7.18
+    },
+    "reported": true,
+    "level": 0.6,
+    "measure": "weight_l2",
+    "round_to": 8,
+    "gflops_imgsz": 640,
+    "original": {
+      "parameters": 9950960,
+      "gflops": 22.75
+    },
+    "after": {
+      "parameters": 3064512,
+      "gflops": 5.35
+    },
+    "calibration_images": 256,
+    "accuracy_before_training": {
+      "all": {
+        "map50": 0.0056,
+        "map50_95": 0.00311,
+        "precision": 0.00903,
+        "recall": 0.08621,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.02161,
+            "ap50_95": 0.01228
+          },
+          "human": {
+            "ap50": 0.00065,
+            "ap50_95": 0.00012
+          },
+          "uap": {
+            "ap50": 0.00014,
+            "ap50_95": 4e-05
+          },
+          "uai": {
+            "ap50": 1e-05,
+            "ap50_95": 1e-05
+          }
+        }
+      },
+      "visdrone": {
+        "map50": 0.0226,
+        "map50_95": 0.00947,
+        "precision": 0.03581,
+        "recall": 0.16957,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.04324,
+            "ap50_95": 0.01857
+          },
+          "human": {
+            "ap50": 0.00195,
+            "ap50_95": 0.00038
+          }
+        }
+      },
+      "landing": {
+        "map50": 0.00089,
+        "map50_95": 0.00027,
+        "precision": 0.00569,
+        "recall": 0.05699,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.00019,
+            "ap50_95": 7e-05
+          },
+          "human": {
+            "ap50": 2e-05,
+            "ap50_95": 1e-05
+          },
+          "uap": {
+            "ap50": 0.0033,
+            "ap50_95": 0.00099
+          },
+          "uai": {
+            "ap50": 3e-05,
+            "ap50_95": 1e-05
+          }
+        }
+      }
+    }
+  }
+}
