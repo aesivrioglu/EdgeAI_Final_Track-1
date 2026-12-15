@@ -10,10 +10,14 @@ Each run writes JSON files into this folder. A file records the configuration, t
 | `data/dataset.json` | notebook 01 | images, boxes per class and box sizes for each split of the four-class dataset |
 | `data/class_counts.png`, `data/box_sizes.png` | notebook 01 | plots of the class counts and of the box sizes |
 | `train/<run>.json` | notebooks 02 and 03 | options, sessions, training hours and the curve of one training run |
-| `baselines/kaggle_val.json` | notebook 02 | validation accuracy of YOLO26m, YOLO26s and YOLO26n |
-| `kd/kaggle_val.json` | notebook 03 | validation accuracy of YOLO26s trained with the YOLO26m teacher |
+| `baselines/kaggle_val.json`, `baselines/kaggle_test.json` | notebook 02 | accuracy of YOLO26m, YOLO26s and YOLO26n on the validation and on the test split |
+| `kd/kaggle_val.json`, `kd/kaggle_test.json` | notebook 03 | accuracy of YOLO26s trained with the YOLO26m teacher, on both splits |
 
-The accuracy files hold both detection heads (`with_nms` and `one_to_one`) and three image sets: all validation images, the VisDrone part and the landing-area part.
+The accuracy files hold both detection heads (`with_nms` and `one_to_one`) and three image sets: all images of the split, the VisDrone part and the landing-area part.
+
+Nothing is chosen from the test split. The number of epochs and the weights of each run (`best.pt`) are chosen on the validation split.
+
+The test files were written on 15 Dec 2026 by the script versions of notebooks 02 and 03 with the finished training runs attached, at commit `349a3af`. A finished run is not trained again. These sessions measured the validation split again as well, and every value was equal to the file written after the training.
 
 The training runs were started on Kaggle as script versions of notebooks 02 and 03 with the same code cells. `baselines/kaggle_val.json` joins the files of two Kaggle sessions. One session trained YOLO26m, the other trained YOLO26s and YOLO26n. No value was changed.
 

@@ -12,6 +12,13 @@ measure: weight_l2 # importance of a channel, see edgedet.prune.channels.MEASURE
 levels: [10, 20, 30, 40, 50, 60]
 reported: [20, 40, 60]
 
+# Every channel count stays a multiple of 8, as in the original model, where
+# Ultralytics rounds all widths to 8. Half-precision GPU kernels and vectorized
+# CPU kernels work on blocks of 8 channels. On a T4 the rounded models ran the
+# half-precision forward pass 4 to 16 % faster than models with the same ratio
+# and unrounded counts (speed probe of 15 Dec 2026, see CLAUDE.md).
+round_to: 8
+
 # Training images for the new batch-normalization statistics after a step.
 calibration_images: 256
 

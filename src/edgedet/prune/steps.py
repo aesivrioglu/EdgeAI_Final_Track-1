@@ -101,7 +101,7 @@ def prune(stage: Stage, data_yaml: Path, ws: Workspace) -> dict:
     levels = [level / 100 for level in config["levels"]]
     model = YOLO(train.finished_weights(config["start"], ws))
     trained = YOLO(train.finished_weights(stage.before, ws)).model if stage.index else None
-    record = prune_step(model.model, trained, levels, stage.index, config["measure"])
+    record = prune_step(model.model, trained, levels, stage.index, config["measure"], round_to=config["round_to"])
 
     device = "cuda:0" if torch.cuda.is_available() else "cpu"
     batches = calibration_batches(data_yaml, imgsz, config["calibration_images"])

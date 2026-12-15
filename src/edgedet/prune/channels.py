@@ -36,6 +36,24 @@ MEASURES = {
 }
 
 
+class NearestMultiplePruner(tp.pruner.BasePruner):
+    """Torch-Pruning with another rounding of the channel counts.
+
+    With `round_to=8` Torch-Pruning rounds the kept channels of a group down
+    to a multiple of 8. At the 10 % level a layer of 16 channels would keep
+    14, rounded down to 8, and lose half of its channels. This class keeps the
+    nearest multiple, and at least one multiple. The same layer keeps 16.
+
+    `_round_to` is an internal method of Torch-Pruning 1.6.1, the version in
+    requirements.txt.
+    """
+
+    def _round_to(self, n_pruned: int, current_channels: int, round_to: int) -> int:
+        kept = current_channels - n_pruned
+        kept = max(round_to, round_to * int(kept / round_to + 0.5))  # a tie goes to the larger multiple
+        return max(current_channels - kept, 0)
+
+
 def protected_layers(model: nn.Module) -> list[nn.Module]:
     """Return the layers that keep all their channels."""
     layers = [m for m in model.modules() if isinstance(m, (C2PSA, PSABlock))]
@@ -70,6 +88,8 @@ def build_pruner(
         list means one call per value: the first call goes to the first value,
         the next call to the second, and so on.
 
+    round_to: 8 keeps every channel count a multiple of 8, see NearestMultiplePruner.
+
     The C3k2 blocks are replaced by their traceable form first. The model is
     left in evaluation mode: in training mode the one-to-one head is cut off
     from the neck, and the trace would not see that it uses the same channels.
@@ -85,7 +105,7 @@ def build_pruner(
     for parameter in model.parameters():
         parameter.requires_grad_(True)  # the trace follows the gradient graph
     example = next(model.parameters())
-    return tp.pruner.BasePruner(
+    return NearestMultiplePruner(
         model,
         torch.zeros(1, 3, imgsz, imgsz, dtype=example.dtype, device=example.device),
         importance=MEASURES[measure](),
@@ -104,7 +124,7 @@ def prune_channels(
     """Remove the share `ratio` of the channels of every group in one step, in place.
 
     measure: a key of MEASURES.
-    round_to: 8 keeps every channel count a multiple of 8.
+    round_to: 8 keeps every channel count a multiple of 8, see NearestMultiplePruner.
 
     Returns the size of the model before and after.
     """
@@ -124,12 +144,14 @@ def prune_step(
     index: int,
     measure: str = "weight_l2",
     imgsz: int = 640,
+    round_to: int | None = None,
 ) -> dict:
     """Bring `model` to `levels[index]`, in place. This is one step of a pruning in several steps.
 
     model: the original model, before any pruning.
     trained: the fine-tuned model of the level before, `levels[index - 1]`.
         None for the first step, which starts from the weights of `model`.
+    round_to: 8 keeps every channel count a multiple of 8, see NearestMultiplePruner.
 
     Torch-Pruning counts the channels of a group from the model it was built
     on. It is therefore built on the original model and stepped forward to the
@@ -138,8 +160,9 @@ def prune_step(
     that are least important in the trained weights.
 
     Counting from the original model has one effect that the paper uses: at a
-    level every group has int((1 - level) * original) channels, the same layer
-    sizes that `prune_channels` gives at that ratio in one step.
+    level every group has int((1 - level) * original) channels, rounded if
+    `round_to` is given. These are the layer sizes that `prune_channels` gives
+    at that ratio in one step.
 
     Returns the size of the original model, of the model before this step and
     of the model after it.
@@ -147,7 +170,7 @@ def prune_step(
     if (trained is None) != (index == 0):
         raise ValueError("The first step needs no trained model. Every later step needs the model of the level before.")
     was_training = model.training
-    pruner = build_pruner(model, levels, measure, imgsz)
+    pruner = build_pruner(model, levels, measure, imgsz, round_to)
     original = size(model, imgsz)
     for _ in range(index):
         pruner.step()
@@ -160,6 +183,7 @@ def prune_step(
     return {
         "level": levels[index],
         "measure": measure,
+        "round_to": round_to,
         "gflops_imgsz": imgsz,
         "original": original,
         "before": before,

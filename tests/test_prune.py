@@ -114,22 +114,30 @@ def test_pruning_shrinks_the_model_and_spares_the_protected_layers(model, measur
     sum(p.mean() for p in raw_predictions(predictions)).backward()
 
 
-def test_rounding_keeps_multiples_of_eight(model):
-    prune_channels(model.float(), ratio=0.25, imgsz=IMGSZ, round_to=8)
+def test_rounding_keeps_the_nearest_multiple_of_eight(model):
+    model = model.float()
+    split_c3k2(model)
+    before = {name: m.out_channels for name, m in model.named_modules() if isinstance(m, nn.Conv2d)}
+    prune_channels(model, ratio=0.3, imgsz=IMGSZ, round_to=8)
     protected = {m for layer in protected_layers(model) for m in layer.modules()}
-    counts = [m.out_channels for m in model.modules() if isinstance(m, nn.Conv2d) and m not in protected]
-    assert all(count % 8 == 0 for count in counts)
+    convolutions = [(name, m) for name, m in model.named_modules() if isinstance(m, nn.Conv2d) and m not in protected]
+
+    # 70 % of 16 channels are 11, which is nearer to 8 than to 16. A layer never drops below 8.
+    # Two layers of 128 channels are linked to a protected attention block and keep all their channels.
+    changes = {(before[name], m.out_channels) for name, m in convolutions}
+    assert changes == {(8, 8), (16, 8), (32, 24), (64, 48), (128, 88), (128, 128), (256, 176)}
 
 
-def test_steps_give_the_layer_sizes_of_one_shot_pruning(model):
+@pytest.mark.parametrize("round_to", [None, 8])
+def test_steps_give_the_layer_sizes_of_one_shot_pruning(model, round_to):
     """Two steps to 40 % and one step to 40 % differ in the channels they keep, not in the layer sizes."""
     shapes = lambda net: {name: tuple(p.shape) for name, p in net.named_parameters()}
     levels = [0.2, 0.4]
     one_shot = copy.deepcopy(model)
-    prune_channels(one_shot, 0.4, imgsz=IMGSZ)
+    prune_channels(one_shot, 0.4, imgsz=IMGSZ, round_to=round_to)
 
     first = copy.deepcopy(model)
-    report = prune_step(first, None, levels, 0, imgsz=IMGSZ)
+    report = prune_step(first, None, levels, 0, imgsz=IMGSZ, round_to=round_to)
     assert report["before"] == report["original"]
     trained = copy.deepcopy(first)
     with torch.no_grad():
@@ -137,7 +145,7 @@ def test_steps_give_the_layer_sizes_of_one_shot_pruning(model):
             parameter.mul_(1.5)
 
     second = copy.deepcopy(model)
-    report = prune_step(second, trained, levels, 1, imgsz=IMGSZ)
+    report = prune_step(second, trained, levels, 1, imgsz=IMGSZ, round_to=round_to)
     assert shapes(second) == shapes(one_shot)
     assert report["original"]["parameters"] > report["before"]["parameters"] > report["after"]["parameters"]
     assert report["before"]["parameters"] == sum(p.numel() for p in trained.parameters())
@@ -245,6 +253,7 @@ def test_the_chain_prunes_and_trains_stage_after_stage(ws, tmp_path):
         "measure": "weight_l2",
         "levels": [10, 20],
         "reported": [20],
+        "round_to": 8,
         "calibration_images": 4,
         "options": {"warmup_epochs": 0},
         "finetune": {"between": {"epochs": 1, "close_mosaic": 0}, "reported": {"epochs": 2, "close_mosaic": 1}},
@@ -281,7 +290,7 @@ def test_the_chain_prunes_and_trains_stage_after_stage(ws, tmp_path):
     assert sizes[1]["after"]["parameters"] < sizes[1]["before"]["parameters"]
 
     one_shot = YOLO("yolo26n.pt").model
-    prune_channels(one_shot, 0.2)
+    prune_channels(one_shot, 0.2, round_to=8)
     final = YOLO(train.best_weights("test_chain_p20", ws)).model
     shapes = lambda net: {name: tuple(p.shape) for name, p in net.named_parameters()}
     assert shapes(final) == shapes(one_shot)
