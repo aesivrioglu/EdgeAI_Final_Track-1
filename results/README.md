@@ -9,13 +9,15 @@ Each run writes JSON files into this folder. A file records the configuration, t
 | `env/kaggle.json` | notebook 00 | package versions, hardware, the checks of the Ultralytics features and the measured training time |
 | `data/dataset.json` | notebook 01 | images, boxes per class and box sizes for each split of the four-class dataset |
 | `data/class_counts.png`, `data/box_sizes.png` | notebook 01 | plots of the class counts and of the box sizes |
-| `train/<run>.json` | notebooks 02 to 05 | options, sessions, training hours and the curve of one training run |
+| `train/<run>.json` | notebooks 02 to 06 | options, sessions, training hours and the curve of one training run |
 | `baselines/kaggle_val.json`, `baselines/kaggle_test.json` | notebook 02 | accuracy of YOLO26m, YOLO26s and YOLO26n on the validation and on the test split |
 | `kd/kaggle_val.json`, `kd/kaggle_test.json` | notebook 03 | accuracy of YOLO26s trained with the YOLO26m teacher, on both splits |
 | `prune/kaggle_steps.json` | notebook 04 | for each pruning step: parameters and GFLOPs before and after the step, and the accuracy right after the removal, with new batch-normalization statistics and before any training |
 | `prune/kaggle_val.json`, `prune/kaggle_test.json` | notebook 04 | accuracy after the fine-tuning: all six steps (10 to 60 %) on the validation split, the three reported levels (20, 40 and 60 %) on the test split |
 | `svd/kaggle_variants.json` | notebook 05 | for each energy threshold: parameters and GFLOPs before and after the factorization, the rank of every layer, and the accuracy right after the factorization, with new batch-normalization statistics and before any training |
 | `svd/kaggle_val.json`, `svd/kaggle_test.json` | notebook 05 | accuracy of the three factorized variants after the fine-tuning, on both splits |
+| `quant/kaggle_variants.json` | notebook 06 | for each quantized variant: the bit widths of every layer, the number of weights at each bit width, and the accuracy right after the quantizers were put in, with new batch-normalization statistics and before any training |
+| `quant/kaggle_val.json`, `quant/kaggle_test.json` | notebook 06 | accuracy of the quantized variants after the fine-tuning, on both splits, computed by PyTorch with the quantizers in the model |
 
 The accuracy files hold both detection heads (`with_nms` and `one_to_one`) and three image sets: all images of the split, the VisDrone part and the landing-area part.
 
@@ -28,6 +30,8 @@ The pruning chain ran on 15 Dec 2026 in one Kaggle session at commit `0b273b2`: 
 The three factorized variants ran on 15 Dec 2026 in one Kaggle session at commit `825000a`. Each starts from `yolo26s_p20` and was fine-tuned for 12 epochs, about one hour each. The variant with the threshold 0.90 changes 11 of 108 layers and 4 % of the GFLOPs, so it mostly shows what 12 more epochs do to the pruned model.
 
 The training runs were started on Kaggle as script versions of notebooks 02 to 05 with the same code cells. `baselines/kaggle_val.json` joins the files of two Kaggle sessions. One session trained YOLO26m, the other trained YOLO26s and YOLO26n. No value was changed.
+
+The three quantized variants ran on 16 Dec 2026 at commit `c64f579`, on a second Kaggle account of the author, because the project account had used its weekly GPU quota. Two sessions ran at the same time: one trained W8A8, the other W4A8 and then W4A4. Each starts from `yolo26s_p20_svd80` and was fine-tuned for 12 epochs, 1.6 to 1.7 hours each. The start weights and the teacher came from a private dataset of that account, copied unchanged from the outputs of notebooks 04 and 05. The three `quant/` files join the files of the two sessions, which hold different variant names. No value was changed.
 
 These are validation numbers from Kaggle with two T4 GPUs. The benchmark tables of the paper will be measured on Colab.
 
