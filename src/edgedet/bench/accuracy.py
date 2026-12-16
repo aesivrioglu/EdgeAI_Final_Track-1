@@ -17,19 +17,24 @@ GROUPS = {"all": "", "visdrone": "visdrone_", "landing": "landing_"}
 MAX_DETECTIONS = 500
 
 
-def evaluate(weights: Path, data_yaml: Path, ws: Workspace, split: str = "val", **options) -> dict[str, dict]:
+def evaluate(
+    weights: Path, data_yaml: Path, ws: Workspace, split: str = "val", groups: Iterable[str] = tuple(GROUPS), **options
+) -> dict[str, dict]:
     """Validate `weights` on all images of `split` and on each source alone.
 
     The landing-area images are close-up and the VisDrone images are crowded.
     One value over both hides which of them a compression step hurts.
 
+    groups: the image sets to validate on. ("all",) leaves the two sources
+        out and takes half the time.
     `options` go to Ultralytics, for example imgsz=960, or nms=False for the
     one-to-one head.
     """
     from ultralytics import YOLO
 
     results = {}
-    for group, prefix in GROUPS.items():
+    for group in groups:
+        prefix = GROUPS[group]
         subset = _write_subset(data_yaml, split, group, prefix, ws.runs / "subsets")
         if subset is None:
             continue

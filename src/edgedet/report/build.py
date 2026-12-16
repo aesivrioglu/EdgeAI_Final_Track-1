@@ -19,7 +19,7 @@ def build(source: Path, target: Path, config: dict) -> tuple[results.Results, li
 
     Returns what was read, the tables and the PNG files of the figures.
     """
-    read = results.load(source, config["bench_platform"])
+    read = results.load(source, config["bench_platforms"])
     made = tables.all_tables(read, config)
     folder = target / "tables"
     folder.mkdir(parents=True, exist_ok=True)

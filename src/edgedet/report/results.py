@@ -11,8 +11,8 @@ form everywhere:
     part   all images of the split, or its visdrone or landing part
 
 The stages wrote their accuracy on Kaggle right after the training. Notebook 07
-measures every model again on Colab. Where its files exist, they replace the
-Kaggle values, because the paper takes its numbers from Colab.
+measures every model again in one session. Where its files exist, they replace
+the values of the stages, so that all numbers of a table come from one machine.
 """
 
 from __future__ import annotations
@@ -45,6 +45,7 @@ class Results:
     prune, svd, quant: the record of each pruning step, factorized variant and quantized variant.
     dataset: results/data/dataset.json.
     bench: the benchmark file of notebook 07, or an empty dict if it has not run yet.
+    bench_platform: the platform of that file, for example "colab", or None.
     """
 
     accuracy: dict = field(default_factory=dict)
@@ -55,6 +56,7 @@ class Results:
     quant: dict = field(default_factory=dict)
     dataset: dict = field(default_factory=dict)
     bench: dict = field(default_factory=dict)
+    bench_platform: str | None = None
 
     def value(self, run: str, split: str, key: str = "map50", head: str = "with_nms", part: str = "all") -> float | None:
         """Return one accuracy value of a run, or None if it was not measured."""
@@ -71,14 +73,19 @@ class Results:
             return None
 
 
-def load(folder: Path, bench_platform: str = "colab") -> Results:
-    """Read all result files below `folder`, the results folder of the repository."""
+def load(folder: Path, bench_platforms: list[str]) -> Results:
+    """Read all result files below `folder`, the results folder of the repository.
+
+    bench_platforms: platforms whose benchmark may be used, the preferred one
+        first. The first one with a file results/bench/<platform>.json is read.
+    """
     results = Results()
+    results.bench_platform = next((p for p in bench_platforms if (folder / "bench" / f"{p}.json").is_file()), None)
     for split in SPLITS:
         results.accuracy[split], results.source[split] = {}, {}
         files = [f for stage in STAGES for f in sorted((folder / stage).glob(f"*_{split}.json"))]
         # The benchmark comes last, so its values replace those of the stages.
-        files.append(folder / "bench" / f"{bench_platform}_{split}.json")
+        files.append(folder / "bench" / f"{results.bench_platform}_{split}.json")
         for file in files:
             for run, heads in read_json(file).items():
                 results.accuracy[split][run] = heads
@@ -93,5 +100,5 @@ def load(folder: Path, bench_platform: str = "colab") -> Results:
     for file in sorted((folder / "quant").glob("*_variants.json")):
         results.quant.update(read_json(file))
     results.dataset = read_json(folder / "data" / "dataset.json")
-    results.bench = read_json(folder / "bench" / f"{bench_platform}.json")
+    results.bench = read_json(folder / "bench" / f"{results.bench_platform}.json")
     return results

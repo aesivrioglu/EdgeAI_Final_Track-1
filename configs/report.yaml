@@ -2,8 +2,11 @@
 # files under results/ only.
 
 # The benchmark files that are read: results/bench/<platform>.json and the two
-# accuracy files beside it. The numbers of the paper come from Colab.
-bench_platform: colab
+# accuracy files beside it. The first platform in this list that has a
+# benchmark file is used. The numbers of the paper are meant to come from
+# Colab. Until that run exists, the run on Kaggle is shown, and the captions
+# of the tables name the machine.
+bench_platforms: [colab, kaggle]
 
 # The split of the main tables and figures. The weights of a run are chosen on
 # the validation split, so the test split is the fair number.

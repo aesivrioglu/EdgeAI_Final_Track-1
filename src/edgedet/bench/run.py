@@ -38,20 +38,36 @@ def find_weights(name: str, ws: Workspace) -> Path | None:
     """Return the best weights of the run `name`, or None if they are nowhere to be found.
 
     They are looked for in this order: the run folder of this session, an
-    attached Kaggle notebook output, the weights folder, and the release named
-    in configs/bench.yaml.
+    attached Kaggle notebook output, <name>.pt in the weights folder, and the
+    release named in configs/bench.yaml.
     """
     train.restore(name, ws)
-    for path in (train.best_weights(name, ws), ws.weights / f"{name}.pt"):
-        if path.is_file():
-            return path
+    best = train.best_weights(name, ws)
+    if best.is_file():
+        return best
+    stored = ws.weights / f"{name}.pt"
+    if stored.is_file() and has_our_classes(stored, ws):
+        return stored
     release = load_config(ws).get("release")
     if release:
         try:
-            return fetch(f"{release}/{name}.pt", ws.weights / f"{name}.pt")
+            return fetch(f"{release}/{name}.pt", ws.runs / "release" / f"{name}.pt")
         except urllib.error.HTTPError:
             return None
     return None
+
+
+def has_our_classes(weights: Path, ws: Workspace) -> bool:
+    """Return True if `weights` holds a model with the classes of this project.
+
+    The weights folder is also where Ultralytics keeps the COCO weights that it
+    downloads, and yolo26n.pt is the name of such a file and of a run. A COCO
+    file must not be measured as if it were the trained run.
+    """
+    from ultralytics import YOLO
+
+    names = yaml.safe_load((ws.repo / "configs" / "dataset.yaml").read_text(encoding="utf-8"))["names"]
+    return dict(YOLO(weights).names) == names
 
 
 def runtimes_for(sizes: dict) -> list[str]:
@@ -81,11 +97,13 @@ def measure_in_new_process(runtime: str, file: Path, output: Path, config: dict)
     return read_json(output)
 
 
-def benchmark(name: str, ws: Workspace, results: dict) -> dict | None:
+def benchmark(name: str, ws: Workspace, results: dict, folder: str = "bench") -> dict | None:
     """Measure the model of the run `name` and store its record in `results["models"][name]`.
 
     results: the content of the result file. Measurements that it already
         holds are kept, failed ones are tried again.
+    folder: the folder of the result file below results/. Notebook 09 measures
+        a few models again and keeps them apart from the benchmark.
 
     Returns the record, or None if the weights of the run are not available.
     """
@@ -94,11 +112,11 @@ def benchmark(name: str, ws: Workspace, results: dict) -> dict | None:
     if weights is None:
         return None
     one_to_one = config["head"] == "one_to_one"
-    folder = ws.runs / "bench" / name
+    files = ws.runs / "bench" / name
     record = results["models"].setdefault(name, {"runtimes": {}})
     record["size"] = size.describe(weights, config["imgsz"], one_to_one)
 
-    onnx_file = folder / f"{name}.onnx"
+    onnx_file = files / f"{name}.onnx"
     for runtime in runtimes_for(record["size"]):
         if "error" not in record["runtimes"].get(runtime, {"error": None}):
             continue
@@ -107,24 +125,25 @@ def benchmark(name: str, ws: Workspace, results: dict) -> dict | None:
         else:
             file = export.export_onnx(weights, onnx_file, config["imgsz"], config["batch"], one_to_one)
             record["size"]["onnx_megabytes"] = round(file.stat().st_size / size.MEGABYTE, 3)
-        record["runtimes"][runtime] = measure_in_new_process(runtime, file, folder / f"{runtime}.json", config)
-        write_json(result_path(ws), results)
-    write_json(result_path(ws), results)
+        record["runtimes"][runtime] = measure_in_new_process(runtime, file, files / f"{runtime}.json", config)
+        write_json(result_path(ws, folder), results)
+    write_json(result_path(ws, folder), results)
     return record
 
 
-def result_path(ws: Workspace) -> Path:
+def result_path(ws: Workspace, folder: str = "bench") -> Path:
     """Return the result file of this platform."""
-    return ws.results / "bench" / f"{ws.platform}.json"
+    return ws.results / folder / f"{ws.platform}.json"
 
 
-def load_results(ws: Workspace) -> dict:
+def load_results(ws: Workspace, folder: str = "bench") -> dict:
     """Return the result file of this platform, or a new one with the description of this machine."""
     config = load_config(ws)
     settings = {key: config[key] for key in ("imgsz", "batch", "head", "threads", "gpu", "cpu")}
-    results = read_json(result_path(ws)) or {"machine": describe_machine(ws), "settings": settings, "models": {}}
+    path = result_path(ws, folder)
+    results = read_json(path) or {"machine": describe_machine(ws), "settings": settings, "models": {}}
     if results["settings"] != settings:
-        raise ValueError(f"{result_path(ws)} was measured with other settings. Move it away to measure again.")
+        raise ValueError(f"{path} was measured with other settings. Move it away to measure again.")
     return results
 
 

@@ -96,6 +96,25 @@ def test_the_runtimes_follow_the_bit_widths(monkeypatch):
     assert run.runtimes_for(eight) == ["tensorrt_int8", "onnxruntime_int8"]
 
 
+def test_a_coco_file_in_the_weights_folder_is_not_taken_for_a_run(ws, tmp_path):
+    """Ultralytics keeps downloaded COCO weights in the weights folder, under names that runs have too."""
+    from ultralytics import YOLO
+
+    (tmp_path / "configs").mkdir()
+    (tmp_path / "configs" / "bench.yaml").write_text(yaml.safe_dump({"release": None}))
+    shutil.copyfile(ws.repo / "configs" / "dataset.yaml", tmp_path / "configs" / "dataset.yaml")
+    ws = dataclasses.replace(ws, repo=tmp_path, runs=tmp_path / "runs", results=tmp_path / "results")
+    ws.weights.mkdir(parents=True)
+
+    model = YOLO("yolo26n.yaml")
+    model.save(ws.weights / "coco_like.pt")
+    model.model.names = {0: "vehicle", 1: "human", 2: "uap", 3: "uai"}
+    model.save(ws.weights / "ours.pt")
+    assert run.find_weights("coco_like", ws) is None
+    assert run.find_weights("ours", ws) == ws.weights / "ours.pt"
+    assert run.find_weights("nothing", ws) is None
+
+
 def test_a_model_is_exported_and_measured_on_the_cpu(ws, tmp_path, monkeypatch):
     """Two models through the whole benchmark, with ONNX Runtime as the only runtime of this machine."""
     from ultralytics import YOLO

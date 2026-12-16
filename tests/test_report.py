@@ -16,7 +16,7 @@ from edgedet.report.build import build
 from edgedet.report.tables import Table
 
 
-NO_BENCHMARK = "no_benchmark"  # a platform name without files in results/bench/
+NO_BENCHMARK = ["no_benchmark"]  # a platform name without files in results/bench/
 
 
 @pytest.fixture(scope="module")
@@ -107,8 +107,9 @@ def made_up_benchmark(folder: Path, read: results.Results) -> None:
         "yolo26s_p20_svd80_w4a4": model(4, {}, 2.5),
     }
     settings = {"imgsz": 960, "batch": 1, "head": "one_to_one", "threads": 2}
+    machine = {"platform": "colab", "gpus": [{"name": "Tesla T4"}], "cpu": {"name": "Some CPU", "logical_cores": 2}}
     (folder / "bench").mkdir()
-    (folder / "bench" / "colab.json").write_text(json.dumps({"machine": {}, "settings": settings, "models": models}), encoding="utf-8")
+    (folder / "bench" / "colab.json").write_text(json.dumps({"machine": machine, "settings": settings, "models": models}), encoding="utf-8")
     heads = json.loads(json.dumps(read.accuracy["test"]["yolo26n"]))
     heads["with_nms"]["all"]["map50"] = 0.5
     (folder / "bench" / "colab_test.json").write_text(json.dumps({"yolo26n": heads}), encoding="utf-8")
@@ -118,7 +119,8 @@ def test_the_benchmark_adds_its_tables_and_figures(ws, read, config, tmp_path):
     source = tmp_path / "results"
     shutil.copytree(ws.repo / "results", source, ignore=shutil.ignore_patterns("*.jpg", "*.png", "*.pdf", "figures", "tables", "bench"))
     made_up_benchmark(source, read)
-    with_bench, made, pictures = build(source, tmp_path / "out", config)
+    with_bench, made, pictures = build(source, tmp_path / "out", {**config, "bench_platforms": ["none", "colab"]})
+    assert with_bench.bench_platform == "colab"
 
     # The accuracy of the benchmark replaces the value of the stage file, for the models it holds.
     assert with_bench.value("yolo26n", "test") == 0.5 and with_bench.source["test"]["yolo26n"] == "bench/colab_test.json"
@@ -137,6 +139,7 @@ def test_the_benchmark_adds_its_tables_and_figures(ws, read, config, tmp_path):
     ]  # fmt: skip
     assert benchmark.rows[0][2:] == ["30.00", "33.00", "33.3", "300", "60.0", "1.800"]
     assert benchmark.rows[2][5:] == ["-", "-", "-"]
+    assert "measured on Colab, Tesla T4, Some CPU." in benchmark.caption
     assert [path.name for path in pictures][-2:] == ["latency.png", "accuracy_vs_latency.png"]
 
 
@@ -151,8 +154,8 @@ def test_the_committed_tables_are_up_to_date(ws, config, tmp_path):
 
 
 def test_everything_is_written(ws, config, tmp_path):
-    read, made, pictures = build(ws.repo / "results", tmp_path, {**config, "bench_platform": NO_BENCHMARK})
-    assert not read.bench
+    read, made, pictures = build(ws.repo / "results", tmp_path, {**config, "bench_platforms": NO_BENCHMARK})
+    assert not read.bench and read.bench_platform is None
     for table in made:
         assert (tmp_path / "tables" / f"{table.name}.tex").read_text(encoding="utf-8") == table.latex()
         assert (tmp_path / "tables" / f"{table.name}.csv").is_file()
@@ -171,3 +174,36 @@ def test_a_figure_names_its_lines(read, config):
     assert sum(text.startswith("Human ") for text in texts) == 2 and sum(text.startswith("UAP ") for text in texts) == 2
     change = read.class_ap("yolo26s_p20_svd80_w8a8_lowlr", "test", "human") - read.class_ap("yolo26s", "test", "human")
     assert f"Human {figures.signed(change)}" in texts
+
+
+def test_a_reproduction_is_compared_with_the_repository(ws, read, config):
+    from edgedet.report import reproduce
+
+    settings = reproduce.load_config(ws)
+    assert set(settings["latency"]) <= set(settings["accuracy"]) and settings["demo"]["model"] in settings["accuracy"]
+    assert all(name in config["labels"] for name in settings["accuracy"])
+
+    # A made-up session: one model was measured, 0.002 above and 0.001 below the stored values.
+    stored = read.accuracy["test"]["yolo26n"]
+    new = {head: {"all": {"map50": stored[head]["all"]["map50"] + 0.002, "map50_95": stored[head]["all"]["map50_95"] - 0.001}} for head in stored}
+    table = reproduce.accuracy_table(read, {"yolo26n": new}, settings, config["labels"])
+    assert len(table.rows) == 2 * len(settings["accuracy"]) and all(len(row) == len(table.columns) for row in table.rows)
+    rows = {(row[0], row[1]): row for row in table.rows}
+    assert rows[("YOLO26n", "NMS")][2:] == [
+        f"{stored['with_nms']['all']['map50']:.3f}", f"{stored['with_nms']['all']['map50'] + 0.002:.3f}", "+0.002",
+        f"{stored['with_nms']['all']['map50_95']:.3f}", f"{stored['with_nms']['all']['map50_95'] - 0.001:.3f}", "-0.001",
+    ]  # fmt: skip
+    # A model that was not measured here keeps its stored value and has no difference.
+    assert rows[("YOLO26m", "1:1")][3:5] == ["-", "-"] and rows[("YOLO26m", "1:1")][2] != "-"
+
+    measured = {"models": {"yolo26n": {"runtimes": {
+        "pytorch_fp32": {"latency_ms": {"median": 20.0, "p95": 22.0}},
+        "tensorrt_fp16": {"runtime": "tensorrt_fp16", "error": ["no TensorRT"]},
+    }}}}  # fmt: skip
+    table = reproduce.latency_table(read, measured, config["labels"])
+    assert table.rows == [["YOLO26n", "PyTorch FP32", "-", "20.00", "-"], ["YOLO26n", "TensorRT FP16", "-", "failed", "-"]]
+    read.bench = {"models": {"yolo26n": {"runtimes": {"pytorch_fp32": {"latency_ms": {"median": 16.0}}}}}}
+    try:
+        assert reproduce.latency_table(read, measured, config["labels"]).rows[0] == ["YOLO26n", "PyTorch FP32", "16.00", "20.00", "1.25"]
+    finally:
+        read.bench = {}

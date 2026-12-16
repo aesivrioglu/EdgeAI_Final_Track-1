@@ -112,22 +112,29 @@ def pruning_recovery(results: Results, config: dict) -> Figure:
 
 
 def accuracy_vs_gflops(results: Results, config: dict) -> Figure:
-    """Accuracy against GFLOPs for the pruning levels and for the factorized variants of one of them."""
+    """Accuracy against GFLOPs for the pruning levels and for the factorized variants of one of them.
+
+    The split is the one of the main table if every model was measured on it,
+    and the validation split otherwise.
+    """
     first = next(iter(results.prune.values()))
     start = config["pruning_start"]
+    runs = [start, config["small_model"], *results.prune, *results.svd]
+    split = config["split"] if all(results.value(run, config["split"]) is not None for run in runs) else "val"
+    name_of_split = {"val": "validation", "test": "test"}[split]
     pruned_x = [first["original"]["gflops"], *(step["after"]["gflops"] for step in results.prune.values())]
-    pruned_y = [results.value(start, "val"), *(results.value(run, "val") for run in results.prune)]
+    pruned_y = [results.value(start, split), *(results.value(run, split) for run in results.prune)]
     names = ["0 %", *(f"{round(100 * step['level'])} %" for step in results.prune.values())]
 
     svd_start = next(iter(results.svd.values()))["start"]
     svd_x = [results.prune[svd_start]["after"]["gflops"], *(variant["after"]["gflops"] for variant in results.svd.values())]
-    svd_y = [results.value(svd_start, "val"), *(results.value(run, "val") for run in results.svd)]
+    svd_y = [results.value(svd_start, split), *(results.value(run, split) for run in results.svd)]
 
     figure, (axis,) = new_figure(5.6, 3.3)
     axis.plot(pruned_x, pruned_y, color=SERIES[0], label="Pruning, share of the channels removed", **LINE)
     axis.plot(svd_x, svd_y, color=SERIES[1], label=f"{config['labels'][svd_start]} and SVD, energy kept", **LINE)
     small = config["small_model"]
-    reference_line(axis, results.value(small, "val"), config["labels"][small])
+    reference_line(axis, results.value(small, split), config["labels"][small])
     for x, y, name in zip(pruned_x, pruned_y, names):
         axis.annotate(name, (x, y), (6, -6), textcoords="offset points", va="top", fontsize=TINY, color=INK, bbox=ON_WHITE)
     for index, (x, y, variant) in enumerate(zip(svd_x[1:], svd_y[1:], results.svd.values())):
@@ -136,7 +143,7 @@ def accuracy_vs_gflops(results: Results, config: dict) -> Figure:
         axis.annotate(f"{variant['energy']:.2f}", (x, y), shift, textcoords="offset points", ha="right" if index == 0 else "center",
                       va=va, fontsize=TINY, color=INK)  # fmt: skip
     axis.set_xlabel(f"GFLOPs at {first['gflops_imgsz']} px", color=MUTED, fontsize=SMALL)
-    axis.set_ylabel("mAP@0.5, validation split", color=MUTED, fontsize=SMALL)
+    axis.set_ylabel(f"mAP@0.5, {name_of_split} split", color=MUTED, fontsize=SMALL)
     axis.margins(x=0.08, y=0.16)
     axis.legend(loc="lower right", frameon=False, fontsize=TINY, labelcolor=INK)
     return figure

@@ -2,7 +2,7 @@
 
 The frames are windows of one large random picture, the "ground". Moving the
 window moves the camera. A vehicle is a patch that is painted on the ground
-before the window is cut out.
+before the window is cut out (edgedet.post.demo).
 """
 
 import cv2
@@ -10,13 +10,13 @@ import numpy as np
 import pytest
 import yaml
 
-from edgedet.post import HUMAN, MOVING, NO_STATE, STATIONARY, SUITABLE, UAI, UAP, UNSUITABLE, VEHICLE, camera
+from edgedet.post import HUMAN, MOVING, NO_STATE, STATIONARY, SUITABLE, UAI, UAP, UNSUITABLE, VEHICLE, camera, demo
+from edgedet.post.demo import HEIGHT, WIDTH, view
 from edgedet.post.frames import FrameStates, detected_objects, draw, load_config
 from edgedet.post.geometry import warp_boxes, warp_points
 from edgedet.post.landing import landing_status
 from edgedet.post.motion import MotionTracker
 
-WIDTH, HEIGHT = 640, 480
 IDENTITY = np.eye(3)
 
 
@@ -27,30 +27,7 @@ def config(ws) -> dict:
 
 @pytest.fixture(scope="module")
 def ground() -> np.ndarray:
-    """A picture of 1400 x 1000 pixels with many corners: random gray rectangles."""
-    random = np.random.default_rng(0)
-    picture = np.full((1000, 1400, 3), 120, dtype=np.uint8)
-    for _ in range(900):
-        x, y = int(random.integers(0, 1400)), int(random.integers(0, 1000))
-        w, h = (int(v) for v in random.integers(8, 60, size=2))
-        cv2.rectangle(picture, (x, y), (x + w, y + h), [int(random.integers(0, 256))] * 3, -1)
-    return picture
-
-
-def view(ground: np.ndarray, corner: tuple[int, int], vehicles: list[tuple[int, int]]) -> tuple[np.ndarray, np.ndarray]:
-    """Cut the frame whose top left corner is at `corner` of the ground.
-
-    vehicles: top left corner of each vehicle on the ground. A vehicle is a
-    patch of 40 x 20 pixels. Returns the frame and the vehicle boxes in it.
-    """
-    picture = ground.copy()
-    for x, y in vehicles:
-        cv2.rectangle(picture, (x, y), (x + 40, y + 20), (255, 255, 255), -1)
-        cv2.rectangle(picture, (x + 8, y + 5), (x + 20, y + 15), (0, 0, 0), -1)
-    left, top = corner
-    frame = picture[top : top + HEIGHT, left : left + WIDTH]
-    boxes = np.array([[x - left, y - top, x - left + 40, y - top + 20] for x, y in vehicles], dtype=float)
-    return frame, boxes.reshape(-1, 4)
+    return demo.ground()
 
 
 def test_the_class_ids_are_those_of_the_dataset(ws):
@@ -238,3 +215,32 @@ def test_the_states_can_be_drawn(ground):
     picture = draw(frame, boxes, np.array([VEHICLE, HUMAN, UAI]), np.array([-1, -1, 0]), np.array([1, -1, -1]))
     assert picture.shape == frame.shape and (picture != frame).any()
     assert not np.shares_memory(picture, frame)
+
+
+def test_the_synthetic_flight_gives_the_known_states(config):
+    frames = list(demo.with_states(demo.flight(frames=8), config))
+    assert len(frames) == 8
+    image, boxes, classes, landing, motion = frames[-1]
+    assert image.shape == (HEIGHT, WIDTH, 3) and classes.tolist() == [VEHICLE, VEHICLE]
+    assert motion.tolist() == [STATIONARY, MOVING] and landing.tolist() == [NO_STATE, NO_STATE]
+    sheet = demo.contact_sheet(frames[-3:], columns=2, width=320)
+    assert sheet.shape == (2 * 240, 2 * 320, 3)
+
+
+def test_a_detector_and_the_frames_of_a_video_are_joined(config, tmp_path):
+    """The frames of one video are found by their name, and a detector function gives their boxes."""
+    folder = tmp_path / "images" / "test"
+    folder.mkdir(parents=True)
+    for number, (image, _, _) in enumerate(demo.flight(frames=3), start=1):
+        cv2.imwrite(str(folder / f"landing_video-a_{number:06d}.jpg"), image)
+    cv2.imwrite(str(folder / "landing_video-b_000001.jpg"), image)
+    (tmp_path / "data.yaml").write_text(yaml.safe_dump({"path": str(tmp_path), "test": "images/test"}), encoding="utf-8")
+    paths = demo.video_frames(tmp_path / "data.yaml", "test", "video-a")
+    assert [path.name for path in paths] == [f"landing_video-a_{n:06d}.jpg" for n in (1, 2, 3)]
+
+    def detect(image):
+        return np.array([[100.0, 100.0, 300.0, 300.0]]), np.array([UAP])
+
+    frames = list(demo.with_states(demo.detections(detect, paths), config))
+    assert len(frames) == 3 and frames[0][0].shape == (HEIGHT, WIDTH, 3)
+    assert frames[-1][3].tolist() == [SUITABLE] and frames[-1][4].tolist() == [NO_STATE]

@@ -234,6 +234,14 @@ def dataset(results: Results) -> Table:
     return Table("dataset", "Images and boxes of the four-class dataset.", columns, rows)
 
 
+def machine(results: Results) -> str:
+    """Name the machine of the benchmark, for a caption."""
+    described = results.bench.get("machine", {})
+    gpus = described.get("gpus") or [{}]
+    parts = [str(described.get("platform", results.bench_platform)).capitalize(), gpus[0].get("name"), (described.get("cpu") or {}).get("name")]
+    return ", ".join(part for part in parts if part)
+
+
 def sizes(results: Results, config: dict) -> Table | None:
     """Size of every benchmarked model as it is deployed. None before notebook 07 has run."""
     if not results.bench:
@@ -279,8 +287,8 @@ def benchmark(results: Results, config: dict) -> Table | None:
     settings = results.bench["settings"]
     columns = ["Model", "Runtime", "Median (ms)", "p95 (ms)", "Images/s", "GPU memory (MiB)", "Power (W)", "Energy (J/image)"]
     caption = (
-        f"Benchmark at {settings['imgsz']} px and batch {settings['batch']}. GPU memory: what the measurement added to "
-        f"the idle GPU. The CPU runtimes use {settings['threads']} threads."
+        f"Benchmark at {settings['imgsz']} px and batch {settings['batch']}, measured on {machine(results)}. GPU memory: "
+        f"what the measurement added to the idle GPU. The CPU runtimes use {settings['threads']} threads."
     )
     return Table("benchmark", caption, columns, rows)
 

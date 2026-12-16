@@ -1,0 +1,35 @@
+# Notebook 09 (edgedet.report.reproduce): measures a part of the results again
+# from the released weights and compares it with the files under results/.
+# The lists are short, so that the notebook ends within an hour on a Colab T4.
+
+# The split of the main table of the paper.
+split: test
+
+# Runs whose accuracy is measured again, through both detection heads and over
+# all images of the split: the rows of the main table.
+accuracy:
+  - yolo26m
+  - yolo26s
+  - yolo26s_kd
+  - yolo26s_p20
+  - yolo26s_p20_svd80
+  - yolo26s_p20_svd80_w8a8_lowlr
+  - yolo26n
+  - yolo26n_w8a8_lowlr
+
+# Runs whose latency is measured again in every runtime of the benchmark
+# (configs/bench.yaml): the first and the last model of the chain and the small
+# model that was trained directly.
+latency:
+  - yolo26s
+  - yolo26s_p20_svd80_w8a8_lowlr
+  - yolo26n
+
+# The state outputs (edgedet.post) are shown on the first frames of one test
+# video, with the boxes of one model.
+demo:
+  model: yolo26s_p20_svd80_w8a8_lowlr
+  video: 13sbt-DJI_0126
+  frames: 24 # frames that are processed
+  shown: 4 # frames that are drawn, spread over the processed ones
+  confidence: 0.25 # boxes below this score are left out
