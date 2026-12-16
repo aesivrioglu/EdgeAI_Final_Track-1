@@ -3645,5 +3645,1930 @@
         }
       }
     }
+  },
+  "yolo26s_p20_svd80_w8a8_lowlr": {
+    "start": "yolo26s_p20_svd80",
+    "weight_bits": 8,
+    "activation_bits": 8,
+    "edge_bits": 8,
+    "layers": {
+      "model.0.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 216
+      },
+      "model.0.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 192
+      },
+      "model.1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 5184
+      },
+      "model.1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1152
+      },
+      "model.2.cv0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1152
+      },
+      "model.2.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1152
+      },
+      "model.2.m.0.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 3456
+      },
+      "model.2.m.0.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2304
+      },
+      "model.2.m.0.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 384
+      },
+      "model.2.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2304
+      },
+      "model.2.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 3328
+      },
+      "model.3.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 59904
+      },
+      "model.3.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 6656
+      },
+      "model.4.cv0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4992
+      },
+      "model.4.cv1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2496
+      },
+      "model.4.cv1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1152
+      },
+      "model.4.m.0.cv1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 6912
+      },
+      "model.4.m.0.cv1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 384
+      },
+      "model.4.m.0.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 10368
+      },
+      "model.4.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 9216
+      },
+      "model.4.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 13312
+      },
+      "model.5.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 209664
+      },
+      "model.5.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 23296
+      },
+      "model.6.cv0.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 9984
+      },
+      "model.6.cv0.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4992
+      },
+      "model.6.cv1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 9984
+      },
+      "model.6.cv1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4992
+      },
+      "model.6.m.0.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4992
+      },
+      "model.6.m.0.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2496
+      },
+      "model.6.m.0.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1152
+      },
+      "model.6.m.0.cv3.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 9984
+      },
+      "model.6.m.0.m.0.cv1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 13824
+      },
+      "model.6.m.0.m.0.cv1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1536
+      },
+      "model.6.m.0.m.0.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 13824
+      },
+      "model.6.m.0.m.0.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1536
+      },
+      "model.6.m.0.m.1.cv1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 13824
+      },
+      "model.6.m.0.m.1.cv1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1536
+      },
+      "model.6.m.0.m.1.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 13824
+      },
+      "model.6.m.0.m.1.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1536
+      },
+      "model.6.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 27456
+      },
+      "model.6.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 18304
+      },
+      "model.7.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 359424
+      },
+      "model.7.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 78336
+      },
+      "model.8.cv0.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 35904
+      },
+      "model.8.cv0.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 18304
+      },
+      "model.8.cv1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 39168
+      },
+      "model.8.cv1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 19968
+      },
+      "model.8.m.0.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 21632
+      },
+      "model.8.m.0.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 21632
+      },
+      "model.8.m.0.cv3.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 16640
+      },
+      "model.8.m.0.cv3.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 16640
+      },
+      "model.8.m.0.m.0.cv1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 59904
+      },
+      "model.8.m.0.m.0.cv1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 6656
+      },
+      "model.8.m.0.m.0.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 59904
+      },
+      "model.8.m.0.m.0.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 6656
+      },
+      "model.8.m.0.m.1.cv1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 59904
+      },
+      "model.8.m.0.m.1.cv1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 6656
+      },
+      "model.8.m.0.m.1.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 59904
+      },
+      "model.8.m.0.m.1.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 6656
+      },
+      "model.8.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 104832
+      },
+      "model.8.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 68544
+      },
+      "model.9.cv1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 42432
+      },
+      "model.9.cv1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 21632
+      },
+      "model.9.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 139776
+      },
+      "model.9.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 68544
+      },
+      "model.10.cv1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 65280
+      },
+      "model.10.cv1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 81920
+      },
+      "model.10.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 94208
+      },
+      "model.10.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 94208
+      },
+      "model.10.m.0.attn.qkv.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 28672
+      },
+      "model.10.m.0.attn.qkv.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 57344
+      },
+      "model.10.m.0.attn.proj.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 65536
+      },
+      "model.10.m.0.attn.pe.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2304
+      },
+      "model.10.m.0.ffn.0.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 30720
+      },
+      "model.10.m.0.ffn.0.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 61440
+      },
+      "model.10.m.0.ffn.1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 65536
+      },
+      "model.10.m.0.ffn.1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 32768
+      },
+      "model.13.cv0.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 46080
+      },
+      "model.13.cv0.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 6656
+      },
+      "model.13.cv1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 46080
+      },
+      "model.13.cv1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 6656
+      },
+      "model.13.m.0.cv1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2496
+      },
+      "model.13.m.0.cv1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1152
+      },
+      "model.13.m.0.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2496
+      },
+      "model.13.m.0.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1152
+      },
+      "model.13.m.0.cv3.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 9984
+      },
+      "model.13.m.0.m.0.cv1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 13824
+      },
+      "model.13.m.0.m.0.cv1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1536
+      },
+      "model.13.m.0.m.0.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 13824
+      },
+      "model.13.m.0.m.0.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1536
+      },
+      "model.13.m.0.m.1.cv1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 13824
+      },
+      "model.13.m.0.m.1.cv1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1536
+      },
+      "model.13.m.0.m.1.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 13824
+      },
+      "model.13.m.0.m.1.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1536
+      },
+      "model.13.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 27456
+      },
+      "model.13.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 18304
+      },
+      "model.16.cv0.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 13312
+      },
+      "model.16.cv0.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1536
+      },
+      "model.16.cv1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 13312
+      },
+      "model.16.cv1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1536
+      },
+      "model.16.m.0.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1152
+      },
+      "model.16.m.0.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1152
+      },
+      "model.16.m.0.cv3.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2304
+      },
+      "model.16.m.0.m.0.cv1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 3456
+      },
+      "model.16.m.0.m.0.cv1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 384
+      },
+      "model.16.m.0.m.0.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 3456
+      },
+      "model.16.m.0.m.0.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 384
+      },
+      "model.16.m.0.m.1.cv1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 3456
+      },
+      "model.16.m.0.m.1.cv1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 384
+      },
+      "model.16.m.0.m.1.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 3456
+      },
+      "model.16.m.0.m.1.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 384
+      },
+      "model.16.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 6912
+      },
+      "model.16.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4992
+      },
+      "model.17.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 59904
+      },
+      "model.17.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 6656
+      },
+      "model.19.cv0.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 17472
+      },
+      "model.19.cv0.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 5824
+      },
+      "model.19.cv1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 17472
+      },
+      "model.19.cv1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 5824
+      },
+      "model.19.m.0.cv1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2496
+      },
+      "model.19.m.0.cv1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1152
+      },
+      "model.19.m.0.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2496
+      },
+      "model.19.m.0.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1152
+      },
+      "model.19.m.0.cv3.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 9984
+      },
+      "model.19.m.0.m.0.cv1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 13824
+      },
+      "model.19.m.0.m.0.cv1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1536
+      },
+      "model.19.m.0.m.0.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 13824
+      },
+      "model.19.m.0.m.0.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1536
+      },
+      "model.19.m.0.m.1.cv1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 13824
+      },
+      "model.19.m.0.m.1.cv1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1536
+      },
+      "model.19.m.0.m.1.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 13824
+      },
+      "model.19.m.0.m.1.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1536
+      },
+      "model.19.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 27456
+      },
+      "model.19.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 18304
+      },
+      "model.20.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 194688
+      },
+      "model.20.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 21632
+      },
+      "model.22.cv0.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 80640
+      },
+      "model.22.cv0.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 23296
+      },
+      "model.22.cv1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 86400
+      },
+      "model.22.cv1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 30720
+      },
+      "model.22.m.0.0.cv1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 147456
+      },
+      "model.22.m.0.0.cv1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 6656
+      },
+      "model.22.m.0.0.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 104832
+      },
+      "model.22.m.0.0.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 28672
+      },
+      "model.22.m.0.1.attn.qkv.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 28672
+      },
+      "model.22.m.0.1.attn.qkv.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 57344
+      },
+      "model.22.m.0.1.attn.proj.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 24576
+      },
+      "model.22.m.0.1.attn.proj.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 24576
+      },
+      "model.22.m.0.1.attn.pe.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2304
+      },
+      "model.22.m.0.1.ffn.0.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 30720
+      },
+      "model.22.m.0.1.ffn.0.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 61440
+      },
+      "model.22.m.0.1.ffn.1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 61440
+      },
+      "model.22.m.0.1.ffn.1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 30720
+      },
+      "model.22.cv2.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 115200
+      },
+      "model.22.cv2.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 65280
+      },
+      "model.23.cv2.0.0.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 14976
+      },
+      "model.23.cv2.0.0.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 384
+      },
+      "model.23.cv2.0.1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 3456
+      },
+      "model.23.cv2.0.1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 384
+      },
+      "model.23.cv2.0.2": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 96
+      },
+      "model.23.cv2.1.0.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 29952
+      },
+      "model.23.cv2.1.0.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 384
+      },
+      "model.23.cv2.1.1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 3456
+      },
+      "model.23.cv2.1.1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 384
+      },
+      "model.23.cv2.1.2": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 96
+      },
+      "model.23.cv2.2.0.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 58752
+      },
+      "model.23.cv2.2.0.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 384
+      },
+      "model.23.cv2.2.1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 3456
+      },
+      "model.23.cv2.2.1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 384
+      },
+      "model.23.cv2.2.2": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 96
+      },
+      "model.23.cv3.0.0.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 936
+      },
+      "model.23.cv3.0.0.1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4160
+      },
+      "model.23.cv3.0.0.1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4160
+      },
+      "model.23.cv3.0.1.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 936
+      },
+      "model.23.cv3.0.1.1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4160
+      },
+      "model.23.cv3.0.1.1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4160
+      },
+      "model.23.cv3.0.2": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 416
+      },
+      "model.23.cv3.1.0.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1872
+      },
+      "model.23.cv3.1.0.1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 9984
+      },
+      "model.23.cv3.1.0.1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4992
+      },
+      "model.23.cv3.1.1.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 936
+      },
+      "model.23.cv3.1.1.1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4160
+      },
+      "model.23.cv3.1.1.1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4160
+      },
+      "model.23.cv3.1.2": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 416
+      },
+      "model.23.cv3.2.0.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 3672
+      },
+      "model.23.cv3.2.0.1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 22848
+      },
+      "model.23.cv3.2.0.1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 5824
+      },
+      "model.23.cv3.2.1.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 936
+      },
+      "model.23.cv3.2.1.1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4160
+      },
+      "model.23.cv3.2.1.1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4160
+      },
+      "model.23.cv3.2.2": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 416
+      },
+      "model.23.one2one_cv2.0.0.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 14976
+      },
+      "model.23.one2one_cv2.0.0.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 384
+      },
+      "model.23.one2one_cv2.0.1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 3456
+      },
+      "model.23.one2one_cv2.0.1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 384
+      },
+      "model.23.one2one_cv2.0.2": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 96
+      },
+      "model.23.one2one_cv2.1.0.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 29952
+      },
+      "model.23.one2one_cv2.1.0.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 384
+      },
+      "model.23.one2one_cv2.1.1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 3456
+      },
+      "model.23.one2one_cv2.1.1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 384
+      },
+      "model.23.one2one_cv2.1.2": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 96
+      },
+      "model.23.one2one_cv2.2.0.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 58752
+      },
+      "model.23.one2one_cv2.2.0.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 384
+      },
+      "model.23.one2one_cv2.2.1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 3456
+      },
+      "model.23.one2one_cv2.2.1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 384
+      },
+      "model.23.one2one_cv2.2.2": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 96
+      },
+      "model.23.one2one_cv3.0.0.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 936
+      },
+      "model.23.one2one_cv3.0.0.1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 3328
+      },
+      "model.23.one2one_cv3.0.0.1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 3328
+      },
+      "model.23.one2one_cv3.0.1.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 936
+      },
+      "model.23.one2one_cv3.0.1.1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4160
+      },
+      "model.23.one2one_cv3.0.1.1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4160
+      },
+      "model.23.one2one_cv3.0.2": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 416
+      },
+      "model.23.one2one_cv3.1.0.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1872
+      },
+      "model.23.one2one_cv3.1.0.1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 9984
+      },
+      "model.23.one2one_cv3.1.0.1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4992
+      },
+      "model.23.one2one_cv3.1.1.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 936
+      },
+      "model.23.one2one_cv3.1.1.1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 3328
+      },
+      "model.23.one2one_cv3.1.1.1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 3328
+      },
+      "model.23.one2one_cv3.1.2": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 416
+      },
+      "model.23.one2one_cv3.2.0.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 3672
+      },
+      "model.23.one2one_cv3.2.0.1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 19584
+      },
+      "model.23.one2one_cv3.2.0.1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4992
+      },
+      "model.23.one2one_cv3.2.1.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 936
+      },
+      "model.23.one2one_cv3.2.1.1.reduce": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 3328
+      },
+      "model.23.one2one_cv3.2.1.1.expand.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 3328
+      },
+      "model.23.one2one_cv3.2.2": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 416
+      }
+    },
+    "calibration_images": 256,
+    "quantized_layers": 227,
+    "weights_at_bits": {
+      "8": 4700072
+    },
+    "parameters": 4754363,
+    "accuracy_before_training": {
+      "all": {
+        "map50": 0.78524,
+        "map50_95": 0.60617,
+        "precision": 0.79652,
+        "recall": 0.74116,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.78009,
+            "ap50_95": 0.49626
+          },
+          "human": {
+            "ap50": 0.46895,
+            "ap50_95": 0.20826
+          },
+          "uap": {
+            "ap50": 0.93623,
+            "ap50_95": 0.8535
+          },
+          "uai": {
+            "ap50": 0.9557,
+            "ap50_95": 0.86666
+          }
+        }
+      },
+      "visdrone": {
+        "map50": 0.62862,
+        "map50_95": 0.35288,
+        "precision": 0.70002,
+        "recall": 0.56871,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.77693,
+            "ap50_95": 0.49267
+          },
+          "human": {
+            "ap50": 0.48032,
+            "ap50_95": 0.21309
+          }
+        }
+      },
+      "landing": {
+        "map50": 0.76283,
+        "map50_95": 0.62431,
+        "precision": 0.80407,
+        "recall": 0.7353,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.91097,
+            "ap50_95": 0.66128
+          },
+          "human": {
+            "ap50": 0.24796,
+            "ap50_95": 0.11587
+          },
+          "uap": {
+            "ap50": 0.93631,
+            "ap50_95": 0.85355
+          },
+          "uai": {
+            "ap50": 0.95608,
+            "ap50_95": 0.86654
+          }
+        }
+      }
+    }
+  },
+  "yolo26n_w8a8_lowlr": {
+    "start": "yolo26n",
+    "weight_bits": 8,
+    "activation_bits": 8,
+    "edge_bits": 8,
+    "layers": {
+      "model.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 432
+      },
+      "model.1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4608
+      },
+      "model.2.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1024
+      },
+      "model.2.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 3072
+      },
+      "model.2.m.0.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1152
+      },
+      "model.2.m.0.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1152
+      },
+      "model.3.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 36864
+      },
+      "model.4.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4096
+      },
+      "model.4.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 12288
+      },
+      "model.4.m.0.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4608
+      },
+      "model.4.m.0.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4608
+      },
+      "model.5.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 147456
+      },
+      "model.6.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 16384
+      },
+      "model.6.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 24576
+      },
+      "model.6.m.0.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2048
+      },
+      "model.6.m.0.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2048
+      },
+      "model.6.m.0.cv3.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4096
+      },
+      "model.6.m.0.m.0.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 9216
+      },
+      "model.6.m.0.m.0.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 9216
+      },
+      "model.6.m.0.m.1.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 9216
+      },
+      "model.6.m.0.m.1.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 9216
+      },
+      "model.7.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 294912
+      },
+      "model.8.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 65536
+      },
+      "model.8.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 98304
+      },
+      "model.8.m.0.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 8192
+      },
+      "model.8.m.0.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 8192
+      },
+      "model.8.m.0.cv3.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 16384
+      },
+      "model.8.m.0.m.0.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 36864
+      },
+      "model.8.m.0.m.0.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 36864
+      },
+      "model.8.m.0.m.1.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 36864
+      },
+      "model.8.m.0.m.1.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 36864
+      },
+      "model.9.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 32768
+      },
+      "model.9.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 131072
+      },
+      "model.10.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 65536
+      },
+      "model.10.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 65536
+      },
+      "model.10.m.0.attn.qkv.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 32768
+      },
+      "model.10.m.0.attn.proj.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 16384
+      },
+      "model.10.m.0.attn.pe.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1152
+      },
+      "model.10.m.0.ffn.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 32768
+      },
+      "model.10.m.0.ffn.1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 32768
+      },
+      "model.13.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 49152
+      },
+      "model.13.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 24576
+      },
+      "model.13.m.0.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2048
+      },
+      "model.13.m.0.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2048
+      },
+      "model.13.m.0.cv3.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4096
+      },
+      "model.13.m.0.m.0.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 9216
+      },
+      "model.13.m.0.m.0.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 9216
+      },
+      "model.13.m.0.m.1.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 9216
+      },
+      "model.13.m.0.m.1.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 9216
+      },
+      "model.16.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 16384
+      },
+      "model.16.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 6144
+      },
+      "model.16.m.0.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 512
+      },
+      "model.16.m.0.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 512
+      },
+      "model.16.m.0.cv3.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1024
+      },
+      "model.16.m.0.m.0.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2304
+      },
+      "model.16.m.0.m.0.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2304
+      },
+      "model.16.m.0.m.1.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2304
+      },
+      "model.16.m.0.m.1.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2304
+      },
+      "model.17.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 36864
+      },
+      "model.19.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 24576
+      },
+      "model.19.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 24576
+      },
+      "model.19.m.0.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2048
+      },
+      "model.19.m.0.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2048
+      },
+      "model.19.m.0.cv3.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 4096
+      },
+      "model.19.m.0.m.0.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 9216
+      },
+      "model.19.m.0.m.0.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 9216
+      },
+      "model.19.m.0.m.1.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 9216
+      },
+      "model.19.m.0.m.1.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 9216
+      },
+      "model.20.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 147456
+      },
+      "model.22.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 98304
+      },
+      "model.22.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 98304
+      },
+      "model.22.m.0.0.cv1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 73728
+      },
+      "model.22.m.0.0.cv2.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 73728
+      },
+      "model.22.m.0.1.attn.qkv.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 32768
+      },
+      "model.22.m.0.1.attn.proj.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 16384
+      },
+      "model.22.m.0.1.attn.pe.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1152
+      },
+      "model.22.m.0.1.ffn.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 32768
+      },
+      "model.22.m.0.1.ffn.1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 32768
+      },
+      "model.23.cv2.0.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 9216
+      },
+      "model.23.cv2.0.1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2304
+      },
+      "model.23.cv2.0.2": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 64
+      },
+      "model.23.cv2.1.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 18432
+      },
+      "model.23.cv2.1.1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2304
+      },
+      "model.23.cv2.1.2": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 64
+      },
+      "model.23.cv2.2.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 36864
+      },
+      "model.23.cv2.2.1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2304
+      },
+      "model.23.cv2.2.2": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 64
+      },
+      "model.23.cv3.0.0.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 576
+      },
+      "model.23.cv3.0.0.1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 5120
+      },
+      "model.23.cv3.0.1.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 720
+      },
+      "model.23.cv3.0.1.1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 6400
+      },
+      "model.23.cv3.0.2": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 320
+      },
+      "model.23.cv3.1.0.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1152
+      },
+      "model.23.cv3.1.0.1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 10240
+      },
+      "model.23.cv3.1.1.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 720
+      },
+      "model.23.cv3.1.1.1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 6400
+      },
+      "model.23.cv3.1.2": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 320
+      },
+      "model.23.cv3.2.0.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2304
+      },
+      "model.23.cv3.2.0.1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 20480
+      },
+      "model.23.cv3.2.1.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 720
+      },
+      "model.23.cv3.2.1.1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 6400
+      },
+      "model.23.cv3.2.2": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 320
+      },
+      "model.23.one2one_cv2.0.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 9216
+      },
+      "model.23.one2one_cv2.0.1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2304
+      },
+      "model.23.one2one_cv2.0.2": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 64
+      },
+      "model.23.one2one_cv2.1.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 18432
+      },
+      "model.23.one2one_cv2.1.1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2304
+      },
+      "model.23.one2one_cv2.1.2": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 64
+      },
+      "model.23.one2one_cv2.2.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 36864
+      },
+      "model.23.one2one_cv2.2.1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2304
+      },
+      "model.23.one2one_cv2.2.2": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 64
+      },
+      "model.23.one2one_cv3.0.0.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 576
+      },
+      "model.23.one2one_cv3.0.0.1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 5120
+      },
+      "model.23.one2one_cv3.0.1.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 720
+      },
+      "model.23.one2one_cv3.0.1.1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 6400
+      },
+      "model.23.one2one_cv3.0.2": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 320
+      },
+      "model.23.one2one_cv3.1.0.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 1152
+      },
+      "model.23.one2one_cv3.1.0.1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 10240
+      },
+      "model.23.one2one_cv3.1.1.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 720
+      },
+      "model.23.one2one_cv3.1.1.1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 6400
+      },
+      "model.23.one2one_cv3.1.2": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 320
+      },
+      "model.23.one2one_cv3.2.0.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 2304
+      },
+      "model.23.one2one_cv3.2.0.1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 20480
+      },
+      "model.23.one2one_cv3.2.1.0.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 720
+      },
+      "model.23.one2one_cv3.2.1.1.conv": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 6400
+      },
+      "model.23.one2one_cv3.2.2": {
+        "weight_bits": 8,
+        "activation_bits": 8,
+        "weights": 320
+      }
+    },
+    "calibration_images": 256,
+    "quantized_layers": 126,
+    "weights_at_bits": {
+      "8": 2515728
+    },
+    "parameters": 2545302,
+    "accuracy_before_training": {
+      "all": {
+        "map50": 0.78092,
+        "map50_95": 0.6037,
+        "precision": 0.79371,
+        "recall": 0.71936,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.7674,
+            "ap50_95": 0.48998
+          },
+          "human": {
+            "ap50": 0.4539,
+            "ap50_95": 0.19854
+          },
+          "uap": {
+            "ap50": 0.94442,
+            "ap50_95": 0.85895
+          },
+          "uai": {
+            "ap50": 0.95797,
+            "ap50_95": 0.86733
+          }
+        }
+      },
+      "visdrone": {
+        "map50": 0.61403,
+        "map50_95": 0.34394,
+        "precision": 0.71407,
+        "recall": 0.54578,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.76448,
+            "ap50_95": 0.48536
+          },
+          "human": {
+            "ap50": 0.46358,
+            "ap50_95": 0.20253
+          }
+        }
+      },
+      "landing": {
+        "map50": 0.7733,
+        "map50_95": 0.63713,
+        "precision": 0.81467,
+        "recall": 0.71245,
+        "classes": {
+          "vehicle": {
+            "ap50": 0.89939,
+            "ap50_95": 0.69052
+          },
+          "human": {
+            "ap50": 0.29126,
+            "ap50_95": 0.13261
+          },
+          "uap": {
+            "ap50": 0.94441,
+            "ap50_95": 0.85895
+          },
+          "uai": {
+            "ap50": 0.95815,
+            "ap50_95": 0.86643
+          }
+        }
+      }
+    }
   }
 }

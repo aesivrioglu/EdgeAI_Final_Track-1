@@ -33,6 +33,8 @@ The training runs were started on Kaggle as script versions of notebooks 02 to 0
 
 The three quantized variants ran on 16 Dec 2026 at commit `c64f579`, on a second Kaggle account of the author, because the project account had used its weekly GPU quota. Two sessions ran at the same time: one trained W8A8, the other W4A8 and then W4A4. Each starts from `yolo26s_p20_svd80` and was fine-tuned for 12 epochs, 1.6 to 1.7 hours each. The start weights and the teacher came from a private dataset of that account, copied unchanged from the outputs of notebooks 04 and 05. The three `quant/` files join the files of the two sessions, which hold different variant names. No value was changed.
 
+Two more W8A8 runs followed on 16 Dec 2026 on the same account, each in a session of its own, 12 epochs each. `yolo26s_p20_svd80_w8a8_lowlr` repeats the W8A8 variant with `lr0` 0.001 in place of 0.01 and nothing else changed (commit `917823c`, 1.6 hours). `yolo26n_w8a8_lowlr` quantizes the directly trained YOLO26n with the same settings, the YOLO26m teacher included (commit `d29ce50`, 1.1 hours). The first W8A8 run stays in the files as the run with the recipe of the other stages. The `quant/` files now join four sessions by variant name. No value was changed.
+
 These are validation numbers from Kaggle with two T4 GPUs. The benchmark tables of the paper will be measured on Colab.
 
 ## Commit ids recorded before 14 Dec 2026
