@@ -269,6 +269,44 @@ def test_an_8_bit_model_exports_with_qdq_nodes_and_a_4_bit_model_is_refused(tmp_
         export.export_onnx(tmp_path / "w4.pt", tmp_path / "out" / "w4.onnx", IMGSZ, batch=1, one_to_one=True)
 
 
+def test_a_tagged_variant_has_its_own_name_and_options(ws, tmp_path):
+    """A pair with a tag is a run of its own. Its options replace the shared ones."""
+    import dataclasses
+
+    import yaml
+
+    configs = tmp_path / "configs"
+    configs.mkdir()
+    config = {
+        "start": "start",
+        "dis": 6.0,
+        "schemes": [
+            {"weights": 8, "activations": 8},
+            {"weights": 8, "activations": 8, "tag": "lowlr", "options": {"lr0": 0.001, "warmup_epochs": 0}},
+        ],
+        "options": {"epochs": 12, "warmup_epochs": 1},
+    }
+    (configs / "quant.yaml").write_text(yaml.safe_dump(config))
+    ws = dataclasses.replace(ws, repo=tmp_path)
+
+    shared, tagged = variants.load_variants(ws)
+    assert (shared.name, tagged.name) == ("start_w8a8", "start_w8a8_lowlr")
+    assert shared.options == {"epochs": 12, "warmup_epochs": 1, "dis": 6.0}
+    assert tagged.options == {"epochs": 12, "warmup_epochs": 0, "lr0": 0.001, "dis": 6.0}
+    assert (tagged.weight_bits, tagged.activation_bits, tagged.start) == (8, 8, "start")
+
+    config["schemes"].append({"weights": 8, "activations": 8})
+    (configs / "quant.yaml").write_text(yaml.safe_dump(config))
+    with pytest.raises(ValueError, match="same name"):
+        variants.load_variants(ws)
+
+
+def test_the_configured_variants_have_distinct_names(ws):
+    """configs/quant.yaml of the repository loads, and every run name occurs once."""
+    names = [variant.name for variant in variants.load_variants(ws)]
+    assert len(names) == len(set(names)) >= 3
+
+
 @pytest.mark.training
 def test_a_variant_is_quantized_and_trained(ws, tmp_path):
     """YOLO26n on coco8 with YOLO26s as the teacher: quantize to 4 and 8 bits, train one epoch, read the steps."""

@@ -43,5 +43,6 @@ models:
   - yolo26s_p20_svd85
   - yolo26s_p20_svd80
   - yolo26s_p20_svd80_w8a8
+  - yolo26s_p20_svd80_w8a8_lowlr
   - yolo26s_p20_svd80_w4a8
   - yolo26s_p20_svd80_w4a4

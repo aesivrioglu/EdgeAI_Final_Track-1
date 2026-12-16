@@ -23,10 +23,19 @@ dis: 6.0 # weight of the distillation loss, as in configs/kd.yaml
 #
 # The first convolution and the twelve final prediction convolutions keep 8
 # bits in every variant (edgedet.quant.model).
+#
+# Added on 16 Dec 2026, after the first run (results/quant/): W8A8 once more
+# with a smaller learning rate. With the shared options below, the fine-tuning
+# lowered W8A8 from 0.785 mAP@0.5 before training to 0.758, and its training
+# losses rose during the mosaic epochs. The start of an 8-bit model is already
+# close to the unquantized one, so it is trained gently: lr0 ten times smaller,
+# everything else as in the shared options. The tag is added to the name of
+# the run (edgedet.quant.variants).
 schemes:
   - {weights: 8, activations: 8}
   - {weights: 4, activations: 8}
   - {weights: 4, activations: 4}
+  - {weights: 8, activations: 8, tag: lowlr, options: {lr0: 0.001}}
 
 # Training images for the first activation steps and for the new
 # batch-normalization statistics.
@@ -35,7 +44,7 @@ calibration_images: 256
 # Fine-tuning of each variant, on top of configs/train.yaml. The same schedule
 # as an SVD variant in configs/svd.yaml. Optimizer and learning rate are those
 # of every other stage, so the steps of the quantizers are trained by the same
-# MuSGD run as the weights.
+# MuSGD run as the weights. The options of a pair in `schemes` replace these.
 options:
   epochs: 12
   warmup_epochs: 1

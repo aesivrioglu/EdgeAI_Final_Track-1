@@ -6,6 +6,10 @@ run, named after its start and its bit widths:
 
     yolo26s_p20_svd80 -> yolo26s_p20_svd80_w8a8, ..._w4a8, ..._w4a4
 
+A pair can also carry a `tag` and its own training `options`. Such a variant
+is trained with other settings than the shared ones, and the tag is added to
+its name, for example yolo26s_p20_svd80_w8a8_lowlr.
+
 The variants do not build on each other. All of them start from the same
 model, so they can run in any order and in separate sessions.
 
@@ -55,14 +59,24 @@ def load_config(ws: Workspace) -> dict:
 
 
 def load_variants(ws: Workspace) -> list[Variant]:
-    """Return the variants that configs/quant.yaml describes."""
+    """Return the variants that configs/quant.yaml describes.
+
+    The options of a variant are the shared `options`, overwritten by the
+    `options` of its own pair if it has any.
+    """
     config = load_config(ws)
-    options = {**config["options"], "dis": config["dis"]}
     start = config["start"]
     variants = []
     for scheme in config["schemes"]:
         w, a = scheme["weights"], scheme["activations"]
-        variants.append(Variant(w, a, f"{start}_w{w}a{a}", start, options))
+        name = f"{start}_w{w}a{a}"
+        if scheme.get("tag"):
+            name += f"_{scheme['tag']}"
+        options = {**config["options"], **scheme.get("options", {}), "dis": config["dis"]}
+        variants.append(Variant(w, a, name, start, options))
+    names = [variant.name for variant in variants]
+    if len(set(names)) != len(names):
+        raise ValueError(f"configs/quant.yaml gives two variants the same name: {names}. Give one of them a tag.")
     return variants
 
 
