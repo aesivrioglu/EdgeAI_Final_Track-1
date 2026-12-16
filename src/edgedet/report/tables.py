@@ -138,8 +138,10 @@ def pruning(results: Results, config: dict) -> Table:
     caption = (
         f"Channel pruning in steps of 10 % of the original channels. Start model: {config['labels'][start]}. "
         f"GFLOPs at {first['gflops_imgsz']} px. After the step: mAP@0.5 right after the channels were removed, "
-        "with new batch-normalization statistics and before any training. The test split was measured for the reported levels."
+        "with new batch-normalization statistics and before any training."
     )
+    if any(results.value(run, "test") is None for run in results.prune):
+        caption += " The test split was measured for the reported levels."
     return Table("pruning", caption, columns, rows)
 
 

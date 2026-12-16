@@ -176,6 +176,23 @@ def test_a_figure_names_its_lines(read, config):
     assert f"Human {figures.signed(change)}" in texts
 
 
+def test_names_beside_points_do_not_cover_each_other():
+    """Three points at almost the same place and a line: every name gets a place of its own."""
+    figure, (axis,) = figures.new_figure(4, 3)
+    points = [(1.0, 1.0), (1.001, 1.0), (1.0, 1.001), (1.6, 1.5)]
+    axis.plot(*zip(*points), "o")
+    axis.set_xlim(0.5, 2)
+    axis.set_ylim(0.5, 2)
+    line = [(1.0, 1.0), (1.6, 1.5)]
+    figures.write_names(axis, [(x, y, f"model {index}", "black") for index, (x, y) in enumerate(points)], lines=[line])
+
+    assert [text.get_text() for text in axis.texts] == ["model 0", "model 1", "model 2", "model 3"]
+    boxes = [text.get_window_extent() for text in axis.texts]
+    assert not any(a.overlaps(b) for index, a in enumerate(boxes) for b in boxes[index + 1 :])
+    for x, y in axis.transData.transform(points + [(1.3, 1.25)]):  # the points and the middle of the line
+        assert not any(box.contains(x, y) for box in boxes)
+
+
 def test_a_reproduction_is_compared_with_the_repository(ws, read, config):
     from edgedet.report import reproduce
 

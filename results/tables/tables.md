@@ -49,16 +49,16 @@ mAP@0.5 on the two image sources of the test split. The VisDrone part holds vehi
 
 ## pruning
 
-Channel pruning in steps of 10 % of the original channels. Start model: YOLO26s + KD. GFLOPs at 640 px. After the step: mAP@0.5 right after the channels were removed, with new batch-normalization statistics and before any training. The test split was measured for the reported levels.
+Channel pruning in steps of 10 % of the original channels. Start model: YOLO26s + KD. GFLOPs at 640 px. After the step: mAP@0.5 right after the channels were removed, with new batch-normalization statistics and before any training.
 
 | Channels removed | Parameters (M) | GFLOPs | Epochs | Val, after the step | Val, fine-tuned | Test, fine-tuned |
 |:---|---:|---:|---:|---:|---:|---:|
 | 0 % | 9.95 | 22.75 | - | - | 0.847 | 0.801 |
-| 10 % | 8.46 | 19.10 | 6 | 0.598 | 0.826 | - |
+| 10 % | 8.46 | 19.10 | 6 | 0.598 | 0.826 | 0.794 |
 | 20 % | 7.10 | 15.15 | 20 | 0.346 | 0.824 | 0.780 |
-| 30 % | 5.85 | 12.44 | 6 | 0.464 | 0.797 | - |
+| 30 % | 5.85 | 12.44 | 6 | 0.464 | 0.797 | 0.776 |
 | 40 % | 4.79 | 9.38 | 20 | 0.050 | 0.785 | 0.756 |
-| 50 % | 3.86 | 7.18 | 6 | 0.175 | 0.765 | - |
+| 50 % | 3.86 | 7.18 | 6 | 0.175 | 0.765 | 0.742 |
 | 60 % | 3.06 | 5.35 | 20 | 0.006 | 0.763 | 0.731 |
 
 ## factorization
@@ -124,3 +124,68 @@ Images and boxes of the four-class dataset.
 | val | landing | 444 | 567 | 547 | 244 | 200 |
 | test | visdrone | 1,610 | 47,719 | 24,329 | 0 | 0 |
 | test | landing | 467 | 19 | 1,538 | 437 | 431 |
+
+## sizes
+
+Size of each model as it is deployed, with the head that the benchmark exports. Weights (MB): storage of the weights at their bit widths.
+
+| Model | Bits W / A | Parameters (M) | GFLOPs, 640 px | GFLOPs, 960 px | Weights (MB) | ONNX file (MB) |
+|:---|---:|---:|---:|---:|---:|---:|
+| YOLO26m | 32 / 32 | 20.35 | 68.10 | 153.91 | 81.41 | 81.9 |
+| YOLO26s | 32 / 32 | 9.47 | 20.77 | 47.42 | 37.87 | 38.4 |
+| YOLO26n | 32 / 32 | 2.39 | 5.38 | 12.45 | 9.56 | 10.1 |
+| YOLO26s + KD | 32 / 32 | 9.47 | 20.77 | 47.42 | 37.87 | 38.4 |
+| Pruning 20 % | 32 / 32 | 6.80 | 13.85 | 31.85 | 27.18 | 27.7 |
+| Pruning 40 % | 32 / 32 | 4.62 | 8.62 | 20.08 | 18.48 | 19.0 |
+| Pruning 60 % | 32 / 32 | 2.96 | 4.90 | 11.71 | 11.86 | 12.4 |
+| SVD 0.90 | 32 / 32 | 6.39 | 13.29 | 30.59 | 25.57 | 26.1 |
+| SVD 0.85 | 32 / 32 | 5.45 | 11.17 | 25.83 | 21.79 | 22.3 |
+| SVD 0.80 | 32 / 32 | 4.51 | 9.71 | 22.55 | 18.04 | 18.6 |
+| LSQ W8A8, lr0 0.01 | 8 / 8 | 4.53 | 9.71 | 22.55 | 4.63 | 19.0 |
+| LSQ W8A8 | 8 / 8 | 4.53 | 9.71 | 22.55 | 4.63 | 19.0 |
+| LSQ W4A8 | 4/8 / 8 | 4.53 | 9.71 | 22.55 | 2.38 | - |
+| LSQ W4A4 | 4/8 / 4/8 | 4.53 | 9.71 | 22.55 | 2.38 | - |
+| YOLO26n + LSQ W8A8 | 8 / 8 | 2.40 | 5.38 | 12.45 | 2.45 | 10.3 |
+
+## benchmark
+
+Benchmark at 960 px and batch 1, measured on Kaggle, Tesla T4, Intel(R) Xeon(R) CPU @ 2.00GHz. GPU memory: what the measurement added to the idle GPU. The CPU runtimes use 2 threads.
+
+| Model | Runtime | Median (ms) | p95 (ms) | Images/s | GPU memory (MiB) | Power (W) | Energy (J/image) |
+|:---|---:|---:|---:|---:|---:|---:|---:|
+| YOLO26m | PyTorch FP32 | 66.44 | 67.69 | 15.0 | 506 | 67.1 | 4.464 |
+| YOLO26m | TensorRT FP16 | 14.08 | 14.57 | 71.5 | 478 | 66.0 | 0.922 |
+| YOLO26m | ONNX Runtime FP32 | 881.30 | 940.76 | 1.1 | - | - | - |
+| YOLO26s | PyTorch FP32 | 29.98 | 30.70 | 33.3 | 440 | 65.6 | 1.968 |
+| YOLO26s | TensorRT FP16 | 6.75 | 6.91 | 148.9 | 284 | 65.2 | 0.438 |
+| YOLO26s | ONNX Runtime FP32 | 297.87 | 318.30 | 3.3 | - | - | - |
+| YOLO26n | PyTorch FP32 | 11.56 | 11.84 | 86.3 | 264 | 65.7 | 0.761 |
+| YOLO26n | TensorRT FP16 | 3.46 | 3.53 | 288.1 | 200 | 65.5 | 0.227 |
+| YOLO26n | ONNX Runtime FP32 | 100.84 | 106.41 | 9.8 | - | - | - |
+| YOLO26s + KD | PyTorch FP32 | 29.99 | 30.56 | 33.4 | 440 | 65.7 | 1.969 |
+| YOLO26s + KD | TensorRT FP16 | 6.71 | 6.87 | 149.2 | 284 | 65.2 | 0.437 |
+| YOLO26s + KD | ONNX Runtime FP32 | 300.29 | 331.48 | 3.3 | - | - | - |
+| Pruning 20 % | PyTorch FP32 | 25.12 | 25.82 | 39.8 | 390 | 65.4 | 1.646 |
+| Pruning 20 % | TensorRT FP16 | 6.00 | 6.11 | 166.9 | 278 | 64.9 | 0.389 |
+| Pruning 20 % | ONNX Runtime FP32 | 230.29 | 240.98 | 4.3 | - | - | - |
+| Pruning 40 % | PyTorch FP32 | 17.56 | 17.98 | 56.9 | 296 | 65.8 | 1.156 |
+| Pruning 40 % | TensorRT FP16 | 4.98 | 5.11 | 201.7 | 240 | 64.9 | 0.322 |
+| Pruning 40 % | ONNX Runtime FP32 | 160.03 | 167.88 | 6.2 | - | - | - |
+| Pruning 60 % | PyTorch FP32 | 12.13 | 12.45 | 82.0 | 324 | 65.8 | 0.803 |
+| Pruning 60 % | TensorRT FP16 | 3.74 | 3.81 | 267.1 | 208 | 65.4 | 0.245 |
+| Pruning 60 % | ONNX Runtime FP32 | 104.70 | 110.07 | 9.5 | - | - | - |
+| SVD 0.90 | PyTorch FP32 | 24.73 | 25.34 | 40.4 | 390 | 65.6 | 1.625 |
+| SVD 0.90 | TensorRT FP16 | 6.01 | 6.05 | 167.2 | 278 | 64.7 | 0.387 |
+| SVD 0.90 | ONNX Runtime FP32 | 224.25 | 238.32 | 4.4 | - | - | - |
+| SVD 0.85 | PyTorch FP32 | 23.20 | 23.85 | 43.0 | 386 | 65.6 | 1.525 |
+| SVD 0.85 | TensorRT FP16 | 5.96 | 6.07 | 168.3 | 278 | 65.3 | 0.388 |
+| SVD 0.85 | ONNX Runtime FP32 | 202.49 | 210.92 | 4.9 | - | - | - |
+| SVD 0.80 | PyTorch FP32 | 21.32 | 22.23 | 46.7 | 318 | 65.6 | 1.405 |
+| SVD 0.80 | TensorRT FP16 | 5.84 | 5.96 | 171.1 | 214 | 65.1 | 0.380 |
+| SVD 0.80 | ONNX Runtime FP32 | 191.76 | 199.69 | 5.2 | - | - | - |
+| LSQ W8A8, lr0 0.01 | TensorRT INT8 | 5.92 | 6.03 | 169.7 | 228 | 65.8 | 0.388 |
+| LSQ W8A8, lr0 0.01 | ONNX Runtime INT8 | 262.55 | 272.93 | 3.8 | - | - | - |
+| LSQ W8A8 | TensorRT INT8 | 5.92 | 5.99 | 169.9 | 226 | 65.4 | 0.385 |
+| LSQ W8A8 | ONNX Runtime INT8 | 271.17 | 279.97 | 3.7 | - | - | - |
+| YOLO26n + LSQ W8A8 | TensorRT INT8 | 3.71 | 3.78 | 269.0 | 174 | 66.1 | 0.246 |
+| YOLO26n + LSQ W8A8 | ONNX Runtime INT8 | 179.64 | 192.04 | 5.5 | - | - | - |

@@ -18,6 +18,8 @@ Each run writes JSON files into this folder. A file records the configuration, t
 | `svd/kaggle_val.json`, `svd/kaggle_test.json` | notebook 05 | accuracy of the three factorized variants after the fine-tuning, on both splits |
 | `quant/kaggle_variants.json` | notebook 06 | for each quantized variant: the bit widths of every layer, the number of weights at each bit width, and the accuracy right after the quantizers were put in, with new batch-normalization statistics and before any training |
 | `quant/kaggle_val.json`, `quant/kaggle_test.json` | notebook 06 | accuracy of the quantized variants after the fine-tuning, on both splits, computed by PyTorch with the quantizers in the model |
+| `bench/kaggle.json` | notebook 07 | for each model: parameters, GFLOPs and storage as trained and as deployed, and for each runtime the latency (median, p95), the throughput, the GPU memory, the power and the energy per image. The file starts with the machine and the settings of the measurement |
+| `bench/kaggle_val.json`, `bench/kaggle_test.json` | notebook 07 | accuracy of all 18 models on both splits, measured in the session of the benchmark |
 | `tables/<name>.tex`, `tables/<name>.csv`, `tables/tables.md` | notebook 08 | the tables of the paper, built from the JSON files of this folder: each one as a LaTeX table and as CSV, and all of them in one Markdown file |
 | `figures/<name>.png`, `figures/<name>.pdf` | notebook 08 | the figures of the paper, built from the same files |
 
@@ -37,9 +39,11 @@ The three quantized variants ran on 16 Dec 2026 at commit `c64f579`, on a second
 
 Two more W8A8 runs followed on 16 Dec 2026 on the same account, each in a session of its own, 12 epochs each. `yolo26s_p20_svd80_w8a8_lowlr` repeats the W8A8 variant with `lr0` 0.001 in place of 0.01 and nothing else changed (commit `917823c`, 1.6 hours). `yolo26n_w8a8_lowlr` quantizes the directly trained YOLO26n with the same settings, the YOLO26m teacher included (commit `d29ce50`, 1.1 hours). The first W8A8 run stays in the files as the run with the recipe of the other stages. The `quant/` files now join four sessions by variant name. No value was changed.
 
-The tables and figures were built on 16 Dec 2026 by notebook 08 on a laptop. It measures nothing and only reads the files above. The benchmark of notebook 07 has not run yet, so the size and benchmark tables and the latency figures are missing, and every accuracy in the tables comes from the Kaggle files.
+The benchmark ran on 16 Dec 2026 in one Kaggle session at commit `e78cde6`, on the second Kaggle account of the author, with the weights of all runs from a private dataset of that account. The machine had two T4 GPUs, of which the benchmark uses one, and a Xeon CPU at 2.0 GHz with four logical cores. The settings: 960 px, batch 1, the one-to-one head, TensorRT 11.5 with FP16 engines for the unquantized models and INT8 engines from the Q/DQ graph for the 8-bit models, ONNX Runtime 1.32 with two threads. Each measurement ran in a process of its own. Thirteen models have latencies. The two 4-bit variants have sizes and accuracy only, because no runtime that we measure executes 4-bit codes, and the pruning steps at 10, 30 and 50 % have accuracy only. All 18 models were validated again on both splits. Every value that a stage had already written came out the same to four decimals, and the three pruning steps got their first values on the test split.
 
-These are numbers from Kaggle with two T4 GPUs. The benchmark tables of the paper will be measured on Colab.
+The tables and figures were built on 17 Dec 2026 by notebook 08 on a laptop. It measures nothing and only reads the files above. Where the benchmark has measured a model, the tables take its accuracy from the benchmark files.
+
+These are numbers from Kaggle with two T4 GPUs. The plan of the project is to take the benchmark tables of the paper from a Colab session. Such a file would be `bench/colab.json`, and the tables and figures would then use it in place of the Kaggle file.
 
 ## Commit ids recorded before 14 Dec 2026
 

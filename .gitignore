@@ -29,5 +29,6 @@ dist/
 .env
 kaggle.json
 *_token
-# The environment record of the Kaggle runs has the same name as the Kaggle credentials file.
+# The environment record and the benchmark of the Kaggle runs have the same name as the Kaggle credentials file.
 !results/env/kaggle.json
+!results/bench/kaggle.json

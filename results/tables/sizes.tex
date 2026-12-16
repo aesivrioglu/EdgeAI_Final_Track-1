@@ -1,0 +1,26 @@
+\begin{table}
+\centering
+\caption{Size of each model as it is deployed, with the head that the benchmark exports. Weights (MB): storage of the weights at their bit widths.}
+\label{tab:sizes}
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & Bits W / A & Parameters (M) & GFLOPs, 640 px & GFLOPs, 960 px & Weights (MB) & ONNX file (MB) \\
+\midrule
+YOLO26m & 32 / 32 & 20.35 & 68.10 & 153.91 & 81.41 & 81.9 \\
+YOLO26s & 32 / 32 & 9.47 & 20.77 & 47.42 & 37.87 & 38.4 \\
+YOLO26n & 32 / 32 & 2.39 & 5.38 & 12.45 & 9.56 & 10.1 \\
+YOLO26s + KD & 32 / 32 & 9.47 & 20.77 & 47.42 & 37.87 & 38.4 \\
+Pruning 20 \% & 32 / 32 & 6.80 & 13.85 & 31.85 & 27.18 & 27.7 \\
+Pruning 40 \% & 32 / 32 & 4.62 & 8.62 & 20.08 & 18.48 & 19.0 \\
+Pruning 60 \% & 32 / 32 & 2.96 & 4.90 & 11.71 & 11.86 & 12.4 \\
+SVD 0.90 & 32 / 32 & 6.39 & 13.29 & 30.59 & 25.57 & 26.1 \\
+SVD 0.85 & 32 / 32 & 5.45 & 11.17 & 25.83 & 21.79 & 22.3 \\
+SVD 0.80 & 32 / 32 & 4.51 & 9.71 & 22.55 & 18.04 & 18.6 \\
+LSQ W8A8, lr0 0.01 & 8 / 8 & 4.53 & 9.71 & 22.55 & 4.63 & 19.0 \\
+LSQ W8A8 & 8 / 8 & 4.53 & 9.71 & 22.55 & 4.63 & 19.0 \\
+LSQ W4A8 & 4/8 / 8 & 4.53 & 9.71 & 22.55 & 2.38 & - \\
+LSQ W4A4 & 4/8 / 4/8 & 4.53 & 9.71 & 22.55 & 2.38 & - \\
+YOLO26n + LSQ W8A8 & 8 / 8 & 2.40 & 5.38 & 12.45 & 2.45 & 10.3 \\
+\bottomrule
+\end{tabular}
+\end{table}

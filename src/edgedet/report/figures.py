@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 from matplotlib.figure import Figure
 from matplotlib.ticker import LogLocator, NullLocator, ScalarFormatter
 
@@ -24,8 +25,17 @@ LINE = {"linewidth": 2, "marker": "o", "markersize": 6.5, "markeredgecolor": "wh
 # A reference value: dashed and gray, so that it is not read as a series.
 REFERENCE = {"color": MUTED, "linewidth": 1.2, "linestyle": (0, (6, 4))}
 SMALL, TINY = 9, 8
-# A name that is written over a line gets a white background.
-ON_WHITE = {"facecolor": "white", "edgecolor": "none", "pad": 1}
+# Where a name can stand beside its point: the shift in points and the alignment of the text.
+PLACES = (
+    ((7, 0), "left", "center"),  # right of the point
+    ((-7, 0), "right", "center"),  # left
+    ((0, 7), "center", "bottom"),  # above
+    ((0, -7), "center", "top"),  # below
+    ((5, 5), "left", "bottom"),  # above and right
+    ((5, -5), "left", "top"),  # below and right
+    ((-5, 5), "right", "bottom"),  # above and left
+    ((-5, -5), "right", "top"),  # below and left
+)
 
 
 def new_figure(width: float, height: float, columns: int = 1, sharey: bool = False) -> tuple[Figure, list]:
@@ -36,6 +46,71 @@ def new_figure(width: float, height: float, columns: int = 1, sharey: bool = Fal
         style(axis)
         axis.grid(axis="y", color=GRID, linewidth=0.8)
     return figure, axes
+
+
+def write_names(axis, names: list[tuple[float, float, str, str]], lines: list[list[tuple[float, float]]] = ()) -> None:
+    """Write a name beside each point, at the first place where it covers nothing.
+
+    names: x, y, text and colour of each point. The first names get the first choice.
+    lines: lines that a name must not lie on, each as a list of points.
+
+    The places are tried in the order of PLACES. A place is free if the name
+    stays inside the panel and touches no point, no line and no name that is
+    already written. If a name finds no free place, all names are written
+    again and this name gets the first choice. Call this after everything else
+    is drawn, because the test works in pixels.
+    """
+    figure = axis.figure
+    figure.draw_without_rendering()  # fixes the size of the panel and the limits of its axes
+    to_pixels, pixels_per_point = axis.transData.transform, figure.dpi / 72
+    # What a name must not touch: every point, and every line as a dense row of dots.
+    points = to_pixels([(x, y) for x, y, _, _ in names])
+    dots = [np.linspace(a, b, 200) for line in lines for a, b in zip(to_pixels(line)[:-1], to_pixels(line)[1:])]
+    occupied = np.concatenate([points, *dots])
+    # A point is a disc with a radius of 4 pt. For a line, 1.5 pt beside it are kept free.
+    radius = np.concatenate([np.full(len(points), 4.0), np.full(len(occupied) - len(points), 1.5)]) * pixels_per_point
+
+    def write(x, y, text, colour, place):
+        shift, ha, va = place
+        name = axis.annotate(text, (x, y), shift, textcoords="offset points", ha=ha, va=va, fontsize=TINY - 1, color=colour)
+        name.set_in_layout(False)  # a name must not change the size of the panel that it was fitted to
+        return name, name.get_window_extent()
+
+    def free(box, boxes) -> bool:
+        inside = axis.bbox.x0 <= box.x0 and box.x1 <= axis.bbox.x1 and axis.bbox.y0 <= box.y0 and box.y1 <= axis.bbox.y1
+        touched = ((occupied[:, 0] > box.x0 - radius) & (occupied[:, 0] < box.x1 + radius)
+                   & (occupied[:, 1] > box.y0 - radius) & (occupied[:, 1] < box.y1 + radius))  # fmt: skip
+        return inside and not touched.any() and not any(box.overlaps(other) for other in boxes)
+
+    def attempt(order, last: bool):
+        """Write the names in this order. Return the first name without a free place, or None if all have one.
+
+        last: True writes such a name to the right of its point and goes on.
+        """
+        written, boxes = [], []
+        for item in order:
+            for place in PLACES:
+                name, box = write(*item, place)
+                if free(box, boxes):
+                    break
+                name.remove()
+            else:
+                if not last:
+                    for name in written:
+                        name.remove()
+                    return item
+                name, box = write(*item, PLACES[0])
+            written.append(name)
+            boxes.append(box)
+        return None
+
+    order = list(names)
+    for start in range(len(names) + 1):
+        stuck = attempt(order, last=start == len(names))
+        if stuck is None:
+            break
+        order.remove(stuck)
+        order.insert(0, stuck)
 
 
 def label_line_ends(axis, x: float, ends: list[tuple[float, str]], gap: float) -> None:
@@ -135,17 +210,14 @@ def accuracy_vs_gflops(results: Results, config: dict) -> Figure:
     axis.plot(svd_x, svd_y, color=SERIES[1], label=f"{config['labels'][svd_start]} and SVD, energy kept", **LINE)
     small = config["small_model"]
     reference_line(axis, results.value(small, split), config["labels"][small])
-    for x, y, name in zip(pruned_x, pruned_y, names):
-        axis.annotate(name, (x, y), (6, -6), textcoords="offset points", va="top", fontsize=TINY, color=INK, bbox=ON_WHITE)
-    for index, (x, y, variant) in enumerate(zip(svd_x[1:], svd_y[1:], results.svd.values())):
-        # The first variant lies right under the pruning line, so its name goes below the point.
-        shift, va = ((-6, -6), "top") if index == 0 else ((0, 7), "bottom")
-        axis.annotate(f"{variant['energy']:.2f}", (x, y), shift, textcoords="offset points", ha="right" if index == 0 else "center",
-                      va=va, fontsize=TINY, color=INK)  # fmt: skip
     axis.set_xlabel(f"GFLOPs at {first['gflops_imgsz']} px", color=MUTED, fontsize=SMALL)
     axis.set_ylabel(f"mAP@0.5, {name_of_split} split", color=MUTED, fontsize=SMALL)
     axis.margins(x=0.08, y=0.16)
     axis.legend(loc="lower right", frameon=False, fontsize=TINY, labelcolor=INK)
+    named = [(x, y, name, INK) for x, y, name in zip(pruned_x, pruned_y, names)]
+    named += [(x, y, f"{variant['energy']:.2f}", INK) for x, y, variant in zip(svd_x[1:], svd_y[1:], results.svd.values())]
+    reference = [(0, results.value(small, split)), (2 * max(pruned_x), results.value(small, split))]
+    write_names(axis, named, lines=[list(zip(pruned_x, pruned_y)), list(zip(svd_x, svd_y)), reference])
     return figure
 
 
@@ -238,14 +310,15 @@ def accuracy_vs_latency(results: Results, config: dict, split: str) -> Figure:
     """Accuracy of the exported head against the latency, with TensorRT on the GPU and ONNX Runtime on the CPU.
 
     The latency axis is logarithmic, because the largest model takes several
-    times as long as the others. The name of a model stands to the right of
-    its point, for the other variants to the left.
+    times as long as the others. The names are placed by write_names, the
+    models of the chain first.
     """
     chain = [entry["run"] for entry in config["chain"]]
     groups = {"the chain": chain, "reference models": [run for run in config["references"] if run not in chain]}
     steps = {entry["run"]: entry["step"].replace("\n", " ") for entry in config["chain"]}
     panels = {"TensorRT on the GPU": ["tensorrt_fp16", "tensorrt_int8"], "ONNX Runtime on the CPU": ["onnxruntime_fp32", "onnxruntime_int8"]}
-    figure, axes = new_figure(7.8, 3.6, columns=2, sharey=True)
+    figure, axes = new_figure(7.8, 3.8, columns=2, sharey=True)
+    named = []
     for axis, (title, runtimes) in zip(axes, panels.items()):
         measured = {}
         for run, record in results.bench["models"].items():
@@ -260,22 +333,22 @@ def accuracy_vs_latency(results: Results, config: dict, split: str) -> Figure:
             runs = [run for run in runs if run in measured]
             connected = LINE if name == "the chain" else {**LINE, "linestyle": "none"}
             axis.plot([measured[r][0] for r in runs], [measured[r][1] for r in runs], color=colour, label=name, **connected)
-        for run, (x, y) in measured.items():
-            if run in others:
-                axis.annotate(config["labels"].get(run, run), (x, y), (-7, -2), textcoords="offset points", ha="right", va="top",
-                              fontsize=TINY - 1, color=MUTED)  # fmt: skip
-            else:
-                axis.annotate(steps.get(run, config["labels"].get(run, run)), (x, y), (7, 2), textcoords="offset points",
-                              fontsize=TINY - 1, color=INK)  # fmt: skip
+        # The names of one panel: the chain, then the reference models, then the other variants in gray.
+        first = [run for runs in groups.values() for run in runs if run in measured]
+        names = [(*measured[run], steps.get(run, config["labels"].get(run, run)), INK) for run in first]
+        names += [(*measured[run], config["labels"].get(run, run), MUTED) for run in others]
+        named.append((axis, names, [measured[run] for run in chain if run in measured]))
         axis.set_xscale("log")
-        axis.xaxis.set_major_locator(LogLocator(subs=(1, 2, 5)))
+        axis.xaxis.set_major_locator(LogLocator(subs=(1, 2, 3, 5)))
         axis.xaxis.set_major_formatter(ScalarFormatter())
         axis.xaxis.set_minor_locator(NullLocator())
         axis.margins(x=0.22, y=0.12)
         axis.set_xlabel("Median latency of one image (ms, logarithmic scale)", color=MUTED, fontsize=SMALL)
         axis.set_title(title, fontsize=SMALL + 0.5, color=INK, loc="left")
     axes[0].set_ylabel(f"mAP@0.5, one-to-one head, {split} split", color=MUTED, fontsize=SMALL)
-    axes[-1].legend(loc="lower right", frameon=False, fontsize=TINY, labelcolor=INK)
+    figure.legend(*axes[0].get_legend_handles_labels(), loc="outside upper center", ncols=3, frameon=False, fontsize=TINY, labelcolor=INK)
+    for axis, names, line in named:
+        write_names(axis, names, lines=[line])
     return figure
 
 

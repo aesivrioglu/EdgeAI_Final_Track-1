@@ -13,7 +13,7 @@ It also asks whether the compressed larger model is better than a smaller model 
 
 ## Status
 
-The dataset is built and four models are trained on Kaggle: YOLO26m, YOLO26s and YOLO26n without compression, and YOLO26s with the trained YOLO26m as its teacher. The distilled YOLO26s is pruned in six steps to 60 % of its channels, with a fine-tuning after every step. The model with 20 % of its channels removed is factorized at three energy thresholds and fine-tuned. The result files are under `results/`, and [results/README.md](results/README.md) says what each file holds. Quantization has not been run yet, and the benchmark tables on Colab have not been measured yet.
+The dataset is built and four models are trained on Kaggle: YOLO26m, YOLO26s and YOLO26n without compression, and YOLO26s with the trained YOLO26m as its teacher. The distilled YOLO26s is pruned in six steps to 60 % of its channels, with a fine-tuning after every step. The model with 20 % of its channels removed is factorized at three energy thresholds and fine-tuned. The factorized model with the threshold 0.80 is trained with LSQ quantizers at W8A8, W4A8 and W4A4, and the directly trained YOLO26n at W8A8. Notebook 07 measured the size, the latency and the accuracy of every model in one Kaggle session with a T4. The same benchmark on Colab has not been run yet. The result files are under `results/`, and [results/README.md](results/README.md) says what each file holds. The tables and figures built from them are in [results/tables/tables.md](results/tables/tables.md) and `results/figures/`.
 
 Every number in this README, in the tables and in the figures will come from a file under `results/`.
 
