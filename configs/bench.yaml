@@ -47,3 +47,11 @@ models:
   - yolo26s_p20_svd80_w4a8
   - yolo26s_p20_svd80_w4a4
   - yolo26n_w8a8_lowlr
+
+# Runs that are measured for accuracy only, on both splits: the pruning steps
+# between the reported levels. With them the pruning ablation has all six
+# steps on the test split. Their latency is not needed.
+accuracy_only:
+  - yolo26s_p10
+  - yolo26s_p30
+  - yolo26s_p50
