@@ -147,7 +147,7 @@ Written on 15 Dec 2026, for the LSQ stage (`configs/quant.yaml`, `edgedet.quant`
 - ONNX Runtime does not run the Q/DQ file faster on a CPU. On the laptop (YOLO26n, 640 px, 4 threads, onnxruntime 1.32) the unquantized file took 34 ms, the Q/DQ file 52 ms and the file from the post-training INT8 export of Ultralytics 67 ms. The optimized graphs keep float convolutions and add the conversion nodes. Quantizing the output of every convolution as well gave 8 integer convolutions of 102 and 66 ms, because ONNX Runtime also wants a quantized bias and quantized activation functions. The benchmark still measures ONNX Runtime INT8, and the paper reports what Colab shows. A CPU speed-up from 8 bits would need another runtime, for example OpenVINO.
 - The benchmark exports and times the one-to-one head, so the timed file gives the final boxes. Each measurement runs in a process of its own, for a clean GPU memory reading. TensorRT engines are built with the Ultralytics helper `onnx2engine`: FP16 for a model without quantizers, INT8 from the Q/DQ graph without calibration. 
 - GPU rehearsal on Kaggle with two T4s (15 Dec 2026, `edgeai-06-07-rehearsal`, commit `46c4b24`): a W8A8 variant of `yolo26s_p20` trained for one epoch on 5 % of the data with the teacher on both GPUs (7.4 GB per GPU), and the benchmark ran in every runtime. Right after the quantizers were put in, the model had 0.813 mAP@0.5 on the validation split, against 0.824 without them. The INT8 engine gave the accuracy of the PyTorch model through the same head (0.768 and 0.765 mAP@0.5), so TensorRT executes the learned steps. Latency at 960 px and batch 1 with short loops: PyTorch FP32 24.4 ms, TensorRT FP16 5.7 ms, TensorRT INT8 5.4 ms. On this GPU 8 bits are hardly faster than FP16. ONNX Runtime on two CPU threads: 208 ms for the unquantized file and 313 ms for the Q/DQ file, as on the laptop. Building an engine took 2.5 to 4 minutes. These are rehearsal numbers of a model that is not a result.
-- Not written: post-training quantization and the built-in QAT as rows of an INT8 comparison (the fourth ablation candidate), notebooks 08 and 09. `edgedet.post` was written on 16 Dec 2026, see its notes below.
+- Not written: post-training quantization and the built-in QAT as rows of an INT8 comparison (the fourth ablation candidate), notebook 09. `edgedet.post` and notebook 08 with `edgedet.report` were written on 16 Dec 2026, see their notes below.
 - These numbers are from scratch scripts on the COCO weights. They guide the design and do not enter the paper.
 
 Written on 16 Dec 2026, for the state outputs (`configs/post.yaml`, `edgedet.post`). The rules were read again in the technical specification (p. 9 to 15 for the states, p. 26 to 31 for the result format and the scoring). Checked on the laptop CPU only.
@@ -165,6 +165,18 @@ Written on 16 Dec 2026, for the state outputs (`configs/post.yaml`, `edgedet.pos
 - Time: 23 to 25 ms for a 4K frame in the median on the laptop CPU, added to the time of the detector. End to end with `yolo26s_p20_svd80_w8a8_lowlr` on the 121 frames of `13sbt-DJI_0126`: 245 area boxes, 143 of them suitable. The label boxes of the same frames give 233 and 128.
 - Equations for the paper: the homography that maps a ground point of the previous frame into the current one, the shift of a track in box sizes with its threshold, and the ellipse test of the landing state.
 - These numbers are from scratch scripts on the laptop. They guide the design and do not enter the paper.
+
+Written on 16 Dec 2026, for the tables and figures (`configs/report.yaml`, `edgedet.report`, notebook 08).
+
+- Notebook 08 measures nothing. `edgedet.report.build` reads the JSON files under `results/` of the repository and writes `results/tables/` (one `.tex` with booktabs and one `.csv` for each table, and all tables in `tables.md`) and `results/figures/` (each figure as `.png` and `.pdf`). On the laptop it writes into the repository, on Colab and Kaggle into the output folder of the session. It ran on the laptop on 16 Dec 2026, and its output is committed. Building twice gives the same files.
+- `configs/report.yaml` names the runs of the chain, the rows of the main table, the label of every run and the split of the main table (test).
+- Tables: `accuracy_test`, `accuracy_val` (teacher, chain, YOLO26n as trained and with 8 bits: both heads and the four classes), `sources_test` (VisDrone part and landing part), `pruning`, `factorization`, `quantization` (the three ablations, each with the accuracy right after the step), `training` (epochs and hours of every run, 414 epochs and 32.9 training hours on two T4s in total), `dataset`.
+- Figures: `chain_per_class` (change of the AP@0.5 of each class along the chain, both heads, test split), `chain_training` (validation accuracy during the 110 epochs that led to the last model, with the drop after each compression step), `pruning_recovery`, `accuracy_vs_gflops` (pruning levels and SVD variants at the same cost), `learning_rate` (the two W8A8 runs).
+- The benchmark is not there yet. Until `results/bench/colab.json` exists, the tables `sizes` and `benchmark` and the figures `latency` and `accuracy_vs_latency` are left out, and every accuracy comes from the Kaggle files of the stages. When `results/bench/colab_val.json` and `colab_test.json` are committed, their values replace the Kaggle values of the same models. Then notebook 08 has to run again and its output has to be committed again. The code for the benchmark tables and figures is tested with a made-up file only (`tests/test_report.py`), and the names in `accuracy_vs_latency` have to be checked for overlaps once the real latencies are in.
+- The ablation figures use the validation split, because the six pruning steps were measured there and only the reported levels on the test split. The main table and `chain_per_class` use the test split.
+- `chain_training` shows the validation during the training (EMA weights, half precision), so its values differ a little from the tables, which come from `edgedet.bench.accuracy` with `best.pt`.
+- The colours and the look of all figures are in `edgedet.utils.plots`. The dataset figures of notebook 01 use it too.
+- `tables.md` is the file to read for the paper text. The paper takes its numbers from the tables, not from this file.
 
 ## Tooling facts checked on 7 Dec 2026
 
@@ -260,7 +272,8 @@ src/edgedet/
   quant/            LSQ quantizers and Q/DQ export
   post/             motion-state and landing-suitability rules
   bench/            accuracy, latency, throughput, VRAM, energy, FLOPs, size
-  utils/            paths for Colab, Kaggle and local runs, logging
+  report/           tables and figures, built from the files under results/
+  utils/            paths for Colab, Kaggle and local runs, logging, the look of the figures
 notebooks/
   00_env_check.ipynb
   01_dataset_build.ipynb
@@ -272,7 +285,7 @@ notebooks/
   07_benchmark_t4.ipynb
   08_figures.ipynb
   09_reproduce_tables.ipynb
-results/            JSON and CSV written by runs, figures built from them
+results/            JSON written by runs, and the tables and figures that notebook 08 builds from them (tables/, figures/)
 tests/              CPU smoke tests
 ```
 

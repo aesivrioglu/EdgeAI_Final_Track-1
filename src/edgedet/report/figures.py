@@ -1,0 +1,288 @@
+"""The figures of the paper.
+
+Each function reads the results and returns one Matplotlib figure. The look is
+the one of edgedet.utils.plots: thin lines, a quiet grid, text in gray tones and
+names written at the end of the lines.
+
+Unless an axis says otherwise, an accuracy is the mAP@0.5 with the NMS head.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from matplotlib.figure import Figure
+from matplotlib.ticker import LogLocator, NullLocator, ScalarFormatter
+
+from edgedet.report.results import CLASSES, Results
+from edgedet.utils.plots import BASELINE, CONTEXT, GRID, INK, MUTED, SERIES, save, style
+
+CLASS_NAMES = {"vehicle": "Vehicle", "human": "Human", "uap": "UAP", "uai": "UAI"}
+HEADS = {"with_nms": "NMS head", "one_to_one": "One-to-one head"}
+# A line with a dot at every value. The white edge keeps a dot readable where it crosses another line.
+LINE = {"linewidth": 2, "marker": "o", "markersize": 6.5, "markeredgecolor": "white", "markeredgewidth": 1.5}
+# A reference value: dashed and gray, so that it is not read as a series.
+REFERENCE = {"color": MUTED, "linewidth": 1.2, "linestyle": (0, (6, 4))}
+SMALL, TINY = 9, 8
+# A name that is written over a line gets a white background.
+ON_WHITE = {"facecolor": "white", "edgecolor": "none", "pad": 1}
+
+
+def new_figure(width: float, height: float, columns: int = 1, sharey: bool = False) -> tuple[Figure, list]:
+    """Return a figure with `columns` panels side by side, each with horizontal grid lines."""
+    figure = Figure(figsize=(width, height), layout="constrained")
+    axes = list(figure.subplots(1, columns, sharey=sharey, squeeze=False)[0])
+    for axis in axes:
+        style(axis)
+        axis.grid(axis="y", color=GRID, linewidth=0.8)
+    return figure, axes
+
+
+def label_line_ends(axis, x: float, ends: list[tuple[float, str]], gap: float) -> None:
+    """Write a name to the right of the last point of each line.
+
+    ends: the last value and the name of each line.
+    gap: smallest distance between two names, in units of the vertical axis.
+        Names that would overlap are moved apart by this much.
+    """
+    height = None
+    for value, text in sorted(ends):
+        height = value if height is None else max(value, height + gap)
+        axis.annotate(text, (x, value), (9, height), textcoords=("offset points", "data"), va="center", fontsize=TINY, color=INK)
+
+
+def reference_line(axis, value: float, text: str, side: str = "right", below: bool = False) -> None:
+    """Draw a dashed horizontal line with its name and value at one end, above or below the line."""
+    axis.axhline(value, **REFERENCE)
+    x, shift = (1, -4) if side == "right" else (0, 4)
+    axis.annotate(f"{text} {value:.3f}", (x, value), (shift, -5 if below else 4), xycoords=("axes fraction", "data"),
+                  textcoords="offset points", ha=side, va="top" if below else "bottom", fontsize=TINY, color=MUTED)  # fmt: skip
+
+
+def signed(value: float) -> str:
+    """A change with its sign, written with a real minus sign."""
+    return f"{value:+.3f}".replace("-", "\N{MINUS SIGN}")
+
+
+def chain_per_class(results: Results, config: dict, split: str) -> Figure:
+    """What each step of the chain costs each class: the change of the AP@0.5 from the first model of the chain."""
+    steps = config["chain"]
+    figure, axes = new_figure(7.8, 3.1, columns=2, sharey=True)
+    lowest, highest = 0.0, 0.0
+    for axis, (head, title) in zip(axes, HEADS.items()):
+        ends = []
+        for colour, name in zip(SERIES, CLASSES):
+            ap = [results.class_ap(step["run"], split, name, head) for step in steps]
+            change = [value - ap[0] for value in ap]
+            axis.plot(range(len(steps)), change, color=colour, **LINE)
+            ends.append((change[-1], f"{CLASS_NAMES[name]} {signed(change[-1])}"))
+            lowest, highest = min(lowest, *change), max(highest, *change)
+        axis.axhline(0, color=BASELINE, linewidth=1)
+        label_line_ends(axis, len(steps) - 1, ends, gap=0.0065)
+        axis.set_xticks(range(len(steps)), [step["step"] for step in steps])
+        axis.set_title(title, fontsize=SMALL + 0.5, color=INK, loc="left")
+    axes[0].set_ylim(lowest - 0.008, highest + 0.006)
+    axes[0].set_ylabel(f"Change of AP@0.5, {split} split", color=MUTED, fontsize=SMALL)
+    return figure
+
+
+def pruning_recovery(results: Results, config: dict) -> Figure:
+    """Accuracy of every pruning step right after the channels were removed and after its fine-tuning."""
+    start = config["pruning_start"]
+    levels = [round(100 * step["level"]) for step in results.prune.values()]
+    removed = [step["accuracy_before_training"]["all"]["map50"] for step in results.prune.values()]
+    tuned = [results.value(run, "val") for run in results.prune]
+
+    figure, (axis,) = new_figure(5.6, 3.3)
+    axis.vlines(levels, removed, tuned, color=BASELINE, linewidth=1)
+    axis.plot(levels, removed, "o", color=CONTEXT, markersize=6, label="right after the channels were removed")
+    axis.plot([0, *levels], [results.value(start, "val"), *tuned], color=SERIES[0], label="after the fine-tuning", **LINE)
+    # The values of the start and of the reported levels are written out.
+    written = [(0, results.value(start, "val")), *((level, value) for level, value, step in zip(levels, tuned, results.prune.values()) if step["reported"])]
+    for level, value in written:
+        axis.annotate(f"{value:.3f}", (level, value), (0, 8), textcoords="offset points", ha="center", fontsize=TINY, color=INK)
+    small = config["small_model"]
+    reference_line(axis, results.value(small, "val"), config["labels"][small], side="left", below=True)
+    axis.set_ylim(-0.03, 0.95)
+    axis.set_xticks([0, *levels])
+    axis.set_xlabel("Channels removed (%)", color=MUTED, fontsize=SMALL)
+    axis.set_ylabel("mAP@0.5, validation split", color=MUTED, fontsize=SMALL)
+    axis.legend(loc="lower left", frameon=False, fontsize=TINY, labelcolor=INK)
+    return figure
+
+
+def accuracy_vs_gflops(results: Results, config: dict) -> Figure:
+    """Accuracy against GFLOPs for the pruning levels and for the factorized variants of one of them."""
+    first = next(iter(results.prune.values()))
+    start = config["pruning_start"]
+    pruned_x = [first["original"]["gflops"], *(step["after"]["gflops"] for step in results.prune.values())]
+    pruned_y = [results.value(start, "val"), *(results.value(run, "val") for run in results.prune)]
+    names = ["0 %", *(f"{round(100 * step['level'])} %" for step in results.prune.values())]
+
+    svd_start = next(iter(results.svd.values()))["start"]
+    svd_x = [results.prune[svd_start]["after"]["gflops"], *(variant["after"]["gflops"] for variant in results.svd.values())]
+    svd_y = [results.value(svd_start, "val"), *(results.value(run, "val") for run in results.svd)]
+
+    figure, (axis,) = new_figure(5.6, 3.3)
+    axis.plot(pruned_x, pruned_y, color=SERIES[0], label="Pruning, share of the channels removed", **LINE)
+    axis.plot(svd_x, svd_y, color=SERIES[1], label=f"{config['labels'][svd_start]} and SVD, energy kept", **LINE)
+    small = config["small_model"]
+    reference_line(axis, results.value(small, "val"), config["labels"][small])
+    for x, y, name in zip(pruned_x, pruned_y, names):
+        axis.annotate(name, (x, y), (6, -6), textcoords="offset points", va="top", fontsize=TINY, color=INK, bbox=ON_WHITE)
+    for index, (x, y, variant) in enumerate(zip(svd_x[1:], svd_y[1:], results.svd.values())):
+        # The first variant lies right under the pruning line, so its name goes below the point.
+        shift, va = ((-6, -6), "top") if index == 0 else ((0, 7), "bottom")
+        axis.annotate(f"{variant['energy']:.2f}", (x, y), shift, textcoords="offset points", ha="right" if index == 0 else "center",
+                      va=va, fontsize=TINY, color=INK)  # fmt: skip
+    axis.set_xlabel(f"GFLOPs at {first['gflops_imgsz']} px", color=MUTED, fontsize=SMALL)
+    axis.set_ylabel("mAP@0.5, validation split", color=MUTED, fontsize=SMALL)
+    axis.margins(x=0.08, y=0.16)
+    axis.legend(loc="lower right", frameon=False, fontsize=TINY, labelcolor=INK)
+    return figure
+
+
+def learning_rate(results: Results, config: dict) -> Figure:
+    """The two 8-bit runs that differ only in the learning rate: validation accuracy and training loss."""
+    runs = config["learning_rate_pair"]
+    panels = {"metrics/mAP50(B)": "mAP@0.5, validation split, during training", "train/box_loss": "Box loss on the training images"}
+    figure, axes = new_figure(7.8, 3.0, columns=2)
+    for axis, (key, title) in zip(axes, panels.items()):
+        ends = []
+        for colour, run in zip(SERIES, runs):
+            curve = results.train[run]["curve"]
+            values = [point[key] for point in curve]
+            axis.plot([point["epoch"] for point in curve], values, color=colour, **LINE)
+            ends.append((values[-1], f"lr0 {results.train[run]['options']['lr0']:g}"))
+        low, high = axis.get_ylim()
+        label_line_ends(axis, len(curve), ends, gap=(high - low) * 0.07)
+        axis.set_xticks(range(1, len(curve) + 1, 2))
+        axis.set_xlabel("Epoch", color=MUTED, fontsize=SMALL)
+        axis.set_title(title, fontsize=SMALL + 0.5, color=INK, loc="left")
+    before = results.quant[runs[0]]["accuracy_before_training"]["all"]["map50"]
+    reference_line(axes[0], before, "before the training")
+    return figure
+
+
+def chain_training(results: Results, config: dict) -> Figure:
+    """Validation accuracy during all training runs that led to the last model of the chain."""
+    after_step = {**results.prune, **results.svd, **results.quant}
+    figure, (axis,) = new_figure(7.8, 3.3)
+    offset, last, drawn = 0, None, False
+    for entry in config["training_path"]:
+        run = entry["run"]
+        curve = results.train[run]["curve"]
+        epochs = [offset + point["epoch"] for point in curve]
+        values = [point["metrics/mAP50(B)"] for point in curve]
+        if run in after_step:
+            # The accuracy right after the compression step, before the first epoch of this run.
+            dropped = after_step[run]["accuracy_before_training"]["all"]["map50"]
+            axis.plot([offset, offset, epochs[0]], [last, dropped, values[0]], color=CONTEXT, linewidth=1)
+            axis.plot(offset, dropped, "o", color=CONTEXT, markersize=6, markeredgecolor="white", markeredgewidth=1.5,
+                      label=None if drawn else "right after a compression step, before its training")  # fmt: skip
+            axis.axvline(offset, color=GRID, linewidth=0.8)
+            drawn = True
+        axis.plot(epochs, values, color=SERIES[0], linewidth=2, label="during the training" if offset == 0 else None)
+        axis.annotate(entry["stage"], (offset + len(curve) / 2, 1.02), xycoords=("data", "axes fraction"),
+                      ha="center", va="bottom", fontsize=TINY, color=INK)  # fmt: skip
+        offset, last = offset + len(curve), values[-1]
+    small = config["small_model"]
+    reference_line(axis, results.value(small, "val"), config["labels"][small], below=True)
+    axis.set_xlim(0, offset + 1)
+    axis.set_ylim(bottom=axis.get_ylim()[0] - 0.03)
+    axis.set_xlabel("Epoch, counted over all runs", color=MUTED, fontsize=SMALL)
+    axis.set_ylabel("mAP@0.5, validation split", color=MUTED, fontsize=SMALL)
+    axis.legend(loc="lower left", frameon=False, fontsize=TINY, labelcolor=INK)
+    return figure
+
+
+def latency(results: Results, config: dict) -> Figure:
+    """Median latency of every benchmarked model, on the GPU and on the CPU."""
+    models = [run for run, record in results.bench["models"].items() if any("error" not in r for r in record["runtimes"].values())]
+    rows = {run: len(models) - 1 - index for index, run in enumerate(models)}
+    panels = {
+        "GPU": {"PyTorch FP32": ["pytorch_fp32"], "TensorRT, FP16 or INT8": ["tensorrt_fp16", "tensorrt_int8"]},
+        "CPU": {"ONNX Runtime, FP32 or INT8": ["onnxruntime_fp32", "onnxruntime_int8"]},
+    }
+    colours = iter(SERIES)
+    figure, axes = new_figure(7.8, 0.6 + 0.27 * len(models), columns=2, sharey=True)
+    for axis, (device, series) in zip(axes, panels.items()):
+        for name, runtimes in series.items():
+            points = [(record["runtimes"][runtime]["latency_ms"]["median"], rows[run])
+                      for run, record in results.bench["models"].items() if run in rows
+                      for runtime in runtimes if "error" not in record["runtimes"].get(runtime, {"error": None})]  # fmt: skip
+            axis.plot([x for x, _ in points], [y for _, y in points], "o", color=next(colours), markersize=7,
+                      markeredgecolor="white", markeredgewidth=1.5, label=name)  # fmt: skip
+            for x, y in points:
+                axis.annotate(f"{x:.1f}", (x, y), (7, 0), textcoords="offset points", va="center", fontsize=TINY, color=INK)
+        axis.set_xlim(left=0)
+        axis.margins(x=0.12)
+        axis.grid(axis="y", visible=False)
+        axis.grid(axis="x", color=GRID, linewidth=0.8)
+        axis.set_xlabel("Median latency of one image (ms)", color=MUTED, fontsize=SMALL)
+        axis.set_title(device, fontsize=SMALL + 0.5, color=INK, loc="left")
+        axis.legend(loc="lower center", bbox_to_anchor=(0.5, 1.07), frameon=False, fontsize=TINY, labelcolor=INK, ncols=2)
+    axes[0].set_yticks(list(rows.values()), [config["labels"].get(run, run) for run in rows])
+    axes[0].tick_params(axis="y", labelcolor=INK)
+    return figure
+
+
+def accuracy_vs_latency(results: Results, config: dict, split: str) -> Figure:
+    """Accuracy of the exported head against the latency, with TensorRT on the GPU and ONNX Runtime on the CPU.
+
+    The latency axis is logarithmic, because the largest model takes several
+    times as long as the others. The name of a model stands to the right of
+    its point, for the other variants to the left.
+    """
+    chain = [entry["run"] for entry in config["chain"]]
+    groups = {"the chain": chain, "reference models": [run for run in config["references"] if run not in chain]}
+    steps = {entry["run"]: entry["step"].replace("\n", " ") for entry in config["chain"]}
+    panels = {"TensorRT on the GPU": ["tensorrt_fp16", "tensorrt_int8"], "ONNX Runtime on the CPU": ["onnxruntime_fp32", "onnxruntime_int8"]}
+    figure, axes = new_figure(7.8, 3.6, columns=2, sharey=True)
+    for axis, (title, runtimes) in zip(axes, panels.items()):
+        measured = {}
+        for run, record in results.bench["models"].items():
+            times = [record["runtimes"][r]["latency_ms"]["median"] for r in runtimes if "error" not in record["runtimes"].get(r, {"error": None})]
+            score = results.value(run, split, "map50", "one_to_one")
+            if times and score is not None:
+                measured[run] = (times[0], score)
+        others = [run for run in measured if run not in chain and run not in groups["reference models"]]
+        axis.plot([measured[r][0] for r in others], [measured[r][1] for r in others], "o", color=CONTEXT, markersize=6,
+                  markeredgecolor="white", markeredgewidth=1.5, label="other variants")  # fmt: skip
+        for colour, (name, runs) in zip(SERIES, groups.items()):
+            runs = [run for run in runs if run in measured]
+            connected = LINE if name == "the chain" else {**LINE, "linestyle": "none"}
+            axis.plot([measured[r][0] for r in runs], [measured[r][1] for r in runs], color=colour, label=name, **connected)
+        for run, (x, y) in measured.items():
+            if run in others:
+                axis.annotate(config["labels"].get(run, run), (x, y), (-7, -2), textcoords="offset points", ha="right", va="top",
+                              fontsize=TINY - 1, color=MUTED)  # fmt: skip
+            else:
+                axis.annotate(steps.get(run, config["labels"].get(run, run)), (x, y), (7, 2), textcoords="offset points",
+                              fontsize=TINY - 1, color=INK)  # fmt: skip
+        axis.set_xscale("log")
+        axis.xaxis.set_major_locator(LogLocator(subs=(1, 2, 5)))
+        axis.xaxis.set_major_formatter(ScalarFormatter())
+        axis.xaxis.set_minor_locator(NullLocator())
+        axis.margins(x=0.22, y=0.12)
+        axis.set_xlabel("Median latency of one image (ms, logarithmic scale)", color=MUTED, fontsize=SMALL)
+        axis.set_title(title, fontsize=SMALL + 0.5, color=INK, loc="left")
+    axes[0].set_ylabel(f"mAP@0.5, one-to-one head, {split} split", color=MUTED, fontsize=SMALL)
+    axes[-1].legend(loc="lower right", frameon=False, fontsize=TINY, labelcolor=INK)
+    return figure
+
+
+def all_figures(results: Results, config: dict, folder: Path) -> list[Path]:
+    """Write every figure that the present result files allow as PNG and PDF, and return the PNG files."""
+    split = config["split"]
+    figures = {
+        "chain_per_class": chain_per_class(results, config, split),
+        "chain_training": chain_training(results, config),
+        "pruning_recovery": pruning_recovery(results, config),
+        "accuracy_vs_gflops": accuracy_vs_gflops(results, config),
+        "learning_rate": learning_rate(results, config),
+    }
+    if results.bench:
+        figures["latency"] = latency(results, config)
+        figures["accuracy_vs_latency"] = accuracy_vs_latency(results, config, split)
+    return [save(figure, folder / name, formats=("png", "pdf"))[0] for name, figure in figures.items()]

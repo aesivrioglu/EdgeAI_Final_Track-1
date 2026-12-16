@@ -29,6 +29,7 @@ Every number in this README, in the tables and in the figures will come from a f
 | `05_svd` | Writes convolutions of the pruned model as two smaller ones with a truncated SVD and fine-tunes each variant | [Colab](https://colab.research.google.com/github/aesivrioglu/EdgeAI_Final_Track-1/blob/main/notebooks/05_svd.ipynb), [Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/aesivrioglu/EdgeAI_Final_Track-1/blob/main/notebooks/05_svd.ipynb) |
 | `06_lsq_qat` | Quantizes the factorized model to 8 and 4 bits with learned step sizes (LSQ) and fine-tunes each variant | [Colab](https://colab.research.google.com/github/aesivrioglu/EdgeAI_Final_Track-1/blob/main/notebooks/06_lsq_qat.ipynb), [Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/aesivrioglu/EdgeAI_Final_Track-1/blob/main/notebooks/06_lsq_qat.ipynb) |
 | `07_benchmark_t4` | Measures size, latency, throughput, GPU memory, energy and accuracy of every model in PyTorch, TensorRT and ONNX Runtime | [Colab](https://colab.research.google.com/github/aesivrioglu/EdgeAI_Final_Track-1/blob/main/notebooks/07_benchmark_t4.ipynb), [Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/aesivrioglu/EdgeAI_Final_Track-1/blob/main/notebooks/07_benchmark_t4.ipynb) |
+| `08_figures` | Builds the tables and figures of the paper from the result files. Measures nothing, needs no GPU | [Colab](https://colab.research.google.com/github/aesivrioglu/EdgeAI_Final_Track-1/blob/main/notebooks/08_figures.ipynb), [Kaggle](https://kaggle.com/kernels/welcome?src=https://github.com/aesivrioglu/EdgeAI_Final_Track-1/blob/main/notebooks/08_figures.ipynb) |
 
 Each notebook clones this repository and installs it. Choose a T4 GPU first, unless the table says that none is needed. On Kaggle, also switch Internet on.
 
@@ -40,7 +41,7 @@ Long training runs use Kaggle. All reported measurements come from Google Colab 
 configs/        dataset and experiment files
 docs/           rules of the detection task
 notebooks/      Colab and Kaggle notebooks, they only call the package
-results/        JSON and CSV files written by the runs
+results/        JSON files written by the runs, and the tables and figures built from them
 src/edgedet/    the Python package
 tests/          CPU smoke tests
 ```

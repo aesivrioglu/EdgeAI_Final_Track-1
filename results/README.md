@@ -18,6 +18,8 @@ Each run writes JSON files into this folder. A file records the configuration, t
 | `svd/kaggle_val.json`, `svd/kaggle_test.json` | notebook 05 | accuracy of the three factorized variants after the fine-tuning, on both splits |
 | `quant/kaggle_variants.json` | notebook 06 | for each quantized variant: the bit widths of every layer, the number of weights at each bit width, and the accuracy right after the quantizers were put in, with new batch-normalization statistics and before any training |
 | `quant/kaggle_val.json`, `quant/kaggle_test.json` | notebook 06 | accuracy of the quantized variants after the fine-tuning, on both splits, computed by PyTorch with the quantizers in the model |
+| `tables/<name>.tex`, `tables/<name>.csv`, `tables/tables.md` | notebook 08 | the tables of the paper, built from the JSON files of this folder: each one as a LaTeX table and as CSV, and all of them in one Markdown file |
+| `figures/<name>.png`, `figures/<name>.pdf` | notebook 08 | the figures of the paper, built from the same files |
 
 The accuracy files hold both detection heads (`with_nms` and `one_to_one`) and three image sets: all images of the split, the VisDrone part and the landing-area part.
 
@@ -35,7 +37,9 @@ The three quantized variants ran on 16 Dec 2026 at commit `c64f579`, on a second
 
 Two more W8A8 runs followed on 16 Dec 2026 on the same account, each in a session of its own, 12 epochs each. `yolo26s_p20_svd80_w8a8_lowlr` repeats the W8A8 variant with `lr0` 0.001 in place of 0.01 and nothing else changed (commit `917823c`, 1.6 hours). `yolo26n_w8a8_lowlr` quantizes the directly trained YOLO26n with the same settings, the YOLO26m teacher included (commit `d29ce50`, 1.1 hours). The first W8A8 run stays in the files as the run with the recipe of the other stages. The `quant/` files now join four sessions by variant name. No value was changed.
 
-These are validation numbers from Kaggle with two T4 GPUs. The benchmark tables of the paper will be measured on Colab.
+The tables and figures were built on 16 Dec 2026 by notebook 08 on a laptop. It measures nothing and only reads the files above. The benchmark of notebook 07 has not run yet, so the size and benchmark tables and the latency figures are missing, and every accuracy in the tables comes from the Kaggle files.
+
+These are numbers from Kaggle with two T4 GPUs. The benchmark tables of the paper will be measured on Colab.
 
 ## Commit ids recorded before 14 Dec 2026
 

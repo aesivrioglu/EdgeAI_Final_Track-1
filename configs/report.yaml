@@ -1,0 +1,74 @@
+# Tables and figures of notebook 08 (edgedet.report). They are built from the
+# files under results/ only.
+
+# The benchmark files that are read: results/bench/<platform>.json and the two
+# accuracy files beside it. The numbers of the paper come from Colab.
+bench_platform: colab
+
+# The split of the main tables and figures. The weights of a run are chosen on
+# the validation split, so the test split is the fair number.
+split: test
+
+# Name of each run in the tables and figures.
+labels:
+  yolo26m: YOLO26m
+  yolo26s: YOLO26s
+  yolo26n: YOLO26n
+  yolo26s_kd: YOLO26s + KD
+  yolo26s_p10: Pruning 10 %
+  yolo26s_p20: Pruning 20 %
+  yolo26s_p30: Pruning 30 %
+  yolo26s_p40: Pruning 40 %
+  yolo26s_p50: Pruning 50 %
+  yolo26s_p60: Pruning 60 %
+  yolo26s_p20_svd90: SVD 0.90
+  yolo26s_p20_svd85: SVD 0.85
+  yolo26s_p20_svd80: SVD 0.80
+  yolo26s_p20_svd80_w8a8: LSQ W8A8, lr0 0.01
+  yolo26s_p20_svd80_w8a8_lowlr: LSQ W8A8
+  yolo26s_p20_svd80_w4a8: LSQ W4A8
+  yolo26s_p20_svd80_w4a4: LSQ W4A4
+  yolo26n_w8a8_lowlr: YOLO26n + LSQ W8A8
+
+# The chain of the paper: the student, then one run for each technique. `step`
+# is the short name of the step in a figure.
+chain:
+  - {run: yolo26s, step: YOLO26s}
+  - {run: yolo26s_kd, step: "+ KD"}
+  - {run: yolo26s_p20, step: "+ pruning\n20 %"}
+  - {run: yolo26s_p20_svd80, step: "+ SVD\n0.80"}
+  - {run: yolo26s_p20_svd80_w8a8_lowlr, step: "+ LSQ\nW8A8"}
+
+# Rows of the main accuracy table: the teacher, the chain, and the small model
+# that was trained directly, as trained and with 8 bits.
+main_table:
+  - yolo26m
+  - yolo26s
+  - yolo26s_kd
+  - yolo26s_p20
+  - yolo26s_p20_svd80
+  - yolo26s_p20_svd80_w8a8_lowlr
+  - yolo26n
+  - yolo26n_w8a8_lowlr
+
+# Models that the chain is compared with: the teacher and the small model that
+# was trained directly, as trained and with 8 bits.
+references: [yolo26m, yolo26n, yolo26n_w8a8_lowlr]
+
+# The model that the pruning steps start from (configs/prune.yaml).
+pruning_start: yolo26s_kd
+
+# The training runs that led to the last model of the chain, in their order.
+# The 20 % level was reached in two pruning steps.
+training_path:
+  - {run: yolo26s_kd, stage: Distillation}
+  - {run: yolo26s_p10, stage: "Pruning\n10 %"}
+  - {run: yolo26s_p20, stage: "Pruning 20 %"}
+  - {run: yolo26s_p20_svd80, stage: SVD 0.80}
+  - {run: yolo26s_p20_svd80_w8a8_lowlr, stage: LSQ W8A8}
+
+# The small model whose accuracy is drawn as a reference line.
+small_model: yolo26n
+
+# The two W8A8 runs that differ only in the learning rate.
+learning_rate_pair: [yolo26s_p20_svd80_w8a8, yolo26s_p20_svd80_w8a8_lowlr]

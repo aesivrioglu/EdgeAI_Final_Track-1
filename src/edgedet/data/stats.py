@@ -10,6 +10,7 @@ import yaml
 from PIL import Image
 
 from edgedet.data.boxes import read_labels
+from edgedet.utils.plots import GRID, INK, MUTED, SERIES, save, style
 
 SOURCES = ("visdrone", "landing")
 # COCO calls a box small below 32 x 32 pixels. Aerial people are smaller still, hence the extra step at 16.
@@ -71,17 +72,8 @@ def summarize(table: dict, names: dict[int, str], resolutions: tuple[int, ...] =
     return summary
 
 
-# The first three colours stay distinguishable for colour-blind readers. Text stays in grey tones.
-COLORS = {"train": "#257de0", "val": "#f47230", "test": "#00b894"}
-INK, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
-
-
-def _style(axis) -> None:
-    for side in ("top", "right", "left"):
-        axis.spines[side].set_visible(False)
-    axis.spines["bottom"].set_color(GRID)
-    axis.tick_params(which="both", colors=MUTED, length=0, labelsize=9)
-    axis.set_axisbelow(True)
+# One colour for each split, from the colours shared by all figures.
+COLORS = dict(zip(("train", "val", "test"), SERIES))
 
 
 def plot_class_counts(summary: dict, names: dict[int, str], path: Path) -> None:
@@ -103,9 +95,9 @@ def plot_class_counts(summary: dict, names: dict[int, str], path: Path) -> None:
     axis.tick_params(axis="y", labelcolor=INK)
     axis.set_xlabel("Boxes (logarithmic scale)", color=MUTED, fontsize=9)
     axis.grid(axis="x", color=GRID, linewidth=0.8)
-    _style(axis)
+    style(axis)
     axis.legend(loc="upper center", bbox_to_anchor=(0.5, 1.18), ncols=3, frameon=False, fontsize=9, labelcolor=INK)
-    _save(figure, path)
+    save(figure, path)
 
 
 def plot_box_sizes(table: dict, names: dict[int, str], path: Path, split: str = "train", imgsz: int = 960) -> None:
@@ -124,20 +116,12 @@ def plot_box_sizes(table: dict, names: dict[int, str], path: Path, split: str = 
         median = f"median {np.median(side):.0f} px" if len(side) else "no boxes"
         axis.set_title(f"{name}, {median}", fontsize=9.5, color=INK, loc="left")
         axis.grid(axis="y", color=GRID, linewidth=0.8)
-        _style(axis)
+        style(axis)
     axes[0].set_ylabel("Share of boxes (%)", color=MUTED, fontsize=9)
     axes[0].annotate("32 px", (32, 0.96), (4, 0), xycoords=("data", "axes fraction"), textcoords="offset points",
                      fontsize=8, color=MUTED, va="top")  # fmt: skip
     figure.supxlabel(f"Square root of the box area at {imgsz} px input", color=MUTED, fontsize=9)
-    _save(figure, path)
-
-
-def _save(figure, path: Path) -> None:
-    import matplotlib.pyplot as plt
-
-    path.parent.mkdir(parents=True, exist_ok=True)
-    figure.savefig(path, dpi=200, facecolor="white")
-    plt.close(figure)
+    save(figure, path)
 
 
 # Box colours of the sample grids in BGR: vehicle green, human yellow, UAP blue, UAI red.
