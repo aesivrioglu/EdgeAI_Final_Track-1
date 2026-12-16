@@ -95,15 +95,17 @@ def draw(image: np.ndarray, boxes: np.ndarray, classes: np.ndarray, landing: np.
     """Return a copy of the frame with the boxes and their states drawn in.
 
     Moving vehicles and unsuitable areas are red, stationary vehicles yellow,
-    suitable areas green and people white.
+    suitable areas green and people white. A landing area and a moving vehicle
+    get their state as text. The other boxes stay without text, so that a
+    crowded frame remains readable.
     """
     picture = image.copy()
     thickness = max(2, round(max(image.shape[:2]) / 600))
     for box, cls, landing_state, motion_state in zip(boxes, classes, landing, motion):
         if cls == VEHICLE:
-            text, colour = ("vehicle moving", RED) if motion_state == MOVING else ("vehicle", YELLOW)
+            text, colour = ("moving", RED) if motion_state == MOVING else ("", YELLOW)
         elif cls == HUMAN:
-            text, colour = "human", WHITE
+            text, colour = "", WHITE
         else:
             name = "UAP" if cls == UAP else "UAI"
             text, colour = (f"{name} suitable", GREEN) if landing_state == SUITABLE else (f"{name} not suitable", RED)

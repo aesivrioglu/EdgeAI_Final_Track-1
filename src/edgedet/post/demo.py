@@ -109,11 +109,16 @@ def with_states(sequence: Iterable[Detection], config: dict) -> Iterator[tuple]:
 
 
 def contact_sheet(frames: list[tuple], columns: int = 2, width: int = 640) -> np.ndarray:
-    """Draw the states into the given frames and put the pictures side by side, `columns` in a row."""
+    """Draw the states into the given frames and put the pictures side by side, `columns` in a row.
+
+    Each frame is reduced to `width` pixels first and drawn then, so that the
+    text keeps a readable size.
+    """
     pictures = []
     for image, boxes, classes, landing, motion in frames:
-        drawn = draw(image, boxes, classes, landing, motion)
-        pictures.append(cv2.resize(drawn, (width, round(width * drawn.shape[0] / drawn.shape[1]))))
+        scale = width / image.shape[1]
+        small = cv2.resize(image, (width, round(scale * image.shape[0])), interpolation=cv2.INTER_AREA)
+        pictures.append(draw(small, np.asarray(boxes, dtype=float) * scale, classes, landing, motion))
     height = max(picture.shape[0] for picture in pictures)
     blank = np.full((height, width, 3), 255, dtype=np.uint8)
     rows = []
