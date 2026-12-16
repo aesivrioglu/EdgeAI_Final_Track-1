@@ -270,7 +270,7 @@ def test_an_8_bit_model_exports_with_qdq_nodes_and_a_4_bit_model_is_refused(tmp_
 
 
 def test_a_tagged_variant_has_its_own_name_and_options(ws, tmp_path):
-    """A pair with a tag is a run of its own. Its options replace the shared ones."""
+    """A pair with a tag is a run of its own. Its options replace the shared ones, and it can name its own start."""
     import dataclasses
 
     import yaml
@@ -283,14 +283,17 @@ def test_a_tagged_variant_has_its_own_name_and_options(ws, tmp_path):
         "schemes": [
             {"weights": 8, "activations": 8},
             {"weights": 8, "activations": 8, "tag": "lowlr", "options": {"lr0": 0.001, "warmup_epochs": 0}},
+            {"weights": 8, "activations": 8, "start": "small", "tag": "lowlr", "options": {"lr0": 0.001}},
         ],
         "options": {"epochs": 12, "warmup_epochs": 1},
     }
     (configs / "quant.yaml").write_text(yaml.safe_dump(config))
     ws = dataclasses.replace(ws, repo=tmp_path)
 
-    shared, tagged = variants.load_variants(ws)
+    shared, tagged, other = variants.load_variants(ws)
     assert (shared.name, tagged.name) == ("start_w8a8", "start_w8a8_lowlr")
+    assert (other.name, other.start) == ("small_w8a8_lowlr", "small")  # a pair with a start of its own
+    assert other.options == {"epochs": 12, "warmup_epochs": 1, "lr0": 0.001, "dis": 6.0}
     assert shared.options == {"epochs": 12, "warmup_epochs": 1, "dis": 6.0}
     assert tagged.options == {"epochs": 12, "warmup_epochs": 0, "lr0": 0.001, "dis": 6.0}
     assert (tagged.weight_bits, tagged.activation_bits, tagged.start) == (8, 8, "start")

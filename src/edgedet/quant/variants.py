@@ -10,8 +10,11 @@ A pair can also carry a `tag` and its own training `options`. Such a variant
 is trained with other settings than the shared ones, and the tag is added to
 its name, for example yolo26s_p20_svd80_w8a8_lowlr.
 
-The variants do not build on each other. All of them start from the same
-model, so they can run in any order and in separate sessions.
+A pair can name its own `start` as well. This quantizes another model with the
+same code, for example the directly trained YOLO26n: yolo26n_w8a8_lowlr.
+
+The variants do not build on each other, so they can run in any order and in
+separate sessions.
 
 The files of a variant are kept in its run folder, runs/train/<name>/:
 
@@ -62,13 +65,14 @@ def load_variants(ws: Workspace) -> list[Variant]:
     """Return the variants that configs/quant.yaml describes.
 
     The options of a variant are the shared `options`, overwritten by the
-    `options` of its own pair if it has any.
+    `options` of its own pair if it has any. A pair without a `start` of its
+    own quantizes the shared `start`.
     """
     config = load_config(ws)
-    start = config["start"]
     variants = []
     for scheme in config["schemes"]:
         w, a = scheme["weights"], scheme["activations"]
+        start = scheme.get("start", config["start"])
         name = f"{start}_w{w}a{a}"
         if scheme.get("tag"):
             name += f"_{scheme['tag']}"

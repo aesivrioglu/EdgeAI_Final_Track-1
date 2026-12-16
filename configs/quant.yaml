@@ -31,11 +31,18 @@ dis: 6.0 # weight of the distillation loss, as in configs/kd.yaml
 # close to the unquantized one, so it is trained gently: lr0 ten times smaller,
 # everything else as in the shared options. The tag is added to the name of
 # the run (edgedet.quant.variants).
+#
+# Added on 16 Dec 2026: the directly trained YOLO26n with 8 bits, by the same
+# code and with the same settings as the W8A8 run above (teacher included).
+# The paper compares the compressed YOLO26s with YOLO26n. The last model of
+# the chain has 8 bits, so YOLO26n is measured with 8 bits too. A pair with a
+# `start` of its own quantizes that run and not the shared `start`.
 schemes:
   - {weights: 8, activations: 8}
   - {weights: 4, activations: 8}
   - {weights: 4, activations: 4}
   - {weights: 8, activations: 8, tag: lowlr, options: {lr0: 0.001}}
+  - {weights: 8, activations: 8, start: yolo26n, tag: lowlr, options: {lr0: 0.001}}
 
 # Training images for the first activation steps and for the new
 # batch-normalization statistics.
