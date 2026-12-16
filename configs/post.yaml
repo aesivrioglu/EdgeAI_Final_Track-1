@@ -1,0 +1,41 @@
+# Vehicle motion state and landing-area suitability (edgedet.post).
+# The rules of the specification are summarized in docs/mission1_rules.md.
+# Lengths are relative, so the same values hold for Full HD and 4K frames.
+
+landing:
+  # A landing area whose box comes this close to the image border is cut by the
+  # frame and cannot be suitable. Share of the longer side of the image.
+  edge_margin: 0.004
+  # The disc is the ellipse inside the box of the area. Its radii are made
+  # larger by this share, so that an object right beside the disc counts as
+  # being on it (Figure 11 of the specification).
+  grow: 0.05
+
+camera:
+  # The two frames are compared at this size of their longer side.
+  long_side: 640
+  # Number of ORB points for each frame.
+  max_points: 1500
+  # Fewer matched points than this give no camera motion for the frame.
+  min_points: 30
+  # A pair of points agrees with the homography if it misses by less than this
+  # many pixels of the reduced frame.
+  ransac_px: 3.0
+
+motion:
+  # Number of frames over which the shift of a vehicle is measured. The
+  # competition video has 7.5 frames per second, so 4 frames are about half a
+  # second.
+  window: 4
+  # A vehicle is moving if its centre has shifted on the ground by at least this
+  # share of its box size within the window. For a car of 4.5 m by 1.8 m seen
+  # from above this is about 0.7 m in half a second, or 5 km/h.
+  min_shift: 0.25
+  # A box continues a track if its centre is within this many box sizes of the
+  # place where the track was last seen.
+  max_jump: 1.5
+  # A track without a box is kept for this many frames.
+  max_missed: 3
+  # A vehicle box this close to the image border is cut by the frame and is not
+  # used to measure the shift. Share of the longer side of the image.
+  edge_margin: 0.004

@@ -44,7 +44,7 @@ The disc drawings are from earlier years and the specification calls them repres
 
 ## What this means for our work
 
-- The compression study reports plain detection mAP@0.5 on the four classes, because the four techniques act on the detector. The states are produced in `edgedet.post` and evaluated separately.
+- The compression study reports plain detection mAP@0.5 on the four classes, because the four techniques act on the detector. The states are produced in `edgedet.post` from the boxes and the frames. Our data has no labels for the states, so their accuracy is not measured.
 - VisDrone `pedestrian` and `people` map to Human, except for riders. VisDrone labels riders and their vehicles as separate boxes, so the conversion has to find and remove the rider boxes.
 - VisDrone `bicycle` is not a motor vehicle, but the rider rule treats a bicycle and its rider as one Vehicle. Provisional choice: Vehicle.
 - VisDrone has no trains and no ships, and many of its images are oblique and not at 70 to 90 degrees. Both are limitations to state in the paper.
