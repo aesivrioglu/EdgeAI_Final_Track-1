@@ -24,6 +24,7 @@ labels:
   yolo26s_p40: Pruning 40 %
   yolo26s_p50: Pruning 50 %
   yolo26s_p60: Pruning 60 %
+  yolo26s_p20_noteacher: Pruning 20 %, no teacher
   yolo26s_p20_svd90: SVD 0.90
   yolo26s_p20_svd85: SVD 0.85
   yolo26s_p20_svd80: SVD 0.80
@@ -75,3 +76,24 @@ small_model: yolo26n
 
 # The two W8A8 runs that differ only in the learning rate.
 learning_rate_pair: [yolo26s_p20_svd80_w8a8, yolo26s_p20_svd80_w8a8_lowlr]
+
+# Pairs of runs whose difference in accuracy gets a confidence interval
+# (edgedet.bench.intervals, notebook 07). The difference is the first run minus
+# the second.
+intervals:
+  # The last model of the chain against the small model trained directly.
+  - [yolo26s_p20_svd80_w8a8_lowlr, yolo26n_w8a8_lowlr]
+  - [yolo26s_p20_svd80_w8a8_lowlr, yolo26n]
+  # What each step of the chain changes.
+  - [yolo26s_kd, yolo26s]
+  - [yolo26s_p20, yolo26s_kd]
+  - [yolo26s_p20_svd80, yolo26s_p20]
+  - [yolo26s_p20_svd80_w8a8_lowlr, yolo26s_p20_svd80]
+  # The teacher in the fine-tuning after pruning.
+  - [yolo26s_p20, yolo26s_p20_noteacher]
+  # One more pruning step against the factorization, and the small model
+  # against the compressed one of the same latency.
+  - [yolo26s_p40, yolo26s_p20_svd80]
+  - [yolo26n, yolo26s_p60]
+  # What 8 bits cost the small model.
+  - [yolo26n_w8a8_lowlr, yolo26n]

@@ -143,6 +143,25 @@ def test_the_benchmark_adds_its_tables_and_figures(ws, read, config, tmp_path):
     assert [path.name for path in pictures][-2:] == ["latency.png", "accuracy_vs_latency.png"]
 
 
+def test_the_intervals_add_their_tables(ws, config, tmp_path):
+    """A made-up file of resampled accuracies gives one table for all images and one for the VisDrone part."""
+    source = tmp_path / "results"
+    shutil.copytree(ws.repo / "results", source, ignore=shutil.ignore_patterns("*.jpg", "*.png", "*.pdf", "figures", "tables", "bench"))
+    first, second = config["intervals"][0]
+    values = lambda centre: {"map50": centre, "resamples": [centre - 0.01, centre, centre + 0.01, centre + 0.02]}  # noqa: E731
+    record = lambda centre: {head: {"all": values(centre), "visdrone": values(centre - 0.2)} for head in ("with_nms", "one_to_one")}  # noqa: E731
+    measured = {"settings": {"split": "test", "resamples": 4, "seed": 0}, "models": {first: record(0.77), second: record(0.75)}}
+    (source / "bench").mkdir()
+    (source / "bench" / "intervals.json").write_text(json.dumps(measured), encoding="utf-8")
+
+    _, made, _ = build(source, tmp_path / "out", {**config, "bench_platforms": NO_BENCHMARK})
+    assert [table.name for table in made][-2:] == ["intervals_all", "intervals_visdrone"]
+    # Both runs move together in every draw, so their difference is the same in all of them. The other pairs are not measured.
+    expected = [["+ LSQ W8A8", "YOLO26n + LSQ W8A8", "+0.020", "+0.020 to +0.020", "+0.020", "+0.020 to +0.020"]]
+    assert made[-2].rows == made[-1].rows == expected
+    assert "all images of the test split" in made[-2].caption and "the visdrone images of the test split" in made[-1].caption
+
+
 def test_the_committed_tables_are_up_to_date(ws, config, tmp_path):
     """results/tables/ holds what the committed result files give. Run notebook 08 again if this fails."""
     build(ws.repo / "results", tmp_path, config)

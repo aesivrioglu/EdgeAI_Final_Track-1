@@ -29,6 +29,16 @@ cpu: {warmup: 3, iterations: 30, seconds: 20}
 # 18 runs of `models` and `accuracy_only`.
 release: https://github.com/aesivrioglu/EdgeAI_Final_Track-1/releases/download/weights-v1
 
+# Confidence intervals of the accuracy (edgedet.bench.intervals). A model is
+# validated once more on `split` and the detections of every image are kept.
+# The images are then drawn again `resamples` times with replacement, and the
+# mAP@0.5 is computed for each draw. The seed fixes the draws, so every model
+# is measured on the same ones. The models are those of the pairs under
+# `intervals` in configs/report.yaml. The values do not depend on the machine:
+# notebook 07 measures only the models that results/bench/intervals.json of
+# the repository does not hold yet.
+intervals: {split: test, resamples: 1000, seed: 0}
+
 # Training runs to measure, in the order of the tables. A run without weights
 # is left out and named in the output of the notebook.
 models:

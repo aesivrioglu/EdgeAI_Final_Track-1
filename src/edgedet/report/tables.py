@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from edgedet.bench.intervals import compare
 from edgedet.report.results import CLASSES, Results
 
 MISSING = "-"
@@ -295,6 +296,34 @@ def benchmark(results: Results, config: dict) -> Table | None:
     return Table("benchmark", caption, columns, rows)
 
 
+def intervals(results: Results, config: dict, part: str) -> Table | None:
+    """How sure the differences between pairs of runs are, or None before the intervals are measured.
+
+    part: "all" for all images of the split, or the name of one source, for example "visdrone".
+    """
+    measured = results.intervals
+    if not measured:
+        return None
+    rows = []
+    for first, second in config["intervals"]:
+        if first in measured["models"] and second in measured["models"]:
+            row = [label(first, config), label(second, config)]
+            for head in ("with_nms", "one_to_one"):
+                compared = compare(measured, first, second, head, part)
+                row += [f"{compared['difference']:+.3f}", f"{compared['low']:+.3f} to {compared['high']:+.3f}"]
+            rows.append(row)
+    settings = measured["settings"]
+    images = "all images" if part == "all" else f"the {part} images"
+    columns = ["First model", "Second model", "Difference", "95 % interval", "Difference (1:1)", "95 % interval (1:1)"]
+    caption = (
+        f"Difference in mAP@0.5 between two models on {images} of the {settings['split']} split, first minus second. "
+        f"The interval holds 95 % of the differences when the images are drawn again {settings['resamples']:,} times "
+        "with replacement, with the same draws for both models. An interval that includes zero means that these images "
+        "do not separate the two models. The intervals cover the choice of the images, not a second training run."
+    )
+    return Table(f"intervals_{part}", caption, columns, rows)
+
+
 def all_tables(results: Results, config: dict) -> list[Table]:
     """Return every table that the present result files allow."""
     split = config["split"]
@@ -309,5 +338,7 @@ def all_tables(results: Results, config: dict) -> list[Table]:
         dataset(results),
         sizes(results, config),
         benchmark(results, config),
+        intervals(results, config, "all"),
+        intervals(results, config, "visdrone"),
     ]
     return [table for table in tables if table is not None]

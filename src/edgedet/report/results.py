@@ -46,6 +46,7 @@ class Results:
     dataset: results/data/dataset.json.
     bench: the benchmark file of notebook 07, or an empty dict if it has not run yet.
     bench_platform: the platform of that file, for example "colab", or None.
+    intervals: results/bench/intervals.json, the resampled accuracy of some runs, or an empty dict.
     """
 
     accuracy: dict = field(default_factory=dict)
@@ -57,6 +58,7 @@ class Results:
     dataset: dict = field(default_factory=dict)
     bench: dict = field(default_factory=dict)
     bench_platform: str | None = None
+    intervals: dict = field(default_factory=dict)
 
     def value(self, run: str, split: str, key: str = "map50", head: str = "with_nms", part: str = "all") -> float | None:
         """Return one accuracy value of a run, or None if it was not measured."""
@@ -101,4 +103,5 @@ def load(folder: Path, bench_platforms: list[str]) -> Results:
         results.quant.update(read_json(file))
     results.dataset = read_json(folder / "data" / "dataset.json")
     results.bench = read_json(folder / "bench" / f"{results.bench_platform}.json")
+    results.intervals = read_json(folder / "bench" / "intervals.json")
     return results
