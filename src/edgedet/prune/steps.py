@@ -23,11 +23,16 @@ The files of a stage are kept in its run folder, runs/train/<name>/:
 
 A stage that has these files is not repeated, so the chain can be continued in
 a new session.
+
+`control` trains one stage a second time without the teacher. The chain uses
+the distillation loss in every fine-tuning, so only such a run shows what the
+teacher adds.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import shutil
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import yaml
@@ -113,6 +118,28 @@ def fine_tune(stage: Stage, data_yaml: Path, ws: Workspace, deadline: float | No
     parameters = read_json(ws.runs / "train" / stage.name / "pruning.json")["after"]["parameters"]
     teacher = load_config(ws)["teacher"]
     return shared.fine_tune(stage.name, stage.options, teacher, parameters, data_yaml, ws, deadline)
+
+
+def control(data_yaml: Path, ws: Workspace, deadline: float | None = None) -> tuple[Stage, dict]:
+    """Train one level again without the teacher. Return its stage and the record of the run.
+
+    configs/prune.yaml names the level and the tag of the run under `control`.
+    The run starts from start.pt of the stage with that level and has its
+    options, so the two runs differ only in the teacher. The weight of the
+    distillation loss is left out of the options, because there is no such loss.
+    """
+    config = load_config(ws)
+    twin = next(stage for stage in load_stages(ws) if stage.level == config["control"]["level"])
+    pruning = prune(twin, data_yaml, ws)  # start.pt of the stage: found in its run folder, or written again
+    options = {key: value for key, value in twin.options.items() if key != "dis"}
+    stage = replace(twin, name=f"{twin.name}_{config['control']['tag']}", options=options)
+
+    start = shared.start_weights(stage.name, ws)
+    if not start.is_file():
+        start.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(shared.start_weights(twin.name, ws), start)
+    record = shared.fine_tune(stage.name, stage.options, None, pruning["after"]["parameters"], data_yaml, ws, deadline)
+    return stage, record
 
 
 def summary(stages: list[Stage], ws: Workspace) -> dict:

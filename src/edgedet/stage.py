@@ -55,7 +55,7 @@ def save_start(model, name: str, data_yaml: Path, ws: Workspace, calibration_ima
 def fine_tune(
     name: str,
     options: dict,
-    teacher: str,
+    teacher: str | None,
     parameters: int,
     data_yaml: Path,
     ws: Workspace,
@@ -63,6 +63,7 @@ def fine_tune(
 ) -> dict:
     """Train the changed model of the run `name` with `teacher` and return the record of the run.
 
+    teacher: name of the finished run that guides the training. None trains without a teacher.
     parameters: the parameter count of the changed model, for `check_size` after the last epoch.
 
     The run can stop before `deadline` and continue in the next session, like every other run.

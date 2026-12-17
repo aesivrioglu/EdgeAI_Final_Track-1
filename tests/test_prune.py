@@ -258,6 +258,7 @@ def test_the_chain_prunes_and_trains_stage_after_stage(ws, tmp_path):
         "calibration_images": 4,
         "options": {"warmup_epochs": 0},
         "finetune": {"between": {"epochs": 1, "close_mosaic": 0}, "reported": {"epochs": 2, "close_mosaic": 1}},
+        "control": {"level": 20, "tag": "noteacher"},
     }
     (configs / "prune.yaml").write_text(yaml.safe_dump(config))
     ws = dataclasses.replace(ws, repo=tmp_path)
@@ -271,9 +272,9 @@ def test_the_chain_prunes_and_trains_stage_after_stage(ws, tmp_path):
         ("test_chain_p10", "test_chain_start", False, 1),
         ("test_chain_p20", "test_chain_p10", True, 2),
     ]
-    for stage in stages:
-        shutil.rmtree(ws.runs / "train" / stage.name, ignore_errors=True)
-        (ws.results / "train" / f"{stage.name}.json").unlink(missing_ok=True)
+    for name in [stage.name for stage in stages] + ["test_chain_p20_noteacher"]:
+        shutil.rmtree(ws.runs / "train" / name, ignore_errors=True)
+        (ws.results / "train" / f"{name}.json").unlink(missing_ok=True)
 
     sizes = []
     for stage in stages:
@@ -297,6 +298,17 @@ def test_the_chain_prunes_and_trains_stage_after_stage(ws, tmp_path):
     assert shapes(final) == shapes(one_shot)
 
     assert list(steps.summary(stages, ws)) == ["test_chain_p10", "test_chain_p20"]
+
+    # The control trains the start weights of the 20 % stage again, with the same options and no teacher.
+    control, record = steps.control(data, ws)
+    assert control.name == "test_chain_p20_noteacher"
+    assert control.options == {key: value for key, value in stages[1].options.items() if key != "dis"}
+    assert (record["epochs_done"], record["finished"]) == (2, True)
+    assert record["run"]["keep_model"] and record["run"]["teacher"] is None
+    start = lambda name: (ws.runs / "train" / name / "start.pt").read_bytes()
+    assert start(control.name) == start("test_chain_p20")
+    assert shapes(YOLO(train.best_weights(control.name, ws)).model) == shapes(one_shot)
+
     with pytest.raises(RuntimeError, match="parameters after training"):
         shutil.copyfile(YOLO("yolo26n.pt").ckpt_path, train.best_weights("test_chain_p20", ws))
         check_size("test_chain_p20", sizes[1]["after"]["parameters"], ws)

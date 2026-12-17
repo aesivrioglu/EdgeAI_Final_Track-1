@@ -47,3 +47,11 @@ options:
 finetune:
   between: { epochs: 6, close_mosaic: 0 }
   reported: { epochs: 20, close_mosaic: 3 }
+
+# Control run for the distillation loss, added on 17 Dec 2026. Every stage of
+# the chain is fine-tuned with the teacher, so the chain alone cannot show what
+# the teacher adds to the recovery. One reported level is therefore trained a
+# second time: from the same pruned start weights (start.pt of its stage), with
+# the same options, and without the teacher. The tag is added to the name of
+# the run: yolo26s_p20_noteacher.
+control: { level: 20, tag: noteacher }

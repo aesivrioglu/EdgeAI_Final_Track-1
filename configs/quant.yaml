@@ -37,12 +37,20 @@ dis: 6.0 # weight of the distillation loss, as in configs/kd.yaml
 # The paper compares the compressed YOLO26s with YOLO26n. The last model of
 # the chain has 8 bits, so YOLO26n is measured with 8 bits too. A pair with a
 # `start` of its own quantizes that run and not the shared `start`.
+#
+# Added on 17 Dec 2026: the two 4-bit variants with the smaller learning rate
+# as well. With lr0 0.01 the training losses of all three variants rose during
+# the mosaic epochs, and the smaller learning rate removed this for W8A8. With
+# these two runs the three bit widths are compared at one learning rate, and
+# the paper can separate what 4 bits cost from what the learning rate cost.
 schemes:
   - {weights: 8, activations: 8}
   - {weights: 4, activations: 8}
   - {weights: 4, activations: 4}
   - {weights: 8, activations: 8, tag: lowlr, options: {lr0: 0.001}}
   - {weights: 8, activations: 8, start: yolo26n, tag: lowlr, options: {lr0: 0.001}}
+  - {weights: 4, activations: 8, tag: lowlr, options: {lr0: 0.001}}
+  - {weights: 4, activations: 4, tag: lowlr, options: {lr0: 0.001}}
 
 # Training images for the first activation steps and for the new
 # batch-normalization statistics.
