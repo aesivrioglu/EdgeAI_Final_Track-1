@@ -418,10 +418,18 @@ def accuracy_vs_size(results: Results, config: dict, split: str) -> Figure:
 
     The storage counts every weight at its bit width. The operations are those of the deployed model at the
     image size of the benchmark. The counter does not know integer operations, so a quantized model has the
-    operations of the model it was made from.
+    operations of the model it was made from. A quantized variant that the benchmark did not measure takes the
+    size of the measured variant with the same start and bit widths.
     """
     imgsz = results.bench["settings"]["imgsz"]
     sizes = {run: record["size"]["deployed"] for run, record in results.bench["models"].items()}
+    # A quantized variant that was trained again with other options has the layers and the bit widths of
+    # the variant with the same start and bits, so the size that the benchmark measured for that one is its size.
+    for run, variant in results.quant.items():
+        same = [other for other, v in results.quant.items() if other in sizes
+                and (v["start"], v["weight_bits"], v["activation_bits"]) == (variant["start"], variant["weight_bits"], variant["activation_bits"])]  # fmt: skip
+        if run not in sizes and same:
+            sizes[run] = sizes[same[0]]
     panels = {
         "Storage of the weights": ("megabytes", "MB"),
         "Operations for one image": (f"gflops_{imgsz}", f"GFLOPs at {imgsz} px"),

@@ -133,9 +133,9 @@ def test_the_benchmark_adds_its_tables_and_figures(ws, read, config, tmp_path):
     rows = {row[0]: row[1:] for row in summary.rows}
     assert rows["YOLO26s"][1:] == ["40.00", "22.5", "8.00", "125", "300", "0.480", "400"]
     assert rows["YOLO26n"] == ["0.747", "10.00", "22.5", "-", "-", "-", "-", "400"]
-    assert rows["LSQ W8A8"][3:] == ["6.00", "167", "300", "0.360", "500"] and rows["LSQ W4A4"][3:] == ["-"] * 5
+    assert rows["LSQ W8A8"][3:] == ["6.00", "167", "300", "0.360", "500"] and rows["LSQ W4A4, lr0 0.01"][3:] == ["-"] * 5
     assert summary.latex().startswith("\\begin{table*}") and summary.latex().rstrip().endswith("\\end{table*}")
-    assert [row[0] for row in sizes.rows] == ["YOLO26s", "YOLO26n", "LSQ W8A8", "LSQ W4A4"]
+    assert [row[0] for row in sizes.rows] == ["YOLO26s", "YOLO26n", "LSQ W8A8", "LSQ W4A4, lr0 0.01"]
     assert sizes.rows[2][1] == "8 / 8"
     # The failed measurement and the 4-bit model have no row.
     assert [(row[0], row[1]) for row in benchmark.rows] == [

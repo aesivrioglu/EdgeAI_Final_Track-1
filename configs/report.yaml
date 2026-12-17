@@ -30,8 +30,10 @@ labels:
   yolo26s_p20_svd80: SVD 0.80
   yolo26s_p20_svd80_w8a8: LSQ W8A8, lr0 0.01
   yolo26s_p20_svd80_w8a8_lowlr: LSQ W8A8
-  yolo26s_p20_svd80_w4a8: LSQ W4A8
-  yolo26s_p20_svd80_w4a4: LSQ W4A4
+  yolo26s_p20_svd80_w4a8: LSQ W4A8, lr0 0.01
+  yolo26s_p20_svd80_w4a8_lowlr: LSQ W4A8
+  yolo26s_p20_svd80_w4a4: LSQ W4A4, lr0 0.01
+  yolo26s_p20_svd80_w4a4_lowlr: LSQ W4A4
   yolo26n_w8a8_lowlr: YOLO26n + LSQ W8A8
 
 # The chain of the paper: the student, then one run for each technique. `step`
@@ -81,10 +83,11 @@ learning_rate_pair: [yolo26s_p20_svd80_w8a8, yolo26s_p20_svd80_w8a8_lowlr]
 # same pruned start weights with the teacher and without it (configs/prune.yaml).
 teacher_control: [yolo26s_p20, yolo26s_p20_noteacher]
 
-# Runs that were trained again with a smaller learning rate. The first run has
-# the same cost as the second one and a lower accuracy. It stays in the tables
-# and is left out of the trade-off figures.
-trained_again: [yolo26s_p20_svd80_w8a8]
+# The quantized runs with lr0 0.01, the learning rate of the other stages. Each
+# bit width was trained again with lr0 0.001, the learning rate of the 8-bit
+# model of the chain. The trade-off figures show the three bit widths at that
+# one learning rate and leave these runs out. The tables show both.
+trained_again: [yolo26s_p20_svd80_w8a8, yolo26s_p20_svd80_w4a8, yolo26s_p20_svd80_w4a4]
 
 # Pairs of runs whose difference in accuracy gets a confidence interval
 # (edgedet.bench.intervals, notebook 07). The difference is the first run minus
