@@ -24,6 +24,8 @@ intervals are rather too narrow for the two landing classes.
 from __future__ import annotations
 
 import hashlib
+import json
+import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -37,7 +39,7 @@ from edgedet.bench.run import find_weights, load_config
 from edgedet.train import load_settings
 from edgedet.utils.env import git_commit
 from edgedet.utils.paths import Workspace
-from edgedet.utils.records import read_json, write_json
+from edgedet.utils.records import read_json
 
 HEADS = {"with_nms": {}, "one_to_one": {"nms": False}}  # options for Ultralytics, as in edgedet.bench.accuracy.both_heads
 RECALL_POINTS = np.linspace(0, 1, 101)  # the recall values at which Ultralytics reads the precision
@@ -206,6 +208,19 @@ def interval(values: np.ndarray, level: float = 0.95) -> tuple[float, float]:
     return float(low), float(high)
 
 
+def write_results(path: Path, results: dict) -> Path:
+    """Write the result file of the intervals.
+
+    It holds a thousand values for each model, head and part. A list of
+    numbers is therefore written on one line and not with one number on each.
+    """
+    text = json.dumps(results, indent=1, ensure_ascii=False)
+    text = re.sub(r"\[\s+([^\[\]{}]*?)\s+\]", lambda found: "[" + re.sub(r"\s+", " ", found.group(1)) + "]", text)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text + "\n", encoding="utf-8", newline="\n")
+    return path
+
+
 def settings_of(ws: Workspace) -> dict:
     """Return the settings of the intervals from configs/bench.yaml: split, number of resamples and seed."""
     config = load_config(ws)["intervals"]
@@ -257,7 +272,7 @@ def measure(name: str, data_yaml: Path, ws: Workspace, results: dict) -> dict | 
             value, values = bootstrap(found, times, source)
             record[head][part] = {"map50": round(value, 5), "resamples": [round(float(v), 4) for v in values]}
     results["models"][name] = record
-    write_json(ws.results / "bench" / "intervals.json", results)
+    write_results(ws.results / "bench" / "intervals.json", results)
     return record
 
 

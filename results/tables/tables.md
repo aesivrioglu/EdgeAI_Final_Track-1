@@ -221,3 +221,37 @@ Benchmark at 960 px and batch 1, measured on Colab, Tesla T4, Intel(R) Xeon(R) C
 | LSQ W8A8 | ONNX Runtime INT8 | 435.49 | 803.68 | 2.1 | - | - | - |
 | YOLO26n + LSQ W8A8 | TensorRT INT8 | 3.79 | 3.87 | 261.7 | 160 | 66.5 | 0.254 |
 | YOLO26n + LSQ W8A8 | ONNX Runtime INT8 | 297.84 | 607.27 | 2.9 | - | - | - |
+
+## intervals_all
+
+Difference in mAP@0.5 between two models on all images of the test split, first minus second. The interval holds 95 % of the differences when the images are drawn again 1,000 times with replacement, with the same draws for both models. An interval that includes zero means that these images do not separate the two models. The intervals cover the choice of the images, not a second training run.
+
+| First model | Second model | Difference | 95 % interval | Difference (1:1) | 95 % interval (1:1) |
+|:---|---:|---:|---:|---:|---:|
+| LSQ W8A8 | YOLO26n + LSQ W8A8 | +0.016 | +0.013 to +0.021 | +0.023 | +0.016 to +0.027 |
+| LSQ W8A8 | YOLO26n | +0.011 | +0.008 to +0.015 | +0.015 | +0.010 to +0.019 |
+| YOLO26s + KD | YOLO26s | +0.003 | +0.000 to +0.008 | +0.008 | +0.003 to +0.011 |
+| Pruning 20 % | YOLO26s + KD | -0.021 | -0.025 to -0.017 | -0.023 | -0.027 to -0.019 |
+| SVD 0.80 | Pruning 20 % | -0.017 | -0.023 to -0.015 | -0.024 | -0.029 to -0.018 |
+| LSQ W8A8 | SVD 0.80 | +0.005 | +0.004 to +0.011 | +0.010 | +0.005 to +0.015 |
+| Pruning 20 % | Pruning 20 %, no teacher | -0.004 | -0.007 to +0.001 | -0.006 | -0.010 to -0.001 |
+| Pruning 40 % | SVD 0.80 | -0.007 | -0.011 to -0.001 | +0.001 | -0.006 to +0.006 |
+| YOLO26n | Pruning 60 % | +0.026 | +0.022 to +0.033 | +0.025 | +0.018 to +0.031 |
+| YOLO26n + LSQ W8A8 | YOLO26n | -0.005 | -0.009 to -0.002 | -0.008 | -0.012 to -0.003 |
+
+## intervals_visdrone
+
+Difference in mAP@0.5 between two models on the visdrone images of the test split, first minus second. The interval holds 95 % of the differences when the images are drawn again 1,000 times with replacement, with the same draws for both models. An interval that includes zero means that these images do not separate the two models. The intervals cover the choice of the images, not a second training run.
+
+| First model | Second model | Difference | 95 % interval | Difference (1:1) | 95 % interval (1:1) |
+|:---|---:|---:|---:|---:|---:|
+| LSQ W8A8 | YOLO26n + LSQ W8A8 | +0.031 | +0.028 to +0.034 | +0.035 | +0.031 to +0.038 |
+| LSQ W8A8 | YOLO26n | +0.026 | +0.023 to +0.029 | +0.036 | +0.032 to +0.039 |
+| YOLO26s + KD | YOLO26s | +0.005 | +0.003 to +0.008 | +0.013 | +0.010 to +0.015 |
+| Pruning 20 % | YOLO26s + KD | -0.029 | -0.032 to -0.026 | -0.029 | -0.033 to -0.026 |
+| SVD 0.80 | Pruning 20 % | -0.030 | -0.033 to -0.027 | -0.030 | -0.033 to -0.027 |
+| LSQ W8A8 | SVD 0.80 | +0.006 | +0.004 to +0.009 | +0.007 | +0.004 to +0.009 |
+| Pruning 20 % | Pruning 20 %, no teacher | -0.003 | -0.006 to -0.000 | -0.001 | -0.004 to +0.002 |
+| Pruning 40 % | SVD 0.80 | -0.001 | -0.005 to +0.002 | -0.003 | -0.006 to +0.000 |
+| YOLO26n | Pruning 60 % | +0.026 | +0.022 to +0.030 | +0.017 | +0.013 to +0.021 |
+| YOLO26n + LSQ W8A8 | YOLO26n | -0.005 | -0.008 to -0.003 | +0.001 | -0.002 to +0.003 |

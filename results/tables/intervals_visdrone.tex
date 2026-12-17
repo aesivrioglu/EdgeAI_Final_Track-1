@@ -1,0 +1,21 @@
+\begin{table*}
+\centering
+\caption{Difference in mAP@0.5 between two models on the visdrone images of the test split, first minus second. The interval holds 95 \% of the differences when the images are drawn again 1,000 times with replacement, with the same draws for both models. An interval that includes zero means that these images do not separate the two models. The intervals cover the choice of the images, not a second training run.}
+\label{tab:intervals_visdrone}
+\begin{tabular}{lrrrrr}
+\toprule
+First model & Second model & Difference & 95 \% interval & Difference (1:1) & 95 \% interval (1:1) \\
+\midrule
+LSQ W8A8 & YOLO26n + LSQ W8A8 & +0.031 & +0.028 to +0.034 & +0.035 & +0.031 to +0.038 \\
+LSQ W8A8 & YOLO26n & +0.026 & +0.023 to +0.029 & +0.036 & +0.032 to +0.039 \\
+YOLO26s + KD & YOLO26s & +0.005 & +0.003 to +0.008 & +0.013 & +0.010 to +0.015 \\
+Pruning 20 \% & YOLO26s + KD & -0.029 & -0.032 to -0.026 & -0.029 & -0.033 to -0.026 \\
+SVD 0.80 & Pruning 20 \% & -0.030 & -0.033 to -0.027 & -0.030 & -0.033 to -0.027 \\
+LSQ W8A8 & SVD 0.80 & +0.006 & +0.004 to +0.009 & +0.007 & +0.004 to +0.009 \\
+Pruning 20 \% & Pruning 20 \%, no teacher & -0.003 & -0.006 to -0.000 & -0.001 & -0.004 to +0.002 \\
+Pruning 40 \% & SVD 0.80 & -0.001 & -0.005 to +0.002 & -0.003 & -0.006 to +0.000 \\
+YOLO26n & Pruning 60 \% & +0.026 & +0.022 to +0.030 & +0.017 & +0.013 to +0.021 \\
+YOLO26n + LSQ W8A8 & YOLO26n & -0.005 & -0.008 to -0.003 & +0.001 & -0.002 to +0.003 \\
+\bottomrule
+\end{tabular}
+\end{table*}

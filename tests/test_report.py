@@ -65,7 +65,7 @@ def test_every_run_of_the_settings_has_results(read, config):
 
 def test_the_tables_hold_the_numbers_of_the_files(read, config):
     made = {table.name: table for table in tables.all_tables(read, config)}
-    assert list(made) == ["accuracy_test", "accuracy_val", "sources_test", "pruning", "factorization", "quantization", "teacher", "training", "dataset"]
+    assert list(made) == ["accuracy_test", "accuracy_val", "sources_test", "pruning", "factorization", "quantization", "teacher", "training", "dataset", "intervals_all", "intervals_visdrone"]
     for table in made.values():
         assert all(len(row) == len(table.columns) for row in table.rows), table.name
 
@@ -163,7 +163,7 @@ def test_the_intervals_add_their_tables(ws, config, tmp_path):
     _, made, _ = build(source, tmp_path / "out", {**config, "bench_platforms": NO_BENCHMARK})
     assert [table.name for table in made][-2:] == ["intervals_all", "intervals_visdrone"]
     # Both runs move together in every draw, so their difference is the same in all of them. The other pairs are not measured.
-    expected = [["+ LSQ W8A8", "YOLO26n + LSQ W8A8", "+0.020", "+0.020 to +0.020", "+0.020", "+0.020 to +0.020"]]
+    expected = [["LSQ W8A8", "YOLO26n + LSQ W8A8", "+0.020", "+0.020 to +0.020", "+0.020", "+0.020 to +0.020"]]
     assert made[-2].rows == made[-1].rows == expected
     assert "all images of the test split" in made[-2].caption and "the visdrone images of the test split" in made[-1].caption
 
@@ -199,7 +199,7 @@ def test_everything_is_written(ws, config, tmp_path):
     assert all(f"## {table.name}\n" in text for table in made)
     assert [path.name for path in pictures] == [
         "chain_per_class.png", "chain_training.png", "pruning_recovery.png", "accuracy_vs_gflops.png", "learning_rate.png",
-        "teacher.png",
+        "teacher.png", "differences.png",
     ]  # fmt: skip
     for path in pictures:
         assert path.stat().st_size > 10_000 and path.with_suffix(".pdf").stat().st_size > 5_000

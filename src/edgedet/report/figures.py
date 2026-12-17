@@ -15,6 +15,7 @@ import numpy as np
 from matplotlib.figure import Figure
 from matplotlib.ticker import FuncFormatter, LogLocator, NullLocator
 
+from edgedet.bench.intervals import compare
 from edgedet.report.results import CLASSES, Results
 from edgedet.utils.plots import BASELINE, CONTEXT, GRID, INK, MUTED, SERIES, save, style
 
@@ -438,6 +439,40 @@ def accuracy_vs_size(results: Results, config: dict, split: str) -> Figure:
     return figure
 
 
+def differences(results: Results, config: dict) -> Figure:
+    """The difference in mAP@0.5 between pairs of models with its 95 % interval, for both heads.
+
+    A dot is the difference on the test split, first model minus second. The
+    line through it holds 95 % of the differences when the test images are
+    drawn again (edgedet.bench.intervals). A line that crosses zero means that
+    these images do not separate the two models.
+    """
+    measured = results.intervals
+    pairs = [pair for pair in config["intervals"] if all(run in measured["models"] for run in pair)]
+    labels = config["labels"]
+    panels = {"all": "All test images", "visdrone": "VisDrone part"}
+    figure = Figure(figsize=(FULL, 0.9 + 0.3 * len(pairs)), layout="constrained")
+    axes = list(figure.subplots(1, len(panels), sharex=True, sharey=True))
+    for axis, (part, title) in zip(axes, panels.items()):
+        style(axis)
+        axis.grid(axis="x", color=GRID, linewidth=0.8)
+        axis.axvline(0, color=BASELINE, linewidth=1)
+        for colour, (head, name), shift in zip(SERIES, HEADS.items(), (0.16, -0.16)):
+            rows = [len(pairs) - 1 - index + shift for index in range(len(pairs))]
+            compared = [compare(measured, first, second, head, part) for first, second in pairs]
+            axis.hlines(rows, [c["low"] for c in compared], [c["high"] for c in compared], color=colour, linewidth=2)
+            axis.plot([c["difference"] for c in compared], rows, "o", color=colour, markersize=6, markeredgecolor="white",
+                      markeredgewidth=1.5, label=name)  # fmt: skip
+        axis.set_title(title, fontsize=SMALL + 0.5, color=INK, loc="left")
+        axis.set_xlabel("Difference in mAP@0.5", color=MUTED, fontsize=SMALL)
+    names = [f"{labels.get(first, first)}  vs  {labels.get(second, second)}" for first, second in pairs]
+    axes[0].set_yticks(range(len(pairs) - 1, -1, -1), names, fontsize=TINY)
+    axes[0].tick_params(axis="y", labelcolor=INK)
+    axes[0].set_ylim(-0.6, len(pairs) - 0.4)
+    figure.legend(*axes[0].get_legend_handles_labels(), loc="outside upper center", ncols=2, frameon=False, fontsize=TINY, labelcolor=INK)
+    return figure
+
+
 def all_figures(results: Results, config: dict, folder: Path) -> list[Path]:
     """Write every figure that the present result files allow as PNG and PDF, and return the PNG files."""
     split = config["split"]
@@ -454,4 +489,6 @@ def all_figures(results: Results, config: dict, folder: Path) -> list[Path]:
         figures["latency"] = latency(results, config)
         figures["accuracy_vs_latency"] = accuracy_vs_latency(results, config, split)
         figures["accuracy_vs_size"] = accuracy_vs_size(results, config, split)
+    if results.intervals:
+        figures["differences"] = differences(results, config)
     return [save(figure, folder / name, formats=("png", "pdf"))[0] for name, figure in figures.items()]

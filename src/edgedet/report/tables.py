@@ -377,7 +377,7 @@ def intervals(results: Results, config: dict, part: str) -> Table | None:
     rows = []
     for first, second in config["intervals"]:
         if first in measured["models"] and second in measured["models"]:
-            row = [label(first, config), label(second, config)]
+            row = [config["labels"].get(first, first), config["labels"].get(second, second)]
             for head in ("with_nms", "one_to_one"):
                 compared = compare(measured, first, second, head, part)
                 row += [f"{compared['difference']:+.3f}", f"{compared['low']:+.3f} to {compared['high']:+.3f}"]
