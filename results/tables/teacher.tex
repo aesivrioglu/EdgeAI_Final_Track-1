@@ -1,0 +1,13 @@
+\begin{table*}
+\centering
+\caption{What the teacher adds to the recovery after pruning. The stage Pruning 20 \% was fine-tuned twice from the same pruned weights and with the same options: with the distillation loss of the YOLO26m teacher, as in the chain, and without it. mAP@0.5 unless a column says otherwise.}
+\label{tab:teacher}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Fine-tuning & Epochs & Hours & Val & Val (1:1) & Test & Test (1:1) & Test, mAP@0.5:0.95 & Test, mAP@0.5:0.95 (1:1) & Test, VisDrone part \\
+\midrule
+with the teacher & 20 & 1.7 & 0.824 & 0.814 & 0.780 & 0.776 & 0.616 & 0.606 & 0.577 \\
+without the teacher & 20 & 1.0 & 0.820 & 0.809 & 0.784 & 0.782 & 0.626 & 0.618 & 0.580 \\
+\bottomrule
+\end{tabular}
+\end{table*}

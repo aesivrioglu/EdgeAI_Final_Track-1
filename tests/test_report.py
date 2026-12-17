@@ -65,7 +65,7 @@ def test_every_run_of_the_settings_has_results(read, config):
 
 def test_the_tables_hold_the_numbers_of_the_files(read, config):
     made = {table.name: table for table in tables.all_tables(read, config)}
-    assert list(made) == ["accuracy_test", "accuracy_val", "sources_test", "pruning", "factorization", "quantization", "training", "dataset"]
+    assert list(made) == ["accuracy_test", "accuracy_val", "sources_test", "pruning", "factorization", "quantization", "teacher", "training", "dataset"]
     for table in made.values():
         assert all(len(row) == len(table.columns) for row in table.rows), table.name
 
@@ -168,6 +168,17 @@ def test_the_intervals_add_their_tables(ws, config, tmp_path):
     assert "all images of the test split" in made[-2].caption and "the visdrone images of the test split" in made[-1].caption
 
 
+def test_the_control_stands_next_to_the_run_with_the_teacher(read, config):
+    table = tables.teacher(read, config)
+    with_teacher, without = config["teacher_control"]
+    assert [row[0] for row in table.rows] == ["with the teacher", "without the teacher"]
+    assert read.train[with_teacher]["run"]["teacher"] == "yolo26m" and read.train[without]["run"]["teacher"] is None
+    # The two runs differ in nothing else: the same options, apart from the weight of the distillation loss.
+    options = lambda run: {key: value for key, value in read.train[run]["options"].items() if key != "dis"}  # noqa: E731
+    assert options(with_teacher) == options(without)
+    assert table.rows[1][5] == f"{read.value(without, 'test'):.3f}"
+
+
 def test_the_committed_tables_are_up_to_date(ws, config, tmp_path):
     """results/tables/ holds what the committed result files give. Run notebook 08 again if this fails."""
     build(ws.repo / "results", tmp_path, config)
@@ -188,6 +199,7 @@ def test_everything_is_written(ws, config, tmp_path):
     assert all(f"## {table.name}\n" in text for table in made)
     assert [path.name for path in pictures] == [
         "chain_per_class.png", "chain_training.png", "pruning_recovery.png", "accuracy_vs_gflops.png", "learning_rate.png",
+        "teacher.png",
     ]  # fmt: skip
     for path in pictures:
         assert path.stat().st_size > 10_000 and path.with_suffix(".pdf").stat().st_size > 5_000

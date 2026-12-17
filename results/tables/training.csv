@@ -9,6 +9,7 @@ Pruning 30 %,YOLO26m,6,0.01,0.5,2 x Tesla T4
 Pruning 40 %,YOLO26m,20,0.01,1.5,2 x Tesla T4
 Pruning 50 %,YOLO26m,6,0.01,0.4,2 x Tesla T4
 Pruning 60 %,YOLO26m,20,0.01,1.4,2 x Tesla T4
+"Pruning 20 %, no teacher",-,20,0.01,1.0,2 x Tesla T4
 SVD 0.90,YOLO26m,12,0.01,1.0,2 x Tesla T4
 SVD 0.85,YOLO26m,12,0.01,1.0,2 x Tesla T4
 SVD 0.80,YOLO26m,12,0.01,1.0,2 x Tesla T4
@@ -17,4 +18,4 @@ LSQ W8A8,YOLO26m,12,0.001,1.6,2 x Tesla T4
 LSQ W4A8,YOLO26m,12,0.01,1.7,2 x Tesla T4
 LSQ W4A4,YOLO26m,12,0.01,1.7,2 x Tesla T4
 YOLO26n + LSQ W8A8,YOLO26m,12,0.001,1.1,2 x Tesla T4
-Total,,414,,32.9,
+Total,,434,,33.9,

@@ -259,6 +259,24 @@ def learning_rate(results: Results, config: dict) -> Figure:
     return figure
 
 
+def teacher(results: Results, config: dict) -> Figure:
+    """The fine-tuning of one pruning stage with and without the teacher: validation accuracy after every epoch."""
+    figure, (axis,) = new_figure(COLUMN, 2.8)
+    ends = []
+    for colour, run in zip(SERIES, config["teacher_control"]):
+        record = results.train[run]
+        values = [point["metrics/mAP50(B)"] for point in record["curve"]]
+        axis.plot(range(1, len(values) + 1), values, color=colour, **LINE)
+        ends.append((values[-1], "with the teacher" if record["run"]["teacher"] else "without the teacher"))
+    low, high = axis.get_ylim()
+    label_line_ends(axis, len(values), ends, gap=(high - low) * 0.09)
+    axis.set_xticks(range(2, len(values) + 1, 4))
+    axis.set_xlim(right=len(values) + 13)  # room for the names of the two lines
+    axis.set_xlabel("Epoch", color=MUTED, fontsize=SMALL)
+    axis.set_ylabel("mAP@0.5, validation split", color=MUTED, fontsize=SMALL)
+    return figure
+
+
 def chain_training(results: Results, config: dict) -> Figure:
     """Validation accuracy during all training runs that led to the last model of the chain."""
     after_step = {**results.prune, **results.svd, **results.quant}
@@ -430,6 +448,8 @@ def all_figures(results: Results, config: dict, folder: Path) -> list[Path]:
         "accuracy_vs_gflops": accuracy_vs_gflops(results, config),
         "learning_rate": learning_rate(results, config),
     }
+    if all(run in results.train for run in config["teacher_control"]):
+        figures["teacher"] = teacher(results, config)
     if results.bench:
         figures["latency"] = latency(results, config)
         figures["accuracy_vs_latency"] = accuracy_vs_latency(results, config, split)

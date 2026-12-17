@@ -86,6 +86,15 @@ LSQ quantization. A quantized model stands below the model it starts from. Bits 
 | YOLO26n | 32 / 32 | - | - | 0.781 | 0.758 | 0.757 | 0.747 |
 | YOLO26n + LSQ W8A8 | 8 / 8 | 0.001 | 0.781 | 0.778 | 0.737 | 0.752 | 0.739 |
 
+## teacher
+
+What the teacher adds to the recovery after pruning. The stage Pruning 20 % was fine-tuned twice from the same pruned weights and with the same options: with the distillation loss of the YOLO26m teacher, as in the chain, and without it. mAP@0.5 unless a column says otherwise.
+
+| Fine-tuning | Epochs | Hours | Val | Val (1:1) | Test | Test (1:1) | Test, mAP@0.5:0.95 | Test, mAP@0.5:0.95 (1:1) | Test, VisDrone part |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| with the teacher | 20 | 1.7 | 0.824 | 0.814 | 0.780 | 0.776 | 0.616 | 0.606 | 0.577 |
+| without the teacher | 20 | 1.0 | 0.820 | 0.809 | 0.784 | 0.782 | 0.626 | 0.618 | 0.580 |
+
 ## training
 
 Training runs: epochs, initial learning rate and training time on the GPUs of the session.
@@ -102,6 +111,7 @@ Training runs: epochs, initial learning rate and training time on the GPUs of th
 | Pruning 40 % | YOLO26m | 20 | 0.01 | 1.5 | 2 x Tesla T4 |
 | Pruning 50 % | YOLO26m | 6 | 0.01 | 0.4 | 2 x Tesla T4 |
 | Pruning 60 % | YOLO26m | 20 | 0.01 | 1.4 | 2 x Tesla T4 |
+| Pruning 20 %, no teacher | - | 20 | 0.01 | 1.0 | 2 x Tesla T4 |
 | SVD 0.90 | YOLO26m | 12 | 0.01 | 1.0 | 2 x Tesla T4 |
 | SVD 0.85 | YOLO26m | 12 | 0.01 | 1.0 | 2 x Tesla T4 |
 | SVD 0.80 | YOLO26m | 12 | 0.01 | 1.0 | 2 x Tesla T4 |
@@ -110,7 +120,7 @@ Training runs: epochs, initial learning rate and training time on the GPUs of th
 | LSQ W4A8 | YOLO26m | 12 | 0.01 | 1.7 | 2 x Tesla T4 |
 | LSQ W4A4 | YOLO26m | 12 | 0.01 | 1.7 | 2 x Tesla T4 |
 | YOLO26n + LSQ W8A8 | YOLO26m | 12 | 0.001 | 1.1 | 2 x Tesla T4 |
-| Total |  | 414 |  | 32.9 |  |
+| Total |  | 434 |  | 33.9 |  |
 
 ## dataset
 

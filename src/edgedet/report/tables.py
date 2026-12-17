@@ -231,6 +231,35 @@ def training(results: Results, config: dict) -> Table:
     return Table("training", caption, columns, rows)
 
 
+def teacher(results: Results, config: dict) -> Table | None:
+    """The control of the distillation loss: one pruning stage fine-tuned with and without the teacher.
+
+    None before the control run is in the result files.
+    """
+    runs = config["teacher_control"]
+    if any(run not in results.train or results.value(run, "test") is None for run in runs):
+        return None
+    rows = []
+    for run in runs:
+        record = results.train[run]
+        rows.append([
+            "with the teacher" if record["run"]["teacher"] else "without the teacher",
+            str(record["epochs_done"]),
+            f"{sum(session['hours'] for session in record['sessions']):.1f}",
+            *_both_heads(results, run),
+            score(results.value(run, "test", "map50_95")),
+            score(results.value(run, "test", "map50_95", "one_to_one")),
+            score(results.value(run, "test", part="visdrone")),
+        ])  # fmt: skip
+    columns = ["Fine-tuning", "Epochs", "Hours", "Val", "Val (1:1)", "Test", "Test (1:1)", "Test, mAP@0.5:0.95", "Test, mAP@0.5:0.95 (1:1)", "Test, VisDrone part"]
+    caption = (
+        f"What the teacher adds to the recovery after pruning. The stage {config['labels'][runs[0]]} was fine-tuned twice "
+        "from the same pruned weights and with the same options: with the distillation loss of the YOLO26m teacher, as in "
+        "the chain, and without it. mAP@0.5 unless a column says otherwise."
+    )
+    return Table("teacher", caption, columns, rows)
+
+
 def dataset(results: Results) -> Table:
     """Images and boxes of the four-class dataset, for each split and source."""
     rows = []
@@ -375,6 +404,7 @@ def all_tables(results: Results, config: dict) -> list[Table]:
         pruning(results, config),
         factorization(results, config),
         quantization(results, config),
+        teacher(results, config),
         training(results, config),
         dataset(results),
         summary(results, config),
