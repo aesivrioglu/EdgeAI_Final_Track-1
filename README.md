@@ -34,7 +34,9 @@ Every number in this README, in the tables and in the figures will come from a f
 
 Each notebook clones this repository and installs it. Choose a T4 GPU first, unless the table says that none is needed. On Kaggle, also switch Internet on.
 
-Long training runs use Kaggle. All reported measurements come from Google Colab with a T4.
+Long training runs use Kaggle. The benchmark in `results/bench/` was measured in a Kaggle session with a T4. A benchmark from a Colab T4 replaces it in the tables once its files are committed as `results/bench/colab*.json`.
+
+The trained weights of all models are in the release [weights-v1](https://github.com/aesivrioglu/EdgeAI_Final_Track-1/releases/tag/weights-v1). Notebooks 07 and 09 download them from there.
 
 ## Layout
 
@@ -64,6 +66,6 @@ pytest
 
 ## Data and license
 
-Dataset sources, versions and licenses are listed in [DATA.md](DATA.md). Datasets and weights are not stored in this repository.
+Dataset sources, versions and licenses are listed in [DATA.md](DATA.md). Datasets and weights are not stored in this repository. The weights are in the release named above.
 
 The code is licensed under AGPL-3.0, the license of Ultralytics, which it builds on.
