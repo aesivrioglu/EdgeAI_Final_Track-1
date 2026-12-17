@@ -18,6 +18,7 @@ Each run writes JSON files into this folder. A file records the configuration, t
 | `svd/kaggle_val.json`, `svd/kaggle_test.json` | notebook 05 | accuracy of the three factorized variants after the fine-tuning, on both splits |
 | `quant/kaggle_variants.json` | notebook 06 | for each quantized variant: the bit widths of every layer, the number of weights at each bit width, and the accuracy right after the quantizers were put in, with new batch-normalization statistics and before any training |
 | `quant/kaggle_val.json`, `quant/kaggle_test.json` | notebook 06 | accuracy of the quantized variants after the fine-tuning, on both splits, computed by PyTorch with the quantizers in the model |
+| `bench/colab.json` | notebook 07 | the same as `bench/kaggle.json`, measured on a Colab T4. The tables and figures use this file |
 | `bench/kaggle.json` | notebook 07 | for each model: parameters, GFLOPs and storage as trained and as deployed, and for each runtime the latency (median, p95), the throughput, the GPU memory, the power and the energy per image. The file starts with the machine and the settings of the measurement |
 | `bench/kaggle_val.json`, `bench/kaggle_test.json` | notebook 07 | accuracy of all 18 models on both splits, measured in the session of the benchmark |
 | `tables/<name>.tex`, `tables/<name>.csv`, `tables/tables.md` | notebook 08 | the tables of the paper, built from the JSON files of this folder: each one as a LaTeX table and as CSV, and all of them in one Markdown file |
@@ -41,11 +42,13 @@ Two more W8A8 runs followed on 16 Dec 2026 on the same account, each in a sessio
 
 The benchmark ran on 16 Dec 2026 in one Kaggle session at commit `e78cde6`, on the second Kaggle account of the author, with the weights of all runs from a private dataset of that account. The machine had two T4 GPUs, of which the benchmark uses one, and a Xeon CPU at 2.0 GHz with four logical cores. The settings: 960 px, batch 1, the one-to-one head, TensorRT 11.5 with FP16 engines for the unquantized models and INT8 engines from the Q/DQ graph for the 8-bit models, ONNX Runtime 1.32 with two threads. Each measurement ran in a process of its own. Thirteen models have latencies. The two 4-bit variants have sizes and accuracy only, because no runtime that we measure executes 4-bit codes, and the pruning steps at 10, 30 and 50 % have accuracy only. All 18 models were validated again on both splits. Every value that a stage had already written came out the same to four decimals, and the three pruning steps got their first values on the test split.
 
+The benchmark ran again on 17 Dec 2026 on Google Colab, at commit `3f92d35`: one T4 GPU, a Xeon CPU at 2.0 GHz with two logical cores, torch 2.14.1, TensorRT 11.5, ONNX Runtime 1.32 with two threads, the same settings as on Kaggle. The weights were downloaded from the release `weights-v1`. `bench/colab.json` was read out of the file viewer of Colab and written here again. Its SHA-256 is equal to that of the file in the Colab session (`a0a4093d...03a8`). The sizes are equal to those of the Kaggle file. The accuracy files of that session are not here yet. Until they are, the accuracy in the tables comes from the Kaggle files, which hold the same models.
+
 The control run `yolo26s_p20_noteacher` ran on 17 Dec 2026 on the second Kaggle account, in a session of its own at commit `e7d2142`: 20 epochs in 1.0 hours. It trains the 20 % pruning stage a second time without the teacher. Its start weights are `start.pt` of `yolo26s_p20`, copied unchanged from the output of the pruning session into a private dataset of that account, so the two runs start from the same pruned model. Its entries were added to the two `prune/` accuracy files by name. No value was changed.
 
 The tables and figures were built on 17 Dec 2026 by notebook 08 on a laptop. It measures nothing and only reads the files above. Where the benchmark has measured a model, the tables take its accuracy from the benchmark files.
 
-These are numbers from Kaggle with two T4 GPUs. The plan of the project is to take the benchmark tables of the paper from a Colab session. Such a file would be `bench/colab.json`, and the tables and figures would then use it in place of the Kaggle file.
+The training runs and the accuracy values are from Kaggle with two T4 GPUs. The sizes, latencies, GPU memory and energy in the tables are from the Colab session. `bench_platforms` in `configs/report.yaml` names the benchmark that is used first.
 
 ## Commit ids recorded before 14 Dec 2026
 

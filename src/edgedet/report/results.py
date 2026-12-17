@@ -12,7 +12,9 @@ form everywhere:
 
 The stages wrote their accuracy on Kaggle right after the training. Notebook 07
 measures every model again in one session. Where its files exist, they replace
-the values of the stages, so that all numbers of a table come from one machine.
+the values of the stages. The accuracy does not depend on the machine, so the
+accuracy files of every benchmark platform are read, and the preferred platform
+wins where two of them measured the same model.
 """
 
 from __future__ import annotations
@@ -79,15 +81,16 @@ def load(folder: Path, bench_platforms: list[str]) -> Results:
     """Read all result files below `folder`, the results folder of the repository.
 
     bench_platforms: platforms whose benchmark may be used, the preferred one
-        first. The first one with a file results/bench/<platform>.json is read.
+        first. The first one with a file results/bench/<platform>.json gives the
+        sizes and the latencies. The accuracy files of all of them are read.
     """
     results = Results()
     results.bench_platform = next((p for p in bench_platforms if (folder / "bench" / f"{p}.json").is_file()), None)
     for split in SPLITS:
         results.accuracy[split], results.source[split] = {}, {}
         files = [f for stage in STAGES for f in sorted((folder / stage).glob(f"*_{split}.json"))]
-        # The benchmark comes last, so its values replace those of the stages.
-        files.append(folder / "bench" / f"{results.bench_platform}_{split}.json")
+        # The benchmarks come last, so their values replace those of the stages. The preferred platform is read last.
+        files += [folder / "bench" / f"{platform}_{split}.json" for platform in reversed(bench_platforms)]
         for file in files:
             for run, heads in read_json(file).items():
                 results.accuracy[split][run] = heads
