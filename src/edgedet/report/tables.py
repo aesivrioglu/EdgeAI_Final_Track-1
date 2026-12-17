@@ -41,9 +41,14 @@ class Table:
         return "\n".join(lines)
 
     def latex(self) -> str:
-        """Return the table as a LaTeX float. The document needs the package booktabs."""
+        """Return the table as a LaTeX float. The document needs the package booktabs.
+
+        The paper has two columns. A table with more than five columns is
+        written as table*, which spans both of them.
+        """
+        float_name = "table*" if len(self.columns) > 5 else "table"
         lines = [
-            r"\begin{table}",
+            rf"\begin{{{float_name}}}",
             r"\centering",
             rf"\caption{{{_latex(self.caption)}}}",
             rf"\label{{tab:{self.name}}}",
@@ -54,7 +59,7 @@ class Table:
             *(" & ".join(_latex(cell) for cell in row) + r" \\" for row in self.rows),
             r"\bottomrule",
             r"\end{tabular}",
-            r"\end{table}",
+            rf"\end{{{float_name}}}",
         ]
         return "\n".join(lines) + "\n"
 
@@ -296,6 +301,42 @@ def benchmark(results: Results, config: dict) -> Table | None:
     return Table("benchmark", caption, columns, rows)
 
 
+def summary(results: Results, config: dict) -> Table | None:
+    """One row for each benchmarked model: accuracy, size, and its measurements on the GPU and on the CPU.
+
+    The other tables give the same numbers in full. None before notebook 07 has run.
+    """
+    if not results.bench:
+        return None
+    settings = results.bench["settings"]
+    imgsz, split = settings["imgsz"], config["split"]
+    rows = []
+    for run, record in results.bench["models"].items():
+        deployed, runtimes = record["size"]["deployed"], record["runtimes"]
+        measured = lambda names: next((runtimes[n] for n in names if "error" not in runtimes.get(n, {"error": None})), None)  # noqa: E731
+        gpu, cpu = measured(["tensorrt_fp16", "tensorrt_int8"]), measured(["onnxruntime_fp32", "onnxruntime_int8"])
+        rows.append([
+            config["labels"].get(run, run),
+            score(results.value(run, split, "map50", "one_to_one")),
+            f"{deployed['megabytes']:.2f}",
+            f"{deployed[f'gflops_{imgsz}']:.1f}",
+            f"{gpu['latency_ms']['median']:.2f}" if gpu else MISSING,
+            f"{gpu['images_per_second']:.0f}" if gpu else MISSING,
+            f"{gpu['gpu_memory_added_mib']:.0f}" if gpu else MISSING,
+            f"{gpu['joules_per_image']:.3f}" if gpu else MISSING,
+            f"{cpu['latency_ms']['median']:.0f}" if cpu else MISSING,
+        ])  # fmt: skip
+    columns = ["Model", "mAP@0.5 (1:1)", "Weights (MB)", "GFLOPs", "TensorRT (ms)", "Images/s", "GPU memory (MiB)", "Energy (J/image)", "CPU (ms)"]
+    caption = (
+        f"Every model at {imgsz} px and batch {settings['batch']}, measured on {machine(results)}. Accuracy on the {split} split "
+        "through the one-to-one head, the head that is exported and timed. Weights: storage at their bit widths. GFLOPs of the "
+        "deployed model. TensorRT: median latency, throughput, added GPU memory and energy of the FP16 engine, or of the INT8 "
+        f"engine for an 8-bit model. CPU: median latency in ONNX Runtime with {settings['threads']} threads. A 4-bit model runs "
+        "in none of these runtimes."
+    )
+    return Table("summary", caption, columns, rows)
+
+
 def intervals(results: Results, config: dict, part: str) -> Table | None:
     """How sure the differences between pairs of runs are, or None before the intervals are measured.
 
@@ -336,6 +377,7 @@ def all_tables(results: Results, config: dict) -> list[Table]:
         quantization(results, config),
         training(results, config),
         dataset(results),
+        summary(results, config),
         sizes(results, config),
         benchmark(results, config),
         intervals(results, config, "all"),

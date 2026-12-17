@@ -86,11 +86,27 @@ def attached_copy(project: str, version: int, root: Path = KAGGLE_INPUT) -> Path
     return None
 
 
+def local_copy(project: str, version: int, folder: Path) -> Path:
+    """Return the folder below `folder` that the export is downloaded to."""
+    return folder / project.replace("/", "_") / f"v{version}"
+
+
+def available(project: str, version: int, folder: Path) -> bool:
+    """Return True if this session can get the export: a copy is at hand, or a Roboflow key is."""
+    if attached_copy(project, version) or (local_copy(project, version, folder) / "data.yaml").is_file():
+        return True
+    try:
+        api_key()
+    except RuntimeError:
+        return False
+    return True
+
+
 def download(project: str, version: int, folder: Path) -> Path:
     """Return the folder that holds the export, after downloading it if needed."""
     if copy := attached_copy(project, version):
         return copy
-    target = folder / project.replace("/", "_") / f"v{version}"
+    target = local_copy(project, version, folder)
     if (target / "data.yaml").is_file():
         return target
     archive = fetch(_export(project, version)["link"], target.with_suffix(".zip"))

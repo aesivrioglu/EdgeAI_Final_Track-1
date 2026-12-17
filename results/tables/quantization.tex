@@ -1,4 +1,4 @@
-\begin{table}
+\begin{table*}
 \centering
 \caption{LSQ quantization. A quantized model stands below the model it starts from. Bits of the weights and of the activations; the first convolution and the final prediction convolutions keep 8 bits. After the step: mAP@0.5 with the first quantizer steps and before any training.}
 \label{tab:quantization}
@@ -15,4 +15,4 @@ YOLO26n & 32 / 32 & - & - & 0.781 & 0.758 & 0.757 & 0.747 \\
 YOLO26n + LSQ W8A8 & 8 / 8 & 0.001 & 0.781 & 0.778 & 0.737 & 0.752 & 0.739 \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}

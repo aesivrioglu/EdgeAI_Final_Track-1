@@ -77,6 +77,11 @@ small_model: yolo26n
 # The two W8A8 runs that differ only in the learning rate.
 learning_rate_pair: [yolo26s_p20_svd80_w8a8, yolo26s_p20_svd80_w8a8_lowlr]
 
+# Runs that were trained again with a smaller learning rate. The first run has
+# the same cost as the second one and a lower accuracy. It stays in the tables
+# and is left out of the trade-off figures.
+trained_again: [yolo26s_p20_svd80_w8a8]
+
 # Pairs of runs whose difference in accuracy gets a confidence interval
 # (edgedet.bench.intervals, notebook 07). The difference is the first run minus
 # the second.

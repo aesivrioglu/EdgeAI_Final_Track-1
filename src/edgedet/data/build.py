@@ -24,6 +24,7 @@ from edgedet.utils.paths import Workspace
 from edgedet.utils.records import read_json, write_json
 
 SPLITS = ("train", "val", "test")
+SOURCES = ("visdrone", "landing")
 
 
 def load_config(ws: Workspace) -> dict:
@@ -36,11 +37,16 @@ def class_ids(config: dict) -> dict[str, int]:
     return {name: int(i) for i, name in config["names"].items()}
 
 
-def build(ws: Workspace, splits: tuple[str, ...] = SPLITS, rebuild: bool = False) -> Path:
+def build(ws: Workspace, splits: tuple[str, ...] = SPLITS, rebuild: bool = False, sources: tuple[str, ...] = SOURCES) -> Path:
     """Build the dataset and return the path of its data.yaml.
 
-    A dataset that was built from the same config is reused. It is looked up in
-    the data folder first and then in an archive written by `pack`.
+    sources: the image sources to take. ("visdrone",) leaves the landing-area
+        set out. VisDrone is downloaded without an account, the landing-area
+        set needs a Roboflow key (see `available_sources`).
+
+    A dataset that was built from the same config is reused if it holds the
+    splits and the sources that are asked for. It is looked up in the data
+    folder first and then in an archive written by `pack`.
     """
     config = load_config(ws)
     output = ws.data / config["name"]
@@ -49,23 +55,42 @@ def build(ws: Workspace, splits: tuple[str, ...] = SPLITS, rebuild: bool = False
             with zipfile.ZipFile(archive) as content:
                 content.extractall(output)
         record = read_json(output / "build.json")
-        if record.get("config") == _plain(config) and set(splits) <= set(record["splits"]):
+        same = record.get("config") == _plain(config)
+        if same and set(splits) <= set(record["splits"]) and set(sources) <= set(record.get("sources", SOURCES)):
             return _write_data_yaml(output, config, splits)
 
     shutil.rmtree(output, ignore_errors=True)
     ids = class_ids(config)
     counts = {"visdrone": {}, "landing": {}}
 
-    for split in splits:
-        source = visdrone.download(ws.data / "raw", split)
-        counts["visdrone"][split] = visdrone.convert(source, output, split, config["visdrone"], ids)
-        shutil.rmtree(source)  # its images have been moved
+    if "visdrone" in sources:
+        for split in splits:
+            source = visdrone.download(ws.data / "raw", split)
+            counts["visdrone"][split] = visdrone.convert(source, output, split, config["visdrone"], ids)
+            shutil.rmtree(source)  # its images have been moved
 
-    export = roboflow.download(config["landing"]["project"], config["landing"]["version"], ws.data / "raw")
-    counts["landing"] = landing.convert(export, output, config["landing"], ids)
+    if "landing" in sources:
+        export = roboflow.download(config["landing"]["project"], config["landing"]["version"], ws.data / "raw")
+        counts["landing"] = landing.convert(export, output, config["landing"], ids)
 
-    write_json(output / "build.json", {"config": _plain(config), "splits": list(splits), "counts": counts})
+    record = {"config": _plain(config), "splits": list(splits), "sources": list(sources), "counts": counts}
+    write_json(output / "build.json", record)
     return _write_data_yaml(output, config, splits)
+
+
+def available_sources(ws: Workspace) -> tuple[str, ...]:
+    """Return the image sources that this session can build the dataset from.
+
+    VisDrone is always available. The landing-area set is available if the
+    dataset in the data folder already holds it, if a copy of its export is at
+    hand, or if the session has a Roboflow key.
+    """
+    config = load_config(ws)
+    record = read_json(ws.data / config["name"] / "build.json")
+    built = record.get("config") == _plain(config) and "landing" in record.get("sources", SOURCES)
+    if built or roboflow.available(config["landing"]["project"], config["landing"]["version"], ws.data / "raw"):
+        return SOURCES
+    return ("visdrone",)
 
 
 def _write_data_yaml(output: Path, config: dict, splits: tuple[str, ...]) -> Path:

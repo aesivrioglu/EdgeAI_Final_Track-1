@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 from matplotlib.figure import Figure
-from matplotlib.ticker import LogLocator, NullLocator, ScalarFormatter
+from matplotlib.ticker import FuncFormatter, LogLocator, NullLocator
 
 from edgedet.report.results import CLASSES, Results
 from edgedet.utils.plots import BASELINE, CONTEXT, GRID, INK, MUTED, SERIES, save, style
@@ -25,6 +25,10 @@ LINE = {"linewidth": 2, "marker": "o", "markersize": 6.5, "markeredgecolor": "wh
 # A reference value: dashed and gray, so that it is not read as a series.
 REFERENCE = {"color": MUTED, "linewidth": 1.2, "linestyle": (0, (6, 4))}
 SMALL, TINY = 9, 8
+# Widths in inches for the double-column page of the paper (elsarticle, option 5p): a figure
+# spans the whole text, 522 pt, or one column, 252 pt. Drawn at its printed width, a figure
+# keeps the font sizes above.
+FULL, COLUMN = 7.25, 3.5
 # Where a name can stand beside its point: the shift in points and the alignment of the text.
 PLACES = (
     ((7, 0), "left", "center"),  # right of the point
@@ -35,6 +39,15 @@ PLACES = (
     ((5, -5), "left", "top"),  # below and right
     ((-5, 5), "right", "bottom"),  # above and left
     ((-5, -5), "right", "top"),  # below and left
+    # The same places a little farther away, for points that lie in a crowd.
+    ((16, 0), "left", "center"),
+    ((-16, 0), "right", "center"),
+    ((0, 16), "center", "bottom"),
+    ((0, -16), "center", "top"),
+    ((11, 11), "left", "bottom"),
+    ((11, -11), "left", "top"),
+    ((-11, 11), "right", "bottom"),
+    ((-11, -11), "right", "top"),
 )
 
 
@@ -57,7 +70,9 @@ def write_names(axis, names: list[tuple[float, float, str, str]], lines: list[li
     The places are tried in the order of PLACES. A place is free if the name
     stays inside the panel and touches no point, no line and no name that is
     already written. If a name finds no free place, all names are written
-    again and this name gets the first choice. Call this after everything else
+    again and this name gets the first choice. A name that still finds none is
+    written to the right of its point on a white background, so that a line
+    below it does not run through the letters. Call this after everything else
     is drawn, because the test works in pixels.
     """
     figure = axis.figure
@@ -100,6 +115,7 @@ def write_names(axis, names: list[tuple[float, float, str, str]], lines: list[li
                         name.remove()
                     return item
                 name, box = write(*item, PLACES[0])
+                name.set_bbox({"facecolor": "white", "edgecolor": "none", "pad": 1})
             written.append(name)
             boxes.append(box)
         return None
@@ -142,7 +158,7 @@ def signed(value: float) -> str:
 def chain_per_class(results: Results, config: dict, split: str) -> Figure:
     """What each step of the chain costs each class: the change of the AP@0.5 from the first model of the chain."""
     steps = config["chain"]
-    figure, axes = new_figure(7.8, 3.1, columns=2, sharey=True)
+    figure, axes = new_figure(FULL, 3.0, columns=2, sharey=True)
     lowest, highest = 0.0, 0.0
     for axis, (head, title) in zip(axes, HEADS.items()):
         ends = []
@@ -154,7 +170,7 @@ def chain_per_class(results: Results, config: dict, split: str) -> Figure:
             lowest, highest = min(lowest, *change), max(highest, *change)
         axis.axhline(0, color=BASELINE, linewidth=1)
         label_line_ends(axis, len(steps) - 1, ends, gap=0.0065)
-        axis.set_xticks(range(len(steps)), [step["step"] for step in steps])
+        axis.set_xticks(range(len(steps)), [step["step"] for step in steps], fontsize=TINY)
         axis.set_title(title, fontsize=SMALL + 0.5, color=INK, loc="left")
     axes[0].set_ylim(lowest - 0.008, highest + 0.006)
     axes[0].set_ylabel(f"Change of AP@0.5, {split} split", color=MUTED, fontsize=SMALL)
@@ -168,7 +184,7 @@ def pruning_recovery(results: Results, config: dict) -> Figure:
     removed = [step["accuracy_before_training"]["all"]["map50"] for step in results.prune.values()]
     tuned = [results.value(run, "val") for run in results.prune]
 
-    figure, (axis,) = new_figure(5.6, 3.3)
+    figure, (axis,) = new_figure(COLUMN, 3.2)
     axis.vlines(levels, removed, tuned, color=BASELINE, linewidth=1)
     axis.plot(levels, removed, "o", color=CONTEXT, markersize=6, label="right after the channels were removed")
     axis.plot([0, *levels], [results.value(start, "val"), *tuned], color=SERIES[0], label="after the fine-tuning", **LINE)
@@ -182,7 +198,7 @@ def pruning_recovery(results: Results, config: dict) -> Figure:
     axis.set_xticks([0, *levels])
     axis.set_xlabel("Channels removed (%)", color=MUTED, fontsize=SMALL)
     axis.set_ylabel("mAP@0.5, validation split", color=MUTED, fontsize=SMALL)
-    axis.legend(loc="lower left", frameon=False, fontsize=TINY, labelcolor=INK)
+    figure.legend(*axis.get_legend_handles_labels(), loc="outside upper left", ncols=1, frameon=False, fontsize=TINY, labelcolor=INK)
     return figure
 
 
@@ -205,7 +221,7 @@ def accuracy_vs_gflops(results: Results, config: dict) -> Figure:
     svd_x = [results.prune[svd_start]["after"]["gflops"], *(variant["after"]["gflops"] for variant in results.svd.values())]
     svd_y = [results.value(svd_start, split), *(results.value(run, split) for run in results.svd)]
 
-    figure, (axis,) = new_figure(5.6, 3.3)
+    figure, (axis,) = new_figure(COLUMN, 3.3)
     axis.plot(pruned_x, pruned_y, color=SERIES[0], label="Pruning, share of the channels removed", **LINE)
     axis.plot(svd_x, svd_y, color=SERIES[1], label=f"{config['labels'][svd_start]} and SVD, energy kept", **LINE)
     small = config["small_model"]
@@ -213,7 +229,7 @@ def accuracy_vs_gflops(results: Results, config: dict) -> Figure:
     axis.set_xlabel(f"GFLOPs at {first['gflops_imgsz']} px", color=MUTED, fontsize=SMALL)
     axis.set_ylabel(f"mAP@0.5, {name_of_split} split", color=MUTED, fontsize=SMALL)
     axis.margins(x=0.08, y=0.16)
-    axis.legend(loc="lower right", frameon=False, fontsize=TINY, labelcolor=INK)
+    figure.legend(*axis.get_legend_handles_labels(), loc="outside upper left", ncols=1, frameon=False, fontsize=TINY, labelcolor=INK)
     named = [(x, y, name, INK) for x, y, name in zip(pruned_x, pruned_y, names)]
     named += [(x, y, f"{variant['energy']:.2f}", INK) for x, y, variant in zip(svd_x[1:], svd_y[1:], results.svd.values())]
     reference = [(0, results.value(small, split)), (2 * max(pruned_x), results.value(small, split))]
@@ -225,7 +241,7 @@ def learning_rate(results: Results, config: dict) -> Figure:
     """The two 8-bit runs that differ only in the learning rate: validation accuracy and training loss."""
     runs = config["learning_rate_pair"]
     panels = {"metrics/mAP50(B)": "mAP@0.5, validation split, during training", "train/box_loss": "Box loss on the training images"}
-    figure, axes = new_figure(7.8, 3.0, columns=2)
+    figure, axes = new_figure(FULL, 2.9, columns=2)
     for axis, (key, title) in zip(axes, panels.items()):
         ends = []
         for colour, run in zip(SERIES, runs):
@@ -246,7 +262,7 @@ def learning_rate(results: Results, config: dict) -> Figure:
 def chain_training(results: Results, config: dict) -> Figure:
     """Validation accuracy during all training runs that led to the last model of the chain."""
     after_step = {**results.prune, **results.svd, **results.quant}
-    figure, (axis,) = new_figure(7.8, 3.3)
+    figure, (axis,) = new_figure(FULL, 3.1)
     offset, last, drawn = 0, None, False
     for entry in config["training_path"]:
         run = entry["run"]
@@ -284,7 +300,7 @@ def latency(results: Results, config: dict) -> Figure:
         "CPU": {"ONNX Runtime, FP32 or INT8": ["onnxruntime_fp32", "onnxruntime_int8"]},
     }
     colours = iter(SERIES)
-    figure, axes = new_figure(7.8, 0.6 + 0.27 * len(models), columns=2, sharey=True)
+    figure, axes = new_figure(FULL, 0.6 + 0.25 * len(models), columns=2, sharey=True)
     for axis, (device, series) in zip(axes, panels.items()):
         for name, runtimes in series.items():
             points = [(record["runtimes"][runtime]["latency_ms"]["median"], rows[run])
@@ -306,49 +322,101 @@ def latency(results: Results, config: dict) -> Figure:
     return figure
 
 
-def accuracy_vs_latency(results: Results, config: dict, split: str) -> Figure:
-    """Accuracy of the exported head against the latency, with TensorRT on the GPU and ONNX Runtime on the CPU.
+def pareto_front(points: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """Return the points that no other point beats, sorted by their cost.
 
-    The latency axis is logarithmic, because the largest model takes several
-    times as long as the others. The names are placed by write_names, the
-    models of the chain first.
+    A point is (cost, accuracy). It is beaten if another point costs no more and is more accurate.
+    """
+    front = []
+    for cost, accuracy in sorted(points, key=lambda point: (point[0], -point[1])):
+        if not front or accuracy > front[-1][1]:
+            front.append((cost, accuracy))
+    return front
+
+
+def trade_off(axis, cost: dict[str, float], results: Results, config: dict, split: str) -> tuple[list, list]:
+    """Draw the accuracy of the exported head against a cost, with the Pareto front of all drawn models.
+
+    cost: the cost of each run, for example its latency. A run without an accuracy is left out, and so is
+        a run that was trained again with better settings (`trained_again` in configs/report.yaml).
+    The cost axis is logarithmic, because the largest model costs several times as much as the others.
+
+    Returns the names and the lines for `write_names`, which has to run when the figure is complete.
     """
     chain = [entry["run"] for entry in config["chain"]]
-    groups = {"the chain": chain, "reference models": [run for run in config["references"] if run not in chain]}
+    references = [run for run in config["references"] if run not in chain]
     steps = {entry["run"]: entry["step"].replace("\n", " ") for entry in config["chain"]}
+    measured = {run: (value, results.value(run, split, "map50", "one_to_one")) for run, value in cost.items()}
+    measured = {run: point for run, point in measured.items() if point[1] is not None and run not in config["trained_again"]}
+    others = [run for run in measured if run not in chain and run not in references]
+
+    # The front as stairs: to the right a model has to be more accurate to be on it.
+    front = pareto_front(list(measured.values()))
+    stairs = [front[0], *(corner for (_, low), (right, high) in zip(front, front[1:]) for corner in ((right, low), (right, high)))]
+    axis.plot(*zip(*stairs), color=MUTED, linewidth=1.1, linestyle=(0, (1.5, 2)), label="Pareto front", zorder=1)
+    axis.plot([measured[r][0] for r in others], [measured[r][1] for r in others], "o", color=CONTEXT, markersize=6,
+              markeredgecolor="white", markeredgewidth=1.5, label="other variants")  # fmt: skip
+    for colour, name, runs in ((SERIES[0], "the chain", chain), (SERIES[1], "reference models", references)):
+        runs = [run for run in runs if run in measured]
+        connected = LINE if name == "the chain" else {**LINE, "linestyle": "none"}
+        axis.plot([measured[r][0] for r in runs], [measured[r][1] for r in runs], color=colour, label=name, **connected)
+
+    axis.set_xscale("log")
+    axis.xaxis.set_major_locator(LogLocator(subs=(1, 2, 3, 5)))
+    axis.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:g}"))
+    axis.xaxis.set_minor_locator(NullLocator())
+    axis.margins(x=0.3, y=0.12)
+    # The names: the chain, then the reference models, then the other variants in gray.
+    first = [run for run in [*chain, *references] if run in measured]
+    names = [(*measured[run], steps.get(run, config["labels"].get(run, run)), INK) for run in first]
+    names += [(*measured[run], config["labels"].get(run, run), MUTED) for run in others]
+    return names, [[measured[run] for run in chain if run in measured], stairs]
+
+
+def accuracy_vs_latency(results: Results, config: dict, split: str) -> Figure:
+    """Accuracy of the exported head against the latency, with TensorRT on the GPU and ONNX Runtime on the CPU."""
     panels = {"TensorRT on the GPU": ["tensorrt_fp16", "tensorrt_int8"], "ONNX Runtime on the CPU": ["onnxruntime_fp32", "onnxruntime_int8"]}
-    figure, axes = new_figure(7.8, 3.8, columns=2, sharey=True)
+    figure, axes = new_figure(FULL, 3.7, columns=2, sharey=True)
     named = []
     for axis, (title, runtimes) in zip(axes, panels.items()):
-        measured = {}
+        latency = {}
         for run, record in results.bench["models"].items():
             times = [record["runtimes"][r]["latency_ms"]["median"] for r in runtimes if "error" not in record["runtimes"].get(r, {"error": None})]
-            score = results.value(run, split, "map50", "one_to_one")
-            if times and score is not None:
-                measured[run] = (times[0], score)
-        others = [run for run in measured if run not in chain and run not in groups["reference models"]]
-        axis.plot([measured[r][0] for r in others], [measured[r][1] for r in others], "o", color=CONTEXT, markersize=6,
-                  markeredgecolor="white", markeredgewidth=1.5, label="other variants")  # fmt: skip
-        for colour, (name, runs) in zip(SERIES, groups.items()):
-            runs = [run for run in runs if run in measured]
-            connected = LINE if name == "the chain" else {**LINE, "linestyle": "none"}
-            axis.plot([measured[r][0] for r in runs], [measured[r][1] for r in runs], color=colour, label=name, **connected)
-        # The names of one panel: the chain, then the reference models, then the other variants in gray.
-        first = [run for runs in groups.values() for run in runs if run in measured]
-        names = [(*measured[run], steps.get(run, config["labels"].get(run, run)), INK) for run in first]
-        names += [(*measured[run], config["labels"].get(run, run), MUTED) for run in others]
-        named.append((axis, names, [measured[run] for run in chain if run in measured]))
-        axis.set_xscale("log")
-        axis.xaxis.set_major_locator(LogLocator(subs=(1, 2, 3, 5)))
-        axis.xaxis.set_major_formatter(ScalarFormatter())
-        axis.xaxis.set_minor_locator(NullLocator())
-        axis.margins(x=0.22, y=0.12)
+            if times:
+                latency[run] = times[0]
+        named.append((axis, *trade_off(axis, latency, results, config, split)))
         axis.set_xlabel("Median latency of one image (ms, logarithmic scale)", color=MUTED, fontsize=SMALL)
         axis.set_title(title, fontsize=SMALL + 0.5, color=INK, loc="left")
     axes[0].set_ylabel(f"mAP@0.5, one-to-one head, {split} split", color=MUTED, fontsize=SMALL)
-    figure.legend(*axes[0].get_legend_handles_labels(), loc="outside upper center", ncols=3, frameon=False, fontsize=TINY, labelcolor=INK)
-    for axis, names, line in named:
-        write_names(axis, names, lines=[line])
+    figure.legend(*axes[0].get_legend_handles_labels(), loc="outside upper center", ncols=4, frameon=False, fontsize=TINY, labelcolor=INK)
+    for axis, names, lines in named:
+        write_names(axis, names, lines=lines)
+    return figure
+
+
+def accuracy_vs_size(results: Results, config: dict, split: str) -> Figure:
+    """Accuracy of the exported head against the two sizes of a model: the storage of its weights and its operations.
+
+    The storage counts every weight at its bit width. The operations are those of the deployed model at the
+    image size of the benchmark. The counter does not know integer operations, so a quantized model has the
+    operations of the model it was made from.
+    """
+    imgsz = results.bench["settings"]["imgsz"]
+    sizes = {run: record["size"]["deployed"] for run, record in results.bench["models"].items()}
+    panels = {
+        "Storage of the weights": ("megabytes", "MB"),
+        "Operations for one image": (f"gflops_{imgsz}", f"GFLOPs at {imgsz} px"),
+    }
+    figure, axes = new_figure(FULL, 4.6, columns=2, sharey=True)
+    named = []
+    for axis, (title, (key, unit)) in zip(axes, panels.items()):
+        named.append((axis, *trade_off(axis, {run: size[key] for run, size in sizes.items()}, results, config, split)))
+        axis.set_xlabel(f"{unit} (logarithmic scale)", color=MUTED, fontsize=SMALL)
+        axis.set_title(title, fontsize=SMALL + 0.5, color=INK, loc="left")
+    axes[0].set_ylabel(f"mAP@0.5, one-to-one head, {split} split", color=MUTED, fontsize=SMALL)
+    figure.legend(*axes[0].get_legend_handles_labels(), loc="outside upper center", ncols=4, frameon=False, fontsize=TINY, labelcolor=INK)
+    for axis, names, lines in named:
+        write_names(axis, names, lines=lines)
     return figure
 
 
@@ -365,4 +433,5 @@ def all_figures(results: Results, config: dict, folder: Path) -> list[Path]:
     if results.bench:
         figures["latency"] = latency(results, config)
         figures["accuracy_vs_latency"] = accuracy_vs_latency(results, config, split)
+        figures["accuracy_vs_size"] = accuracy_vs_size(results, config, split)
     return [save(figure, folder / name, formats=("png", "pdf"))[0] for name, figure in figures.items()]

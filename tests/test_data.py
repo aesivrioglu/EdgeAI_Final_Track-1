@@ -124,3 +124,57 @@ def test_attached_copy_is_found_by_its_content(tmp_path):
     assert roboflow.attached_copy("deneme-sbiqr/uai-uap", 2, tmp_path) == folder
     assert roboflow.attached_copy("deneme-sbiqr/uai-uap", 1, tmp_path) is None
     assert roboflow.attached_copy("deneme-sbiqr/uai-uap", 2, tmp_path / "missing") is None
+
+
+def test_the_export_is_available_with_a_copy_or_a_key(tmp_path, monkeypatch):
+    monkeypatch.delenv(roboflow.SECRET, raising=False)
+    monkeypatch.setattr(roboflow, "KEY_FILE", tmp_path / "no_key")
+    monkeypatch.setattr(roboflow, "detect_platform", lambda: "local")
+    assert not roboflow.available("deneme-sbiqr/uai-uap", 2, tmp_path)
+
+    monkeypatch.setenv(roboflow.SECRET, "a-key")
+    assert roboflow.available("deneme-sbiqr/uai-uap", 2, tmp_path)
+
+    monkeypatch.delenv(roboflow.SECRET)
+    copy = roboflow.local_copy("deneme-sbiqr/uai-uap", 2, tmp_path)
+    copy.mkdir(parents=True)
+    (copy / "data.yaml").write_text("names: []")
+    assert roboflow.available("deneme-sbiqr/uai-uap", 2, tmp_path)  # downloaded earlier, no key needed
+
+
+def test_the_dataset_is_built_without_the_landing_set(ws, tmp_path, monkeypatch):
+    """The downloads are replaced by functions that only note that they were called."""
+    import dataclasses
+
+    from edgedet.data import build
+
+    calls = []
+
+    def visdrone_download(folder, split):
+        calls.append(f"visdrone {split}")
+        (folder / split).mkdir(parents=True)
+        return folder / split
+
+    def visdrone_convert(source, output, split, config, ids):
+        output.mkdir(parents=True, exist_ok=True)
+        return {"images": 3}
+
+    monkeypatch.setattr(build.visdrone, "download", visdrone_download)
+    monkeypatch.setattr(build.visdrone, "convert", visdrone_convert)
+    monkeypatch.setattr(build.roboflow, "download", lambda project, version, folder: calls.append("landing"))
+    monkeypatch.setattr(build.landing, "convert", lambda export, output, config, ids: {"test": {"images": 2}})
+    monkeypatch.setattr(build.roboflow, "available", lambda project, version, folder: False)
+    ws = dataclasses.replace(ws, data=tmp_path)
+
+    assert build.available_sources(ws) == ("visdrone",)
+    data_yaml = build.build(ws, splits=("test",), sources=("visdrone",))
+    assert calls == ["visdrone test"]
+    record = build.read_json(data_yaml.parent / "build.json")
+    assert record["sources"] == ["visdrone"] and record["counts"]["landing"] == {}
+
+    # The same request again reuses the folder. Asking for both sources builds it again, now with the landing set.
+    build.build(ws, splits=("test",), sources=("visdrone",))
+    assert calls == ["visdrone test"]
+    build.build(ws, splits=("test",))
+    assert calls == ["visdrone test", "visdrone test", "landing"]
+    assert build.available_sources(ws) == build.SOURCES  # the built dataset holds the landing set, so no key is needed

@@ -1,4 +1,4 @@
-\begin{table}
+\begin{table*}
 \centering
 \caption{Channel pruning in steps of 10 \% of the original channels. Start model: YOLO26s + KD. GFLOPs at 640 px. After the step: mAP@0.5 right after the channels were removed, with new batch-normalization statistics and before any training.}
 \label{tab:pruning}
@@ -15,4 +15,4 @@ Channels removed & Parameters (M) & GFLOPs & Epochs & Val, after the step & Val,
 60 \% & 3.06 & 5.35 & 20 & 0.006 & 0.763 & 0.731 \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}

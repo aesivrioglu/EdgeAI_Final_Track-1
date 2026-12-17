@@ -127,8 +127,14 @@ def test_the_benchmark_adds_its_tables_and_figures(ws, read, config, tmp_path):
     assert with_bench.value("yolo26s", "test") == read.value("yolo26s", "test")
 
     names = [table.name for table in made]
-    assert names[-2:] == ["sizes", "benchmark"]
-    sizes, benchmark = made[-2], made[-1]
+    assert names[-3:] == ["summary", "sizes", "benchmark"]
+    summary, sizes, benchmark = made[-3:]
+    # One row for each model. A failed runtime and a 4-bit model leave their columns empty.
+    rows = {row[0]: row[1:] for row in summary.rows}
+    assert rows["YOLO26s"][1:] == ["40.00", "22.5", "8.00", "125", "300", "0.480", "400"]
+    assert rows["YOLO26n"] == ["0.747", "10.00", "22.5", "-", "-", "-", "-", "400"]
+    assert rows["LSQ W8A8"][3:] == ["6.00", "167", "300", "0.360", "500"] and rows["LSQ W4A4"][3:] == ["-"] * 5
+    assert summary.latex().startswith("\\begin{table*}") and summary.latex().rstrip().endswith("\\end{table*}")
     assert [row[0] for row in sizes.rows] == ["YOLO26s", "YOLO26n", "LSQ W8A8", "LSQ W4A4"]
     assert sizes.rows[2][1] == "8 / 8"
     # The failed measurement and the 4-bit model have no row.
@@ -140,7 +146,7 @@ def test_the_benchmark_adds_its_tables_and_figures(ws, read, config, tmp_path):
     assert benchmark.rows[0][2:] == ["30.00", "33.00", "33.3", "300", "60.0", "1.800"]
     assert benchmark.rows[2][5:] == ["-", "-", "-"]
     assert "measured on Colab, Tesla T4, Some CPU." in benchmark.caption
-    assert [path.name for path in pictures][-2:] == ["latency.png", "accuracy_vs_latency.png"]
+    assert [path.name for path in pictures][-3:] == ["latency.png", "accuracy_vs_latency.png", "accuracy_vs_size.png"]
 
 
 def test_the_intervals_add_their_tables(ws, config, tmp_path):
@@ -195,6 +201,13 @@ def test_a_figure_names_its_lines(read, config):
     assert f"Human {figures.signed(change)}" in texts
 
 
+def test_the_pareto_front_keeps_the_models_that_none_beats():
+    # cost and accuracy: (6.0, 0.74) is beaten by a cheaper and better model, (9.0, 0.76) by a cheaper one that is as good
+    points = [(9.0, 0.76), (3.0, 0.70), (6.0, 0.74), (5.0, 0.75), (14.0, 0.80), (6.0, 0.76)]
+    assert figures.pareto_front(points) == [(3.0, 0.70), (5.0, 0.75), (6.0, 0.76), (14.0, 0.80)]
+    assert figures.pareto_front([(2.0, 0.5)]) == [(2.0, 0.5)]
+
+
 def test_names_beside_points_do_not_cover_each_other():
     """Three points at almost the same place and a line: every name gets a place of its own."""
     figure, (axis,) = figures.new_figure(4, 3)
@@ -231,6 +244,13 @@ def test_a_reproduction_is_compared_with_the_repository(ws, read, config):
     ]  # fmt: skip
     # A model that was not measured here keeps its stored value and has no difference.
     assert rows[("YOLO26m", "1:1")][3:5] == ["-", "-"] and rows[("YOLO26m", "1:1")][2] != "-"
+
+    # Without a Roboflow key the session measures the VisDrone images only and compares them with that part.
+    part = {head: {"visdrone": {"map50": stored[head]["visdrone"]["map50"] + 0.001, "map50_95": stored[head]["visdrone"]["map50_95"]}} for head in stored}
+    table = reproduce.accuracy_table(read, {"yolo26n": part}, settings, config["labels"], "visdrone")
+    rows = {(row[0], row[1]): row for row in table.rows}
+    assert rows[("YOLO26n", "NMS")][2] == f"{stored['with_nms']['visdrone']['map50']:.3f}" and rows[("YOLO26n", "NMS")][4] == "+0.001"
+    assert "the visdrone images of the test split" in table.caption
 
     measured = {"models": {"yolo26n": {"runtimes": {
         "pytorch_fp32": {"latency_ms": {"median": 20.0, "p95": 22.0}},

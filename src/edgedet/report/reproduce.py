@@ -38,15 +38,21 @@ def find_weights(ws: Workspace, config: dict) -> dict[str, Path | None]:
     return {name: run.find_weights(name, ws) for name in names}
 
 
-def accuracy(ws: Workspace, config: dict, weights: dict[str, Path | None], data_yaml: Path) -> dict:
-    """Validate the runs of `accuracy` in the settings and return {run: {head: {"all": values}}}."""
+def accuracy(ws: Workspace, config: dict, weights: dict[str, Path | None], data_yaml: Path, part: str = "all") -> dict:
+    """Validate the runs of `accuracy` in the settings and return {run: {head: {part: values}}}.
+
+    part: "all" for all images of the split, or "visdrone" for its VisDrone
+        images only. Without a Roboflow key the dataset has no other images.
+    """
     imgsz = run.load_config(ws)["imgsz"]
     path = ws.results / FOLDER / f"{ws.platform}_{config['split']}.json"
     measured = read_json(path)
     for name in config["accuracy"]:
-        if weights.get(name) is None or name in measured:
+        done = measured.get(name, {})
+        if weights.get(name) is None or part in done.get("with_nms", {}):
             continue
-        measured[name] = both_heads(weights[name], data_yaml, ws, config["split"], groups=("all",), imgsz=imgsz)
+        new = both_heads(weights[name], data_yaml, ws, config["split"], groups=(part,), imgsz=imgsz)
+        measured[name] = {head: {**done.get(head, {}), **values} for head, values in new.items()}
         write_json(path, measured)
     return measured
 
@@ -63,23 +69,27 @@ def signed(value: float) -> str:
     return f"{value:+.3f}"
 
 
-def accuracy_table(committed: Results, measured: dict, config: dict, labels: dict) -> Table:
-    """Put the accuracy measured in this session next to the accuracy in the repository."""
+def accuracy_table(committed: Results, measured: dict, config: dict, labels: dict, part: str = "all") -> Table:
+    """Put the accuracy measured in this session next to the accuracy in the repository.
+
+    part: the images that were validated, "all" or "visdrone" (see `accuracy`).
+    """
     split = config["split"]
     rows = []
     for name in config["accuracy"]:
         for head, head_name in HEADS.items():
             row = [labels.get(name, name), head_name]
             for key in ("map50", "map50_95"):
-                stored = committed.value(name, split, key, head)
-                new = measured.get(name, {}).get(head, {}).get("all", {}).get(key)
+                stored = committed.value(name, split, key, head, part)
+                new = measured.get(name, {}).get(head, {}).get(part, {}).get(key)
                 difference = signed(new - stored) if None not in (stored, new) else MISSING
                 row += [score(stored), score(new), difference]
             rows.append(row)
     columns = ["Model", "Head", "mAP@0.5, repository", "here", "difference", "mAP@0.5:0.95, repository", "here", "difference"]
+    images = "all images" if part == "all" else f"the {part} images"
     caption = (
-        f"Accuracy on the {split} split: the value in the result files of the repository and the value measured in "
-        "this session from the released weights."
+        f"Accuracy on {images} of the {split} split: the value in the result files of the repository and the value "
+        "measured in this session from the released weights."
     )
     return Table(f"reproduced_accuracy_{split}", caption, columns, rows)
 
