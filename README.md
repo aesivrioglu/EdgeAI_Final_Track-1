@@ -36,7 +36,7 @@ Each notebook clones this repository and installs it. Choose a T4 GPU first, unl
 
 Long training runs use Kaggle. The tables and figures take the sizes, latencies, GPU memory and energy from the benchmark on a Colab T4 (`results/bench/colab.json`). The same benchmark from a Kaggle session is kept beside it (`results/bench/kaggle.json`).
 
-The trained weights of all models are in the release [weights-v1](https://github.com/aesivrioglu/EdgeAI_Final_Track-1/releases/tag/weights-v1). Notebooks 07 and 09 download them from there.
+The trained weights of all models are in the release [weights-v1](https://github.com/aesivrioglu/EdgeAI_Final_Track-1/releases/tag/weights-v1). Notebooks 07 and 09 download them from there. The same files, with a model card, are on Hugging Face as [ErenSivrioglu/yolo26-aerial-compression](https://huggingface.co/ErenSivrioglu/yolo26-aerial-compression).
 
 ## Layout
 
@@ -66,6 +66,6 @@ pytest
 
 ## Data and license
 
-Dataset sources, versions and licenses are listed in [DATA.md](DATA.md). Datasets and weights are not stored in this repository. The weights are in the release named above.
+Dataset sources, versions and licenses are listed in [DATA.md](DATA.md). Datasets and weights are not stored in this repository. The weights are in the release and on Hugging Face, both named above.
 
 The code is licensed under AGPL-3.0, the license of Ultralytics, which it builds on.

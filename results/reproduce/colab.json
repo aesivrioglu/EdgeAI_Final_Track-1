@@ -1,0 +1,312 @@
+{
+  "machine": {
+    "platform": "colab",
+    "date_utc": "2026-12-18T13:09:39+00:00",
+    "git_commit": "0e2422032594f21049e19e4c2ab5a857e1b33047",
+    "python": "3.13.18",
+    "os": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "cuda": "13.0",
+    "gpus": [
+      {
+        "name": "Tesla T4",
+        "memory_gib": 14.6
+      }
+    ],
+    "cpu": {
+      "name": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+      "logical_cores": 2
+    },
+    "ram_gib": 12.7,
+    "packages": {
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.1+cu130",
+      "ultralytics": "8.4.236",
+      "numpy": "2.4.6",
+      "onnx": "1.23.2",
+      "onnxruntime": "1.32.0",
+      "onnxruntime-gpu": null,
+      "nvidia-modelopt": "0.49.0",
+      "tensorrt": null,
+      "tensorrt-cu12": null,
+      "tensorrt-cu13": null
+    }
+  },
+  "settings": {
+    "imgsz": 960,
+    "batch": 1,
+    "head": "one_to_one",
+    "threads": 2,
+    "gpu": {
+      "warmup": 50,
+      "iterations": 200,
+      "seconds": 10
+    },
+    "cpu": {
+      "warmup": 3,
+      "iterations": 30,
+      "seconds": 20
+    }
+  },
+  "models": {
+    "yolo26s": {
+      "runtimes": {
+        "pytorch_fp32": {
+          "runtime": "pytorch_fp32",
+          "file": "yolo26s.pt",
+          "imgsz": 960,
+          "batch": 1,
+          "one_to_one_head": true,
+          "gpu_idle": {
+            "watts": 34.21,
+            "memory_mib": 3816.2
+          },
+          "calls": 442,
+          "latency_ms": {
+            "median": 22.622,
+            "p95": 23.131,
+            "mean": 22.648,
+            "min": 21.776
+          },
+          "images_per_second": 44.15,
+          "gpu_memory_peak_mib": 4176.2,
+          "gpu_memory_added_mib": 360.0,
+          "gpu_watts": 65.89,
+          "joules_per_image": 1.4923,
+          "torch_memory_peak_mib": 163.3,
+          "file_megabytes": 20.336
+        },
+        "tensorrt_fp16": {
+          "runtime": "tensorrt_fp16",
+          "file": "yolo26s_fp16.engine",
+          "imgsz": 960,
+          "batch": 1,
+          "one_to_one_head": true,
+          "gpu_idle": {
+            "watts": 35.05,
+            "memory_mib": 3948.2
+          },
+          "calls": 1505,
+          "latency_ms": {
+            "median": 6.606,
+            "p95": 6.763,
+            "mean": 6.645,
+            "min": 6.252
+          },
+          "images_per_second": 150.49,
+          "gpu_memory_peak_mib": 4230.2,
+          "gpu_memory_added_mib": 282.0,
+          "gpu_watts": 64.7,
+          "joules_per_image": 0.4299,
+          "torch_memory_peak_mib": 21.1,
+          "file_megabytes": 185.591,
+          "tensorrt_version": "11.5.0.63",
+          "engine_build_seconds": 279.6
+        },
+        "onnxruntime_fp32": {
+          "runtime": "onnxruntime_fp32",
+          "file": "yolo26s.onnx",
+          "imgsz": 960,
+          "batch": 1,
+          "one_to_one_head": true,
+          "threads": 2,
+          "calls": 34,
+          "latency_ms": {
+            "median": 520.359,
+            "p95": 931.701,
+            "mean": 590.656,
+            "min": 485.967
+          },
+          "images_per_second": 1.69,
+          "process_memory_mib": 960.6,
+          "file_megabytes": 38.382
+        }
+      },
+      "size": {
+        "as_trained": {
+          "parameters": 9950960,
+          "gflops": 22.75,
+          "gflops_imgsz": 640
+        },
+        "deployed": {
+          "one_to_one_head": true,
+          "parameters": 9466728,
+          "gflops_640": 20.77,
+          "gflops_960": 47.42,
+          "megabytes": 37.867
+        },
+        "weight_bits": [
+          32
+        ],
+        "activation_bits": [
+          32
+        ],
+        "checkpoint_megabytes": 20.336
+      }
+    },
+    "yolo26s_p20_svd80_w8a8_lowlr": {
+      "runtimes": {
+        "tensorrt_int8": {
+          "runtime": "tensorrt_int8",
+          "file": "yolo26s_p20_svd80_w8a8_lowlr_int8.engine",
+          "imgsz": 960,
+          "batch": 1,
+          "one_to_one_head": true,
+          "gpu_idle": {
+            "watts": 33.04,
+            "memory_mib": 4002.2
+          },
+          "calls": 1697,
+          "latency_ms": {
+            "median": 5.891,
+            "p95": 5.952,
+            "mean": 5.892,
+            "min": 5.53
+          },
+          "images_per_second": 169.72,
+          "gpu_memory_peak_mib": 4214.2,
+          "gpu_memory_added_mib": 212.0,
+          "gpu_watts": 66.06,
+          "joules_per_image": 0.3892,
+          "torch_memory_peak_mib": 21.1,
+          "file_megabytes": 121.094,
+          "tensorrt_version": "11.5.0.63",
+          "engine_build_seconds": 207.3
+        },
+        "onnxruntime_int8": {
+          "runtime": "onnxruntime_int8",
+          "file": "yolo26s_p20_svd80_w8a8_lowlr.onnx",
+          "imgsz": 960,
+          "batch": 1,
+          "one_to_one_head": true,
+          "threads": 2,
+          "calls": 48,
+          "latency_ms": {
+            "median": 381.7,
+            "p95": 726.0,
+            "mean": 419.623,
+            "min": 359.464
+          },
+          "images_per_second": 2.38,
+          "process_memory_mib": 905.6,
+          "file_megabytes": 19.045
+        }
+      },
+      "size": {
+        "as_trained": {
+          "parameters": 4754363,
+          "gflops": 10.73,
+          "gflops_imgsz": 640
+        },
+        "deployed": {
+          "one_to_one_head": true,
+          "parameters": 4530015,
+          "gflops_640": 9.71,
+          "gflops_960": 22.55,
+          "megabytes": 4.632
+        },
+        "weight_bits": [
+          8
+        ],
+        "activation_bits": [
+          8
+        ],
+        "checkpoint_megabytes": 10.256
+      }
+    },
+    "yolo26n": {
+      "runtimes": {
+        "pytorch_fp32": {
+          "runtime": "pytorch_fp32",
+          "file": "yolo26n.pt",
+          "imgsz": 960,
+          "batch": 1,
+          "one_to_one_head": true,
+          "gpu_idle": {
+            "watts": 33.52,
+            "memory_mib": 3816.2
+          },
+          "calls": 992,
+          "latency_ms": {
+            "median": 9.288,
+            "p95": 13.874,
+            "mean": 10.08,
+            "min": 8.425
+          },
+          "images_per_second": 99.2,
+          "gpu_memory_peak_mib": 4080.2,
+          "gpu_memory_added_mib": 264.0,
+          "gpu_watts": 65.68,
+          "joules_per_image": 0.6621,
+          "torch_memory_peak_mib": 94.1,
+          "file_megabytes": 5.474
+        },
+        "tensorrt_fp16": {
+          "runtime": "tensorrt_fp16",
+          "file": "yolo26n_fp16.engine",
+          "imgsz": 960,
+          "batch": 1,
+          "one_to_one_head": true,
+          "gpu_idle": {
+            "watts": 35.29,
+            "memory_mib": 3950.2
+          },
+          "calls": 2831,
+          "latency_ms": {
+            "median": 3.514,
+            "p95": 3.584,
+            "mean": 3.532,
+            "min": 3.402
+          },
+          "images_per_second": 283.1,
+          "gpu_memory_peak_mib": 4148.2,
+          "gpu_memory_added_mib": 198.0,
+          "gpu_watts": 65.55,
+          "joules_per_image": 0.2315,
+          "torch_memory_peak_mib": 21.1,
+          "file_megabytes": 115.926,
+          "tensorrt_version": "11.5.0.63",
+          "engine_build_seconds": 171.9
+        },
+        "onnxruntime_fp32": {
+          "runtime": "onnxruntime_fp32",
+          "file": "yolo26n.onnx",
+          "imgsz": 960,
+          "batch": 1,
+          "one_to_one_head": true,
+          "threads": 2,
+          "calls": 114,
+          "latency_ms": {
+            "median": 154.582,
+            "p95": 326.754,
+            "mean": 176.116,
+            "min": 144.775
+          },
+          "images_per_second": 5.68,
+          "process_memory_mib": 750.8,
+          "file_megabytes": 10.077
+        }
+      },
+      "size": {
+        "as_trained": {
+          "parameters": 2535344,
+          "gflops": 6.04,
+          "gflops_imgsz": 640
+        },
+        "deployed": {
+          "one_to_one_head": true,
+          "parameters": 2390464,
+          "gflops_640": 5.38,
+          "gflops_960": 12.45,
+          "megabytes": 9.562
+        },
+        "weight_bits": [
+          32
+        ],
+        "activation_bits": [
+          32
+        ],
+        "checkpoint_megabytes": 5.474
+      }
+    }
+  }
+}
