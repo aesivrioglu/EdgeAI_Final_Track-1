@@ -171,6 +171,13 @@ Notebook 09 on Colab, run on 18 Dec 2026 at the author's request (`results/repro
 - The two files were read out of the file viewer of Colab and written again on the laptop. Their SHA-256 is equal to that of the files in the session.
 - Weights on Hugging Face since 18 Dec 2026, at the author's request: the public model repository `ErenSivrioglu/yolo26-aerial-compression` with the 21 weight files of the release, `SHA256SUMS.txt` and a model card whose tables come from `edgedet.report`. Uploaded from the laptop with the Hugging Face login that was already there. The card's example was tested: the last model of the chain, downloaded from there, has the listed SHA-256 and finds objects in a test frame. Notebooks 07 and 09 still download from the GitHub release.
 
+Closed on 20 Dec 2026 at the author's request, after a look at the repository as a grader would open it:
+
+- Notebooks 08 and 09 are stored with their outputs. They were executed by nbclient on Kaggle (`ahmeterensivrioglu/edgeai-executed-notebooks`, commit `6f4506d`, no Roboflow key) and no cell failed. Notebook 09 took 23 minutes. The steps of the progress bars were reduced to the last one (1,839 outputs to 17), every other line is unchanged. If one of the two notebooks or a result file changes, they have to be executed again.
+- That run measured the eight models of the main table on the VisDrone test images: all 128 values are equal to `results/bench/kaggle_test.json`, the 8-bit models included. The machine type and the torch version (2.11.0) were the same as in the benchmark. On Colab, with torch 2.14.1, the 8-bit models differed by up to 0.00185. This fits the reading that another torch version moves values across rounding borders.
+- Notebooks 03 to 06 start on their own. `edgedet.train.finished_weights` downloads the published weights of an earlier stage if the session has none (`released_weights`, also used by the benchmark). Checked on the laptop in an empty workspace for the start models and the teacher of notebooks 04 to 06. The trainings themselves were not run again.
+- The README has a section "Where to start" that names notebook 09 first. Notebooks 00 to 07 are stored without outputs.
+
 Checked against the guideline on 17 Dec 2026 (`docs/ECE568_final_guidelines.pdf`, sections 1 to 3, read again in full, and the note of the instructor of the same day).
 
 - Weights of the rubric: methodology 40 %, results with the benchmark tables and the trade-off curves 30 %, related work 10 %, and 5 % each for the front matter, the introduction, the conclusions and the references with the declarations. Repository with notebooks and the presentation are pass or fail.

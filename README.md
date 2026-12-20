@@ -19,7 +19,7 @@ Every number in the tables and in the figures comes from a file under `results/`
 
 ## Where to start
 
-1. To see the results without running anything, open [results/tables/tables.md](results/tables/tables.md) and the figures in [results/figures](results/figures).
+1. To see the results without running anything, open [results/tables/tables.md](results/tables/tables.md) and the figures in [results/figures](results/figures). Notebooks 08 and 09 are stored with the outputs of a run on Kaggle, so GitHub shows what they print.
 2. To check the results, open [notebook 09 in Colab](https://colab.research.google.com/github/aesivrioglu/EdgeAI_Final_Track-1/blob/main/notebooks/09_reproduce_tables.ipynb), choose the T4 GPU and run all cells. It downloads the trained weights, measures accuracy and latency again and puts the new values next to the stored ones. It needs no account besides Google and no training. Without a Roboflow key it took 24 minutes on a Colab T4.
 3. To build the tables and figures alone, run notebook 08. It needs no GPU.
 

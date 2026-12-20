@@ -32,3 +32,4 @@ kaggle.json
 # The environment record and the benchmark of the Kaggle runs have the same name as the Kaggle credentials file.
 !results/env/kaggle.json
 !results/bench/kaggle.json
+!results/reproduce/kaggle.json
