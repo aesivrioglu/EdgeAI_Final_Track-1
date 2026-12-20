@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import subprocess
 import sys
-import urllib.error
 from pathlib import Path
 
 import torch
@@ -24,7 +23,6 @@ from edgedet import train
 from edgedet.bench import export, size
 from edgedet.bench.latency import RUNTIMES
 from edgedet.utils.env import describe_machine
-from edgedet.utils.fetch import fetch
 from edgedet.utils.paths import Workspace
 from edgedet.utils.records import read_json, write_json
 
@@ -48,13 +46,7 @@ def find_weights(name: str, ws: Workspace) -> Path | None:
     stored = ws.weights / f"{name}.pt"
     if stored.is_file() and has_our_classes(stored, ws):
         return stored
-    release = load_config(ws).get("release")
-    if release:
-        try:
-            return fetch(f"{release}/{name}.pt", ws.runs / "release" / f"{name}.pt")
-        except urllib.error.HTTPError:
-            return None
-    return None
+    return train.released_weights(name, ws)
 
 
 def has_our_classes(weights: Path, ws: Workspace) -> bool:

@@ -15,6 +15,7 @@ from __future__ import annotations
 import csv
 import shutil
 import time
+import urllib.error
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -22,6 +23,7 @@ import torch
 import yaml
 
 from edgedet.utils.env import describe_machine
+from edgedet.utils.fetch import fetch
 from edgedet.utils.paths import Workspace
 from edgedet.utils.records import read_json, write_json
 
@@ -143,16 +145,37 @@ def finished_weights(name: str, ws: Workspace) -> Path:
     """Return the best weights of the finished run `name`, which another run builds on.
 
     A distillation run needs the weights of its teacher, and a pruning stage
-    needs the weights of the stage before it.
+    needs the weights of the stage before it. They are taken from the run
+    folder of this session or from an attached Kaggle notebook output. If
+    neither holds them, the published weights of the run are downloaded, so a
+    stage can be started without training the stages before it.
     """
     restore(name, ws)
     weights = best_weights(name, ws)
-    if not weights.is_file():
+    if weights.is_file():
+        return weights
+    released = released_weights(name, ws)
+    if released is None:
         raise FileNotFoundError(
-            f"The run {name} has no weights at {weights}. "
+            f"The run {name} has no weights at {weights}, and the release does not hold them. "
             "Train it with its notebook, or attach the notebook output that holds it."
         )
-    return weights
+    print(f"{name}: not trained in this session, its published weights are used ({released})")
+    return released
+
+
+def released_weights(name: str, ws: Workspace) -> Path | None:
+    """Return the published weights of the run `name`, downloaded if needed, or None if there are none.
+
+    The address of the release is `release` in configs/bench.yaml.
+    """
+    release = yaml.safe_load((ws.repo / "configs" / "bench.yaml").read_text(encoding="utf-8")).get("release")
+    if not release:
+        return None
+    try:
+        return fetch(f"{release}/{name}.pt", ws.runs / "release" / f"{name}.pt")
+    except urllib.error.HTTPError:  # the release has no file of this name
+        return None
 
 
 def restore(name: str, ws: Workspace) -> None:

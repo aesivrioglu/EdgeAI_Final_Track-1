@@ -17,6 +17,14 @@ The dataset is built and four models are trained on Kaggle: YOLO26m, YOLO26s and
 
 Every number in the tables and in the figures comes from a file under `results/`.
 
+## Where to start
+
+1. To see the results without running anything, open [results/tables/tables.md](results/tables/tables.md) and the figures in [results/figures](results/figures).
+2. To check the results, open [notebook 09 in Colab](https://colab.research.google.com/github/aesivrioglu/EdgeAI_Final_Track-1/blob/main/notebooks/09_reproduce_tables.ipynb), choose the T4 GPU and run all cells. It downloads the trained weights, measures accuracy and latency again and puts the new values next to the stored ones. It needs no account besides Google and no training. Without a Roboflow key it took 24 minutes on a Colab T4.
+3. To build the tables and figures alone, run notebook 08. It needs no GPU.
+
+Notebooks 01 to 07 are the steps that produced the results, in their order. The training runs of notebooks 02 to 06 took 37.1 hours in total on two T4 GPUs, so they are not meant to be run from the first to the last. Each of them can be started on its own: weights of an earlier step that the session does not have are downloaded from the release. Notebooks 01 to 06 and the accuracy part of notebook 07 need a free Roboflow key for the landing-area images, stored as the notebook secret `ROBOFLOW_API_KEY`.
+
 ## Run the notebooks
 
 | Notebook | What it does | Open |
@@ -36,7 +44,7 @@ Each notebook clones this repository and installs it. Choose a T4 GPU first, unl
 
 Long training runs use Kaggle. The tables and figures take the sizes, latencies, GPU memory and energy from the benchmark on a Colab T4 (`results/bench/colab.json`). The same benchmark from a Kaggle session is kept beside it (`results/bench/kaggle.json`).
 
-The trained weights of all models are in the release [weights-v1](https://github.com/aesivrioglu/EdgeAI_Final_Track-1/releases/tag/weights-v1). Notebooks 07 and 09 download them from there. The same files, with a model card, are on Hugging Face as [ErenSivrioglu/yolo26-aerial-compression](https://huggingface.co/ErenSivrioglu/yolo26-aerial-compression).
+The trained weights of all models are in the release [weights-v1](https://github.com/aesivrioglu/EdgeAI_Final_Track-1/releases/tag/weights-v1). Notebooks 03 to 07 and 09 download from there what the session does not have. The same files, with a model card, are on Hugging Face as [ErenSivrioglu/yolo26-aerial-compression](https://huggingface.co/ErenSivrioglu/yolo26-aerial-compression).
 
 ## Layout
 

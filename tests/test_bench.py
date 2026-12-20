@@ -176,3 +176,36 @@ def test_a_model_is_exported_and_measured_on_the_cpu(ws, tmp_path, monkeypatch):
     (configs / "bench.yaml").write_text(yaml.safe_dump(config))
     with pytest.raises(ValueError, match="other settings"):
         run.load_results(ws)
+
+
+def test_a_stage_takes_published_weights_if_the_session_has_none(ws, tmp_path, monkeypatch, capsys):
+    """The download is replaced by a function that knows one published run."""
+    import urllib.error
+
+    (tmp_path / "configs").mkdir()
+    (tmp_path / "configs" / "bench.yaml").write_text(yaml.safe_dump({"release": "https://example.org/weights"}))
+    ws = dataclasses.replace(ws, repo=tmp_path, runs=tmp_path / "runs", results=tmp_path / "results")
+    asked = []
+
+    def fetch(url, path):
+        asked.append(url)
+        if not url.endswith("/published.pt"):
+            raise urllib.error.HTTPError(url, 404, "Not Found", None, None)
+        return path
+
+    monkeypatch.setattr(train, "fetch", fetch)
+    assert train.finished_weights("published", ws) == ws.runs / "release" / "published.pt"
+    assert asked == ["https://example.org/weights/published.pt"]
+    assert "its published weights are used" in capsys.readouterr().out
+    with pytest.raises(FileNotFoundError, match="the release does not hold them"):
+        train.finished_weights("never_trained", ws)
+
+    # Weights that this session has trained come first, without a look at the release.
+    best = train.best_weights("published", ws)
+    best.parent.mkdir(parents=True)
+    best.write_bytes(b"weights")
+    asked.clear()
+    assert train.finished_weights("published", ws) == best and asked == []
+
+    (tmp_path / "configs" / "bench.yaml").write_text(yaml.safe_dump({"release": None}))
+    assert train.released_weights("published", ws) is None
